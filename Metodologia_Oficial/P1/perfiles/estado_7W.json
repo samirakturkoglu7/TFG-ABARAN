@@ -1,9 +1,9 @@
 {
   "experimento": "EXP-P1",
   "perfil": "7W",
-  "fecha": "2026-12-01T14:53:12+01:00",
+  "fecha": "2026-12-01T15:26:39+01:00",
   "host": "eneko-desktop",
-  "valido": false,
+  "valido": true,
   "comprobaciones": [
     {
       "campo": "nvpmodel_id",
@@ -132,10 +132,16 @@
       "ok": true
     },
     {
+      "campo": "ventilador.zona_tj_mode",
+      "esperado": "disabled",
+      "efectivo": "disabled",
+      "ok": true
+    },
+    {
       "campo": "ventilador.pwm1",
       "esperado": 255,
-      "efectivo": 88,
-      "ok": false
+      "efectivo": 255,
+      "ok": true
     }
   ],
   "efectivo": {
@@ -215,17 +221,19 @@
     },
     "tpc_activos": 2,
     "ventilador": {
+      "zona_tj_mode": "disabled",
+      "zona_tj_policy": "step_wise",
       "nvfancontrol_activo": "inactive",
-      "pwm1": 88,
-      "rpm": 1790
+      "pwm1": 255,
+      "rpm": 5245
     },
     "temperaturas_c": {
-      "cpu-thermal": 41.94,
-      "gpu-thermal": 44.16,
-      "soc0-thermal": 41.62,
-      "soc1-thermal": 41.47,
-      "soc2-thermal": 42.28,
-      "tj-thermal": 43.84
+      "cpu-thermal": 42.22,
+      "gpu-thermal": 44.41,
+      "soc0-thermal": 41.94,
+      "soc1-thermal": 41.59,
+      "soc2-thermal": 42.78,
+      "tj-thermal": 44.41
     }
   },
   "esperado": {
@@ -245,7 +253,8 @@
   "extra": {
     "pwm_antes_jetson_clocks": "255",
     "pwm_despues_jetson_clocks": "255",
-    "jetson_clocks_cambio_ventilador": "0"
+    "jetson_clocks_cambio_ventilador": "0",
+    "version_set_profile": "2"
   },
-  "jetson_clocks_show_texto": "SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super\nOnline CPUs: 0-3\ncpu0:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu1:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu2:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu3:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu4:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=0 c7=0 \ncpu5:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=0 c7=0 \nGPU MinFreq=408000000 MaxFreq=408000000 CurrentFreq=408000000\nActive GPU TPCs: 2\nEMC MinFreq=204000000 MaxFreq=2133000000 CurrentFreq=2133000000 FreqOverride=1\nFAN Dynamic Speed Control=kernel hwmon0_pwm1=88\nNV Power Mode: 7W"
+  "jetson_clocks_show_texto": "SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super\nOnline CPUs: 0-3\ncpu0:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu1:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu2:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu3:  Online=1 Governor=schedutil MinFreq=960000 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=0 c7=0 \ncpu4:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=0 c7=0 \ncpu5:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=0 c7=0 \nGPU MinFreq=408000000 MaxFreq=408000000 CurrentFreq=408000000\nActive GPU TPCs: 2\nEMC MinFreq=204000000 MaxFreq=2133000000 CurrentFreq=2133000000 FreqOverride=1\nFAN Dynamic Speed Control=kernel hwmon0_pwm1=255\nNV Power Mode: 7W"
 }

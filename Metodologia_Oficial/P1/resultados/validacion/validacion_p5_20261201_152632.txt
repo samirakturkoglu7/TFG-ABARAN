@@ -1,0 +1,108 @@
+Validación de perfiles EXP-P1 — 2026-12-01T15:26:32+01:00
+Perfiles: 7W NANO_EMU MAXN 25W 15W
+
+#################### 7W ####################
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 3
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: 7W  (2026-12-01T15:26:39+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=3  efectivo=3
+  [OK ] cpus_online                                   esperado=0-3  efectivo=0-3
+  [OK ] cpu0.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] gpu.max_freq                                  esperado=408000000  efectivo=408000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=408000000  efectivo=408000000
+  [OK ] gpu.cur_freq                                  esperado=408000000  efectivo=408000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=2133000000  efectivo=2133000000
+  [OK ] tpc_pg_mask                                   esperado=252  efectivo=252
+  [OK ] tpc_activos                                   esperado=2  efectivo=2
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5245
+  Temperaturas (°C): {'cpu-thermal': 42.22, 'gpu-thermal': 44.41, 'soc0-thermal': 41.94, 'soc1-thermal': 41.59, 'soc2-thermal': 42.78, 'tj-thermal': 44.41}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_7W.json
+código de salida de set_profile 7W: 0
+
+#################### NANO_EMU ####################
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 3
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Límite EMC por sysfs: 665600000 Hz
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: NANO_EMU  (2026-12-01T15:26:47+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=3  efectivo=3
+  [OK ] cpus_online                                   esperado=0-3  efectivo=0-3
+  [OK ] cpu0.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] gpu.max_freq                                  esperado=408000000  efectivo=408000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=408000000  efectivo=408000000
+  [OK ] gpu.cur_freq                                  esperado=408000000  efectivo=408000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=665600000  efectivo=665600000
+  [OK ] emc.cap_hz (límite sysfs)                     esperado=665600000  efectivo=665600000
+  [OK ] tpc_pg_mask                                   esperado=252  efectivo=252
+  [OK ] tpc_activos                                   esperado=2  efectivo=2
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5441
+  Temperaturas (°C): {'cpu-thermal': 41.06, 'gpu-thermal': 42.94, 'soc0-thermal': 40.88, 'soc1-thermal': 40.5, 'soc2-thermal': 41.59, 'tj-thermal': 43.06}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_NANO_EMU.json
+código de salida de set_profile NANO_EMU: 0
+
+#################### MAXN ####################
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+NVPM WARN: Golden image context is already created
+NVPM WARN: Reboot required for changing to this power mode: 2
+NVPM WARN: DO YOU WANT TO REBOOT NOW? enter YES/yes to confirm:
+NVPM ERROR: optMask is 1, no request for power mode
+
+AVISO: este cambio de modo requiere REINICIAR la placa.
+  1) sudo reboot
+  2) tras reiniciar: bash perfiles/set_profile.sh MAXN
+  Si tras reiniciar vuelve a pedirlo: 'sudo nvpmodel -m 2', responde YES y repite.
+código de salida de set_profile MAXN: 3
+
+>>> El perfil MAXN necesita REINICIAR. Pasos:
+>>>   1) sudo reboot
+>>>   2) cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1 && bash perfiles/validar_perfiles.sh MAXN 25W 15W
+
+==================== RESUMEN ====================
+7W        OK  | conocidos: -  | TPC=2 EMC=2133000000 cap=2133000000
+NANO_EMU  OK  | conocidos: -  | TPC=2 EMC=665600000 cap=665600000
+MAXN      SIN DATOS (no se aplicó)
+25W       SIN DATOS (no se aplicó)
+15W       SIN DATOS (no se aplicó)
