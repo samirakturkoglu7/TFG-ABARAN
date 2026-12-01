@@ -1,0 +1,43 @@
+EXP-P1 · Paso 4 · set_profile.sh y restore.sh (prueba con 7W, NANO_EMU y vuelta al original)
+
+########## A) EN TU PC: integrar los ficheros descargados y subirlos a GitHub ##########
+
+P1=/home/abaran/TFG/Metodologia_Oficial/P1
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+mv -v "$DESC/set_profile.sh"            "$P1/perfiles/"
+mv -v "$DESC/restore.sh"                "$P1/perfiles/"
+mv -v "$DESC/estado_perfil.py"          "$P1/perfiles/"
+mv -v "$DESC/EXP-P1_bitacora.md"        "$P1/analisis/"
+mv -v "$DESC/comandos_EXP-P1_paso4.txt" "$P1/"
+cd "$P1"
+git add perfiles/set_profile.sh perfiles/restore.sh perfiles/estado_perfil.py analisis/EXP-P1_bitacora.md comandos_EXP-P1_paso4.txt
+git commit -m "EXP-P1 paso 4: set_profile.sh, restore.sh, estado_perfil.py"
+git push
+
+########## B) EN LA JETSON ##########
+# ANTES: cierra cualquier programa que use la GPU (notebooks, scripts de PyTorch...).
+# AVISO: el ventilador se pondrá al máximo (hace ruido). Es intencionado.
+# Si algo va mal en cualquier momento:  bash perfiles/restore.sh
+
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+git pull
+
+# 1) Perfil 7W (mismo modo que el actual: no debería pedir reinicio)
+#    Cambia: jetson_clocks, ventilador fijo a 255, nvfancontrol parado.
+bash perfiles/set_profile.sh 7W
+
+# 2) Perfil NANO_EMU (7W + memoria limitada a 665,6 MHz)
+#    Cambia además: límite del EMC por sysfs.
+bash perfiles/set_profile.sh NANO_EMU
+
+# 3) Volver al estado original y verificarlo
+#    Cambia: modo 7W original, relojes originales, nvfancontrol en marcha.
+bash perfiles/restore.sh
+
+# 4) Subir los estados generados
+git add perfiles/estado_7W.json perfiles/estado_NANO_EMU.json perfiles/estado_RESTAURADO.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 4: prueba de 7W, NANO_EMU y restore"
+git push
+
+# 5) Pégame la salida COMPLETA de la terminal de los comandos 1, 2 y 3.
+#    Si alguno dice "NO VÁLIDO", sigue igualmente con el siguiente y al final ejecuta restore.sh.
