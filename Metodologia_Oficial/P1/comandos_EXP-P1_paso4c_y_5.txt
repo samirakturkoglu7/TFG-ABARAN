@@ -1,0 +1,39 @@
+EXP-P1 · Paso 4c (diagnóstico) + Paso 5 (validación de los 5 perfiles) en una sola sesión
+
+########## A) EN TU PC ##########
+# Si todavía no integraste los ficheros del 4c, este bloque los mueve también.
+
+P1=/home/abaran/TFG/Metodologia_Oficial/P1
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+for f in diagnostico_p4c.sh validar_perfiles.sh; do [ -f "$DESC/$f" ] && mv -v "$DESC/$f" "$P1/perfiles/"; done
+[ -f "$DESC/EXP-P1_bitacora.md" ] && mv -v "$DESC/EXP-P1_bitacora.md" "$P1/analisis/"
+for f in comandos_EXP-P1_paso4c.txt comandos_EXP-P1_paso4c_y_5.txt; do [ -f "$DESC/$f" ] && mv -v "$DESC/$f" "$P1/"; done
+cd "$P1"
+git add perfiles/ analisis/ comandos_EXP-P1_*.txt
+git commit -m "EXP-P1 pasos 4c y 5: diagnóstico dirigido y validación de perfiles"
+git push
+
+########## B) EN LA JETSON ##########
+# Duración total: unos 3 minutos (más un posible reinicio).
+# El ventilador sonará fuerte y la pantalla puede parpadear un momento. Todo se deshace al final.
+# Si algo se corta: bash perfiles/restore.sh
+
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+git pull
+
+# 1) Diagnóstico 4c (~1 min)
+bash perfiles/diagnostico_p4c.sh
+
+# 2) Validación de los 5 perfiles (~2 min)
+#    Si en algún perfil dice "necesita REINICIAR", haz exactamente lo que indica
+#    (sudo reboot y, tras reiniciar, la línea que te muestra para continuar con los que faltan).
+bash perfiles/validar_perfiles.sh
+
+# 3) Subir resultados
+git add resultados/ perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 pasos 4c y 5: resultados"
+git push
+
+# 4) Adjúntame:
+#    resultados/diagnostico/diagnostico_p4c_<fecha>.txt
+#    resultados/validacion/validacion_p5_<fecha>.txt   (todos, si hubo reinicio)
