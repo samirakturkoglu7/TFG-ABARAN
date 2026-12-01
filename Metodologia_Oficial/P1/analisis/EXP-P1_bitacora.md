@@ -88,7 +88,7 @@ Convención: [V] = dato verificado (salida pegada), [E] = estimación, [I] = inf
 - [x] ¿El límite EMC se respeta con set_profile v2? SÍ (paso 5, NANO_EMU tras 7W con jetson_clocks).
 - [x] ¿El consumo del ventilador entra en VDD_IN? NO (paso 6, bloque 0: +14,9 mW con el ventilador parado).
 - [x] Medida sin escritorio: hecha desde consola de texto (multi-user.target).
-- [ ] Confirmar restore.sh VÁLIDO al final del paso 6 y vuelta a graphical.target.
+- [x] restore.sh VÁLIDO al final del paso 6 y vuelta a graphical.target (confirmado por el usuario, 2026-12-01 16:47). Análisis del paso 7 regenerado en el PC y subido (confirmado por el usuario).
 
 ## 6. Registro de pasos
 
@@ -104,7 +104,7 @@ Convención: [V] = dato verificado (salida pegada), [E] = estimación, [I] = inf
 | 5 Validación (1ª parte) | 2026-12-01 15:26 | [V] 7W VÁLIDO (24/24; pwm 255, 5245 rpm, tj 44 °C). [V] NANO_EMU VÁLIDO (25/25): EMC real 665600000 Hz, límite 665600000 Hz -> set_profile v2 corrige el fallo del paso 4 (confirma la inferencia del 4c en un caso más: venía de 7W con jetson_clocks activo). [V] MAXN desde 7W: "NVPM WARN: Golden image context is already created / Reboot required for changing to this power mode: 2"; al responder "no": "no request for power mode" (el modo NO cambia). |
 | 5 Validación (2ª parte) | 2026-12-01 15:32 | Tras sudo nvpmodel -m 2 (YES, reinicio): [V] MAXN VÁLIDO (29/29: 6 núcleos 1728000 kHz, GPU 1020 MHz, EMC 3199 MHz, máscara 240 = 4 TPC; tj 46,4 °C). [V] 25W VÁLIDO (CPU 1344000, GPU 918 MHz, EMC 3199 MHz, 4 TPC). [V] 15W VÁLIDO (CPU 1497600, GPU 612 MHz, EMC 2133 MHz, 4 TPC). [V] MAXN->25W->15W sin reinicio. [V] restore desde 15W pide reinicio (mismo aviso Golden image); tras sudo nvpmodel -m 3 (YES) restore.sh VÁLIDO (nvfancontrol pwm1=51, 933 rpm, tj 44,9 °C). PASO 5 COMPLETADO: los 5 perfiles se aplican y verifican; criterio de aceptación 1 cumplido. |
 | 6 Reposo | 2026-12-01 15:46-16:37 | Completado sin escritorio (multi-user.target). [V] Bloques 0-6 con rc=0 (reposo_bloques.log). [V] 15 medidas con valido_inicio=valido_fin=1; carga 1 min ≤ 0,25; 541-558 muestras por medida (≈9,2 muestras/s efectivas frente a 10 nominales [I] por la sobrecarga de tegrastats). [V] EMC y GPU informados por tegrastats coinciden con cada perfil. [V] Prueba del ventilador (7W): pwm 255 = 5670,8 mW, pwm 0 = 5685,6 mW (diferencia +14,9 mW con el ventilador PARADO, de signo contrario al esperado si se midiera) -> el consumo del ventilador NO entra en VDD_IN; la pequeña subida coincide con la subida de tj (39,6 -> 42,2 °C). RAM usada sin escritorio ≈ 470-490 MB. |
-| 7 Revisión | 2026-12-01 | Completado con analisis/analizar_reposo.py (todo calculado desde los CSV). [V] VDD_IN en reposo (media ± desv. entre 3 rep.): MAXN 7453,9 ± 22,5; 25W 7171,3 ± 0,5; 15W 6129,2 ± 0,3; 7W 5649,9 ± 1,8; NANO_EMU 5098,7 ± 25,1 mW. C1 CUMPLE; C2 CUMPLE (CV máx 0,49 %); C3 CUMPLE. [V] 7W − NANO_EMU = 551 mW con VDD_CPU_GPU_CV idéntico (+0,5 mW): la diferencia está solo en SOC (+360) y en el resto (+191) -> el perfil NANO_EMU aísla la memoria como se diseñó (D1). [V] 15W − 7W = 479 mW, todo en CPU_GPU_CV (SOC igual: mismo EMC). [V] 25W − 15W = 1042 mW (SOC +561 por EMC 3199 vs 2133; CPU_GPU_CV +401). [V] MAXN − 25W = 283 mW, todo en CPU_GPU_CV. |
+| 7 Revisión | 2026-12-01 16:40 | Completado con analisis/analizar_reposo.py (todo calculado desde los CSV). [V] VDD_IN en reposo (media ± desv. entre 3 rep.): MAXN 7453,9 ± 22,5; 25W 7171,3 ± 0,5; 15W 6129,2 ± 0,3; 7W 5649,9 ± 1,8; NANO_EMU 5098,7 ± 25,1 mW. C1 CUMPLE; C2 CUMPLE (CV máx 0,49 %); C3 CUMPLE. [V] 7W − NANO_EMU = 551 mW con VDD_CPU_GPU_CV idéntico (+0,5 mW): la diferencia está solo en SOC (+360) y en el resto (+191) -> el perfil NANO_EMU aísla la memoria como se diseñó (D1). [V] 15W − 7W = 479 mW, todo en CPU_GPU_CV (SOC igual: mismo EMC). [V] 25W − 15W = 1042 mW (SOC +561 por EMC 3199 vs 2133; CPU_GPU_CV +401). [V] MAXN − 25W = 283 mW, todo en CPU_GPU_CV. |
 
 Nota de estructura: <repo>/Metodologia_Oficial/P1/{perfiles, resultados, analisis}. No existe tfg_jetson/ (la convención de carpetas del contexto común queda sustituida por esta). Los scripts calculan sus rutas relativas a P1.
 
@@ -117,3 +117,7 @@ Nota de estructura: <repo>/Metodologia_Oficial/P1/{perfiles, resultados, analisi
 - TensorRT elige los kernels según el hardware disponible al construir el engine (TPC activos, relojes). Un engine construido en MAXN (4 TPC) puede no ser óptimo en 7W/NANO_EMU (2 TPC). Decidir y justificar: un engine por perfil o uno único.
 - zram: en los experimentos con límite de memoria (cgroups) poner el swap del cgroup a 0 (MemorySwapMax=0) para que el límite no se convierta en swap comprimido.
 - Almacenamiento en microSD: precargar los datos en RAM para que la E/S no contamine las medidas de entrenamiento.
+
+## 8. Cierre
+
+EXP-P1 cerrado el 2026-12-01 16:47: pasos 1-7 completados, criterios C1-C3 cumplidos, placa restaurada al estado original con escritorio. Informe final generado con analisis/generar_informe_p1.py -> analisis/EXP-P1_informe.md (2026-12-01).
