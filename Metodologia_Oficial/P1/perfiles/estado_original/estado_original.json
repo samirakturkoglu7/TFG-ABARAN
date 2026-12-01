@@ -1,0 +1,27 @@
+{
+  "experimento": "EXP-P1",
+  "fecha": "2026-12-01T14:23:07+01:00",
+  "nvpmodel": {
+    "id": 3,
+    "nombre": "7W",
+    "conf_real": "/etc/nvpmodel/nvpmodel_p3767_0003_super.conf",
+    "conf_sha256": "3a9348cbf66c7d9fc6e26b2bc7d322c113cc48ad839cdd3868df621e86628560"
+  },
+  "cpus_online": "0-3",
+  "emc_cap_hz": 2133000000,
+  "tpc_pg_mask": "252",
+  "ventilador": {
+    "nvfancontrol_activo": "active",
+    "nvfancontrol_habilitado": "enabled",
+    "pwm1": 49,
+    "rpm": "875"
+  },
+  "ficheros": [
+    "l4t_dfs.conf",
+    "jetson_clocks_show.txt",
+    "nvpmodel_q_verbose.txt",
+    "nvpmodel.conf.bak",
+    "jetson_clocks_help.txt",
+    "pip_freeze.txt"
+  ]
+}
