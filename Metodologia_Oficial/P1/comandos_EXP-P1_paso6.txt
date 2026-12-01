@@ -1,0 +1,77 @@
+EXP-P1 · Paso 6 · Medida del consumo en reposo (≈ 50-60 min en total, con 4 reinicios)
+
+########## A) EN TU PC ##########
+
+P1=/home/abaran/TFG/Metodologia_Oficial/P1
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+for f in plan_reposo.json medir_reposo.sh procesar_reposo.py prueba_ventilador_vdd.sh ejecutar_plan_reposo.sh; do
+  [ -f "$DESC/$f" ] && mv -v "$DESC/$f" "$P1/perfiles/"
+done
+[ -f "$DESC/EXP-P1_bitacora.md" ] && mv -v "$DESC/EXP-P1_bitacora.md" "$P1/analisis/"
+[ -f "$DESC/comandos_EXP-P1_paso6.txt" ] && mv -v "$DESC/comandos_EXP-P1_paso6.txt" "$P1/"
+cd "$P1"
+git add perfiles/ analisis/ comandos_EXP-P1_paso6.txt
+git commit -m "EXP-P1 paso 6: scripts y plan de medida de reposo"
+git push
+
+########## B) EN LA JETSON — PREPARACIÓN (con escritorio todavía) ##########
+
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+git add resultados/ perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 5: validación completa"
+git pull
+git push
+
+# Comprobar que han llegado los scripts (deben salir los 5)
+ls perfiles/plan_reposo.json perfiles/medir_reposo.sh perfiles/procesar_reposo.py perfiles/prueba_ventilador_vdd.sh perfiles/ejecutar_plan_reposo.sh
+
+# Apagar el escritorio gráfico durante la campaña (MODIFICA EL SISTEMA, reversible)
+#   Cambia: la placa arrancará en modo texto (sin ventanas) hasta que lo deshagas.
+#   Deshacer: sudo systemctl set-default graphical.target  y reiniciar
+sudo systemctl set-default multi-user.target
+sudo reboot
+
+########## B) EN LA JETSON — MEDIDAS (modo texto o SSH) ##########
+# Tras reiniciar verás una pantalla negra de login: entra con tu usuario y contraseña.
+# (O conéctate por SSH desde tu PC: ssh eneko@<IP_JETSON>.)
+# No toques la placa mientras mide. El ventilador sonará fuerte todo el rato.
+# Cada bloque termina diciéndote EXACTAMENTE el siguiente comando. Secuencia completa:
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+bash perfiles/ejecutar_plan_reposo.sh 0      # prueba ventilador (~5 min)
+bash perfiles/ejecutar_plan_reposo.sh 1      # 7W, NANO_EMU (~5 min)
+sudo nvpmodel -m 2                           # escribe YES -> reinicia
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+bash perfiles/ejecutar_plan_reposo.sh 2      # MAXN, 15W, 25W (~8 min)
+bash perfiles/ejecutar_plan_reposo.sh 3      # 15W, 25W, MAXN (~8 min)
+sudo nvpmodel -m 3                           # escribe YES -> reinicia
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+bash perfiles/ejecutar_plan_reposo.sh 4      # NANO_EMU, 7W (~5 min)
+bash perfiles/ejecutar_plan_reposo.sh 5      # 7W, NANO_EMU (~5 min)
+sudo nvpmodel -m 2                           # escribe YES -> reinicia
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+bash perfiles/ejecutar_plan_reposo.sh 6      # MAXN, 25W, 15W (~8 min)
+sudo nvpmodel -m 3                           # escribe YES -> reinicia
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+bash perfiles/restore.sh                     # debe decir RESULTADO: VÁLIDO
+
+########## B) EN LA JETSON — CIERRE ##########
+
+# Volver a arrancar con escritorio gráfico
+sudo systemctl set-default graphical.target
+sudo reboot
+
+# Ya con escritorio: subir resultados
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+git add resultados/ perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 6: medidas de reposo"
+git push
+
+# Adjúntame:
+#   resultados/reposo.csv
+#   resultados/prueba_ventilador.csv
+#   resultados/reposo_bloques.log

@@ -1,0 +1,88 @@
+{
+  "experimento": "EXP-P1",
+  "paso": 6,
+  "semilla": 20261201,
+  "descripcion": "3 repeticiones por perfil. Por D9 (reinicio al cambiar de grupo de TPC) las medidas se agrupan por TPC; el orden se aleatoriza dentro de cada grupo con la semilla y el orden de los grupos se alterna (A,B | B,A | A,B). En el grupo 2TPC solo hay 2 órdenes posibles: la repetición 2 invierte la 1 y la 3 se sortea.",
+  "grupos": {
+    "2TPC": {
+      "nvpmodel_id_arranque": 3,
+      "perfiles": [
+        "7W",
+        "NANO_EMU"
+      ]
+    },
+    "4TPC": {
+      "nvpmodel_id_arranque": 2,
+      "perfiles": [
+        "MAXN",
+        "25W",
+        "15W"
+      ]
+    }
+  },
+  "medida": {
+    "estabilizacion_s": 60,
+    "duracion_s": 70,
+    "descartar_s": 10,
+    "intervalo_ms": 100
+  },
+  "bloques": [
+    {
+      "bloque": 1,
+      "grupo": "2TPC",
+      "repeticion": 1,
+      "perfiles": [
+        "7W",
+        "NANO_EMU"
+      ]
+    },
+    {
+      "bloque": 2,
+      "grupo": "4TPC",
+      "repeticion": 1,
+      "perfiles": [
+        "MAXN",
+        "15W",
+        "25W"
+      ]
+    },
+    {
+      "bloque": 3,
+      "grupo": "4TPC",
+      "repeticion": 2,
+      "perfiles": [
+        "15W",
+        "25W",
+        "MAXN"
+      ]
+    },
+    {
+      "bloque": 4,
+      "grupo": "2TPC",
+      "repeticion": 2,
+      "perfiles": [
+        "NANO_EMU",
+        "7W"
+      ]
+    },
+    {
+      "bloque": 5,
+      "grupo": "2TPC",
+      "repeticion": 3,
+      "perfiles": [
+        "7W",
+        "NANO_EMU"
+      ]
+    },
+    {
+      "bloque": 6,
+      "grupo": "4TPC",
+      "repeticion": 3,
+      "perfiles": [
+        "MAXN",
+        "25W",
+        "15W"
+      ]
+    }
+  ]
+}
