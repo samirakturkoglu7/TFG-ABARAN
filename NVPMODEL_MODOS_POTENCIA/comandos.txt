@@ -1,0 +1,39 @@
+Antes de empezar
+
+Pon potencia_resumen.py en la carpeta del experimento y ejecuta:
+
+echo $IMAGE
+sudo nvpmodel -q
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
+sudo -v; mkdir -p results; sudo rm -f /tmp/t.tegra; sudo tegrastats --interval 200 --logfile /tmp/t.tegra --start; sleep 3; sudo tegrastats --stop; wc -l /tmp/t.tegra; tail -n 2 /tmp/t.tegra
+
+Debe salir tu imagen, 15W y 0, el gobernador de frecuencia y la contraseña de sudo, para que el bucle largo no se detenga pidiéndola. Después, una prueba rápida de tegrastats en segundo plano, que no he podido probar:
+
+Debe dar unas 15 líneas. Si no, pásame el error y no sigas.
+
+Paso 1. Reposo por modo (unos 6 minutos; no toques la Jetson):
+
+for id in 0 1 2 3; do sudo nvpmodel -m $id; sleep 20; sudo rm -f "$PWD/results/idle_$id.tegra"; sudo tegrastats --interval 500 --logfile "$PWD/results/idle_$id.tegra" --start; sleep 60; sudo tegrastats --stop; echo "modo $id listo"; done; sudo nvpmodel -m 0; sudo nvpmodel -q; wc -l results/idle_*.tegra
+
+Deberían salir unas 120 líneas por fichero.
+
+Validacion: 
+for r in 1; do case $r in 1) ord="3 0 1 2";; 2) ord="1 2 0 3";; 3) ord="0 3 2 1";; esac; for id in $ord; do sudo nvpmodel -m $id; sleep 15; sync; sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'; sudo rm -f "$PWD/results/pw${id}_r${r}.tegra"; sudo tegrastats --interval 200 --logfile "$PWD/results/pw${id}_r${r}.tegra" --start; docker run --rm --runtime nvidia --memory=2g --memory-swap=2g --cpuset-cpus=0,1 -v "$PWD":/workspace -w /workspace $IMAGE python3 entrenar_resnet1d_exp.py --tag pw${id}_r${r} --seed $r --out-dir results --batch-size 64 --n-train 8000 --n-test 2000; echo "modo $id r$r exit=$?"; sudo tegrastats --stop; sleep 30; done; done; sudo nvpmodel -m 0; sudo nvpmodel -q
+
+
+
+Si nvpmodel pide reiniciar o da un aviso al cambiar de modo, pégalo y no sigas.
+
+sudo chown -R $USER:$USER results; python3 potencia_resumen.py results
+
+Paso 2. Entrenamiento (unos 20 minutos):
+
+for r in 2 3; do case $r in 1) ord="3 0 1 2";; 2) ord="1 2 0 3";; 3) ord="0 3 2 1";; esac; for id in $ord; do sudo nvpmodel -m $id; sleep 15; sync; sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'; sudo rm -f "$PWD/results/pw${id}_r${r}.tegra"; sudo tegrastats --interval 200 --logfile "$PWD/results/pw${id}_r${r}.tegra" --start; docker run --rm --runtime nvidia --memory=2g --memory-swap=2g --cpuset-cpus=0,1 -v "$PWD":/workspace -w /workspace $IMAGE python3 entrenar_resnet1d_exp.py --tag pw${id}_r${r} --seed $r --out-dir results --batch-size 64 --n-train 8000 --n-test 2000; echo "modo $id r$r exit=$?"; sudo tegrastats --stop; sleep 30; done; done; sudo nvpmodel -m 0; sudo nvpmodel -q
+
+Paso 3. Latencia (unos 5 minutos):
+
+for r in 1 2 3; do case $r in 1) ord="3 0 1 2";; 2) ord="1 2 0 3";; 3) ord="0 3 2 1";; esac; for id in $ord; do sudo nvpmodel -m $id; sleep 15; echo "modo $id r$r"; docker run --rm --runtime nvidia --memory=2g --memory-swap=2g --cpuset-cpus=0,1 -v "$PWD":/workspace -w /workspace $IMAGE python3 benchmark_docker_latency.py | tee results/lat${id}_r${r}.txt; done; done; sudo nvpmodel -m 0; sudo nvpmodel -q
+
+Paso 4. Resumen
+
+sudo chown -R $USER:$USER results; python3 potencia_resumen.py results
