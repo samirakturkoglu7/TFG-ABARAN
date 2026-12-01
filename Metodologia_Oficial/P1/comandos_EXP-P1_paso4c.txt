@@ -1,0 +1,38 @@
+EXP-P1 · Paso 4c · Diagnóstico dirigido del EMC y del ventilador
+
+########## A) EN TU PC: integrar los ficheros descargados y subirlos a GitHub ##########
+
+P1=/home/abaran/TFG/Metodologia_Oficial/P1
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+mv -v "$DESC/diagnostico_p4c.sh"         "$P1/perfiles/"
+mv -v "$DESC/EXP-P1_bitacora.md"         "$P1/analisis/"
+mv -v "$DESC/comandos_EXP-P1_paso4c.txt" "$P1/"
+cd "$P1"
+git add perfiles/diagnostico_p4c.sh analisis/EXP-P1_bitacora.md comandos_EXP-P1_paso4c.txt
+git commit -m "EXP-P1 paso 4c: diagnóstico dirigido EMC y ventilador"
+git push
+
+########## B) EN LA JETSON ##########
+# Qué cambia durante ~1 minuto: modo 7W + jetson_clocks, límite y frecuencia del EMC,
+# ventilador a 255 y la zona térmica tj-thermal desactivada 20 s.
+# Todo se deshace solo al final (restore.sh). Si se corta: bash perfiles/restore.sh
+# La pantalla puede parpadear un momento. El ventilador sonará fuerte.
+
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+git pull
+
+# 1) Subir lo pendiente del paso 4b (si dice "nothing to commit", no pasa nada)
+git add perfiles/estado_*.json perfiles/historial_estados/ resultados/diagnostico/
+git commit -m "EXP-P1 paso 4b: estados y diagnóstico"
+
+# 2) Diagnóstico dirigido
+bash perfiles/diagnostico_p4c.sh
+
+# 3) Subir el resultado
+git add resultados/diagnostico/ perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 4c: salida del diagnóstico"
+git push
+
+# 4) Adjúntame resultados/diagnostico/diagnostico_p4c_<fecha>.txt
+#    y dime si entre las 15:10 y las 15:12 volviste a ejecutar set_profile o restore
+#    (el dmesg del diagnóstico anterior muestra actividad de nvpmodel en ese momento).
