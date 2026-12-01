@@ -1,0 +1,35 @@
+EXP-P1 · Paso 4b · Diagnóstico del ventilador y del límite EMC
+
+########## A) EN TU PC: integrar los ficheros descargados y subirlos a GitHub ##########
+
+P1=/home/abaran/TFG/Metodologia_Oficial/P1
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+mv -v "$DESC/diagnostico_p4.sh"          "$P1/perfiles/"
+mv -v "$DESC/EXP-P1_bitacora.md"         "$P1/analisis/"
+mv -v "$DESC/comandos_EXP-P1_paso4b.txt" "$P1/"
+cd "$P1"
+git add perfiles/diagnostico_p4.sh analisis/EXP-P1_bitacora.md comandos_EXP-P1_paso4b.txt
+git commit -m "EXP-P1 paso 4b: diagnóstico ventilador y EMC"
+git push
+
+########## B) EN LA JETSON ##########
+# Qué cambia: durante unos 15 s escribe el límite del EMC (y lo repone) y fija el ventilador a 255.
+# Al final ejecuta restore.sh solo; no tienes que deshacer nada a mano.
+# Si se corta a medias: bash perfiles/restore.sh
+
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+git pull
+
+# 1) Subir primero los estados de la prueba del paso 4 (si no lo hiciste ya)
+git add perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 4: prueba de 7W, NANO_EMU y restore"
+
+# 2) Diagnóstico
+bash perfiles/diagnostico_p4.sh
+
+# 3) Subir el diagnóstico
+git add resultados/diagnostico/
+git commit -m "EXP-P1 paso 4b: salida del diagnóstico"
+git push
+
+# 4) Adjúntame el fichero resultados/diagnostico/diagnostico_p4_<fecha>.txt

@@ -75,10 +75,11 @@ Convención: [V] = dato verificado (salida pegada), [E] = estimación, [I] = inf
 
 - [ ] Máscara 240 -> 4 TPC en 15W, 25W y MAXN (paso 5).
 - [ ] ¿Cambiar entre 7W (252) y el resto (240) exige reiniciar? (paso 5).
-- [ ] ¿jetson_clocks sin opciones cambia el ventilador? La ayuda muestra una opción --fan separada (paso 2), lo que sugiere que no; comprobar en paso 4.
+- [x] ¿jetson_clocks sin opciones cambia el ventilador? NO (paso 4: pwm1 igual antes y después).
+- [ ] ¿Qué mecanismo cambia pwm1 con nvfancontrol parado? (paso 4b).
 - [ ] ¿Con jetson_clocks el EMC sube al límite del modo (2133 MHz en 15W/7W) y no al máximo absoluto (3199 MHz)? (paso 5).
 - [ ] Desviación real de scaling_cur_freq respecto a la frecuencia fijada (tolerancia supuesta 2 %; tegrastats mostró 958-959 MHz con 960 MHz fijados).
-- [ ] ¿El límite EMC por sysfs se respeta después de jetson_clocks? (paso 4/5).
+- [ ] ¿El límite EMC por sysfs se respeta después de jetson_clocks? NO tal como se hizo en el paso 4 (vuelve a 2133 MHz). Causa en estudio (paso 4b).
 - [ ] ¿El consumo del ventilador entra en VDD_IN? (paso 6).
 - [ ] Acceso por SSH o consola de texto para medir sin escritorio (antes del paso 6).
 
@@ -89,6 +90,7 @@ Convención: [V] = dato verificado (salida pegada), [E] = estimación, [I] = inf
 | 1 Inventario | 2026-12-01 13:58 | Completado. Ver secciones 1-3. |
 | 2 Preparación | 2026-12-01 14:23 | Completado. [V] Estado original guardado en P1/perfiles/estado_original/: nvpmodel ID 3 (7W), cpus online 0-3, emc_cap 2133000000 Hz, tpc_pg_mask 252, nvfancontrol activo/habilitado, pwm1 49, 875 rpm. [V] SHA-256 de nvpmodel_p3767_0003_super.conf = 3a9348cbf66c7d9fc6e26b2bc7d322c113cc48ad839cdd3868df621e86628560. [V] 108 paquetes en hold; apt-daily.timer y apt-daily-upgrade.timer desactivados. [V] jetson_clocks ofrece --fan aparte; [I] sin opciones no toca el ventilador (verificar en paso 4). |
 | 3 perfiles.json | 2026-12-01 | Completado. Valores esperados de los 5 perfiles definidos a partir de nvpmodel.conf (paso 1) y D1; JSON validado en la Jetson. Incidencia: los ficheros se subieron primero a una carpeta con minúscula (metodologia_oficial) y se movieron con git mv a Metodologia_Oficial. |
-| 4 set_profile / restore | 2026-12-01 | En curso: scripts set_profile.sh, restore.sh, estado_perfil.py. Prueba prevista: 7W -> NANO_EMU -> restore. |
+| 4 set_profile / restore | 2026-12-01 14:53 | Prueba 7W -> NANO_EMU -> restore. [V] 7W: CPU (4 núcleos, mín=máx=actual=960000 kHz), GPU (mín=máx=actual=408 MHz), EMC real 2133 MHz, TPC 2 (máscara 252): todo correcto. [V] jetson_clocks NO toca el ventilador (pwm1=255 justo antes y justo después). [V] FALLO 1: 5 s después pwm1=88 (≈1790 rpm) con nvfancontrol parado: otro mecanismo controla el ventilador [I: control térmico del kernel]. [V] FALLO 2 (NANO_EMU): el límite EMC escrito (665600000) se lee como 2133000000 a los 5 s y la frecuencia real del EMC es 2133 MHz: el método sysfs del informe de Saida no funciona tal cual. [V] restore.sh: VÁLIDO (36 comprobaciones; nvfancontrol activo, pwm1=43, 759 rpm). Temperaturas en reposo 7W con jetson_clocks: 41-44 °C. |
+| 4b Diagnóstico | 2026-12-01 | En curso: diagnostico_p4.sh (cómo maneja jetson_clocks el ventilador y el EMC, cooling devices del kernel, prueba de escritura del límite EMC sin jetson_clocks, prueba del ventilador con muestreo cada 0,5 s). |
 
 Nota de estructura: <repo>/Metodologia_Oficial/P1/{perfiles, resultados, analisis}. No existe tfg_jetson/ (la convención de carpetas del contexto común queda sustituida por esta). Los scripts calculan sus rutas relativas a P1.
