@@ -1,0 +1,9 @@
+bash perfiles/congelar_actualizaciones.sh
+Se van a congelar 108 paquetes (lista en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_original/paquetes_congelados.txt).
+Removed /etc/systemd/system/timers.target.wants/apt-daily.timer.
+Removed /etc/systemd/system/timers.target.wants/apt-daily-upgrade.timer.
+--- Temporizadores apt (habilitado / activo)
+apt-daily.timer: disabled / inactive
+apt-daily-upgrade.timer: disabled / inactive
+--- Paquetes en hold: 108
+--- Congelados por este script: 108 (lista en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_original/paquetes_congelados.txt)

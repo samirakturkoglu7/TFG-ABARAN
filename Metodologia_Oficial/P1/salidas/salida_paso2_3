@@ -1,0 +1,42 @@
+bash perfiles/paso2_preparar.sh
+[sudo] password for eneko: 
+Storing system configuration in /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_original/l4t_dfs.conf
+=== Estado original guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_original ===
+{
+  "experimento": "EXP-P1",
+  "fecha": "2026-12-01T14:23:07+01:00",
+  "nvpmodel": {
+    "id": 3,
+    "nombre": "7W",
+    "conf_real": "/etc/nvpmodel/nvpmodel_p3767_0003_super.conf",
+    "conf_sha256": "3a9348cbf66c7d9fc6e26b2bc7d322c113cc48ad839cdd3868df621e86628560"
+  },
+  "cpus_online": "0-3",
+  "emc_cap_hz": 2133000000,
+  "tpc_pg_mask": "252",
+  "ventilador": {
+    "nvfancontrol_activo": "active",
+    "nvfancontrol_habilitado": "enabled",
+    "pwm1": 49,
+    "rpm": "875"
+  },
+  "ficheros": [
+    "l4t_dfs.conf",
+    "jetson_clocks_show.txt",
+    "nvpmodel_q_verbose.txt",
+    "nvpmodel.conf.bak",
+    "jetson_clocks_help.txt",
+    "pip_freeze.txt"
+  ]
+}
+=== Opciones de jetson_clocks (para decidir el ventilador en el paso 4) ===
+Maximize jetson performance by setting static max frequency to CPU, GPU and EMC clocks.
+Usage:
+jetson_clocks [options]
+  options,
+  --help, -h         show this help message
+  --show             display current settings
+  --fan              set PWM fan speed to maximal
+  --store [file]     store current settings to a file (default: ${HOME}/l4t_dfs.conf)
+  --restore [file]   restore saved settings from a file (default: ${HOME}/l4t_dfs.conf)
+  run jetson_clocks without any option to set static max frequency to CPU, GPU and EMC clocks.
