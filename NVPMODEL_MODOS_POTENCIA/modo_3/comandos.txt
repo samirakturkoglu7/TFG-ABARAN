@@ -1,0 +1,13 @@
+Entrenamiento, 3 repeticiones seguidas:
+
+if [ "$(sudo nvpmodel -q | tail -n1)" = 3 ]; then for r in 1 2 3; do sleep 30; sync; sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches'; sudo rm -f "$PWD/results/pw3_r${r}.tegra"; sudo tegrastats --interval 200 --logfile "$PWD/results/pw3_r${r}.tegra" --start; docker run --rm --runtime nvidia --memory=2g --memory-swap=2g --cpuset-cpus=0,1 -v "$PWD":/workspace -w /workspace $IMAGE python3 entrenar_resnet1d_exp.py --tag pw3_r${r} --seed $r --out-dir results --batch-size 64 --n-train 8000 --n-test 2000; echo "modo 3 r$r exit=$?"; sudo tegrastats --stop; done; else echo "NO estas en modo 3"; fi
+
+Latencia:
+
+if [ "$(sudo nvpmodel -q | tail -n1)" = 3 ]; then for r in 1 2 3; do sleep 15; echo "modo 3 r$r"; docker run --rm --runtime nvidia --memory=2g --memory-swap=2g --cpuset-cpus=0,1 -v "$PWD":/workspace -w /workspace $IMAGE python3 benchmark_docker_latency.py | tee results/lat3_r${r}.txt; done; else echo "NO estas en modo 3"; fi
+
+Valida la tubería con estos datos reales antes de reiniciar:
+
+sudo chown -R $USER:$USER results; python3 potencia_resumen.py results
+
+Pégame la salida. Compruebo que train_s y win_s coinciden y que no hay AVISOS antes de seguir.
