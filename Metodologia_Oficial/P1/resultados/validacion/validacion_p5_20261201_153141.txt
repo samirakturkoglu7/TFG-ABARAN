@@ -1,0 +1,157 @@
+Validación de perfiles EXP-P1 — 2026-12-01T15:31:51+01:00
+Perfiles: MAXN 25W 15W
+
+#################### MAXN ####################
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-01T15:32:00+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5279
+  Temperaturas (°C): {'cpu-thermal': 44.59, 'gpu-thermal': 46.41, 'soc0-thermal': 43.5, 'soc1-thermal': 43.22, 'soc2-thermal': 44.69, 'tj-thermal': 46.41}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+código de salida de set_profile MAXN: 0
+
+#################### 25W ####################
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 1
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: 25W  (2026-12-01T15:32:08+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=1  efectivo=1
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1344000  efectivo=1344000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1344000  efectivo=1344000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1344000  efectivo=1344000
+  [OK ] cpu1.scaling_max_freq                         esperado=1344000  efectivo=1344000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1344000  efectivo=1344000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1344000  efectivo=1344000
+  [OK ] cpu2.scaling_max_freq                         esperado=1344000  efectivo=1344000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1344000  efectivo=1344000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1344000  efectivo=1344000
+  [OK ] cpu3.scaling_max_freq                         esperado=1344000  efectivo=1344000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1344000  efectivo=1344000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1344000  efectivo=1344000
+  [OK ] cpu4.scaling_max_freq                         esperado=1344000  efectivo=1344000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1344000  efectivo=1344000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1344000  efectivo=1344000
+  [OK ] cpu5.scaling_max_freq                         esperado=1344000  efectivo=1344000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1344000  efectivo=1344000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1344000  efectivo=1344000
+  [OK ] gpu.max_freq                                  esperado=918000000  efectivo=918000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=918000000  efectivo=918000000
+  [OK ] gpu.cur_freq                                  esperado=918000000  efectivo=918000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5389
+  Temperaturas (°C): {'cpu-thermal': 43.69, 'gpu-thermal': 45.12, 'soc0-thermal': 42.69, 'soc1-thermal': 42.28, 'soc2-thermal': 43.62, 'tj-thermal': 45.12}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_25W.json
+código de salida de set_profile 25W: 0
+
+#################### 15W ####################
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 0
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: 15W  (2026-12-01T15:32:15+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=0  efectivo=0
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1497600  efectivo=1497600
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1497600  efectivo=1497600
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1497600  efectivo=1497600
+  [OK ] cpu1.scaling_max_freq                         esperado=1497600  efectivo=1497600
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1497600  efectivo=1497600
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1497600  efectivo=1497600
+  [OK ] cpu2.scaling_max_freq                         esperado=1497600  efectivo=1497600
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1497600  efectivo=1497600
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1497600  efectivo=1497600
+  [OK ] cpu3.scaling_max_freq                         esperado=1497600  efectivo=1497600
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1497600  efectivo=1497600
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1497600  efectivo=1497600
+  [OK ] cpu4.scaling_max_freq                         esperado=1497600  efectivo=1497600
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1497600  efectivo=1497600
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1497600  efectivo=1497600
+  [OK ] cpu5.scaling_max_freq                         esperado=1497600  efectivo=1497600
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1497600  efectivo=1497600
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1497600  efectivo=1497600
+  [OK ] gpu.max_freq                                  esperado=612000000  efectivo=612000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=612000000  efectivo=612000000
+  [OK ] gpu.cur_freq                                  esperado=612000000  efectivo=612000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=2133000000  efectivo=2133000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5463
+  Temperaturas (°C): {'cpu-thermal': 42.03, 'gpu-thermal': 43.78, 'soc0-thermal': 41.47, 'soc1-thermal': 41.34, 'soc2-thermal': 42.38, 'tj-thermal': 43.78}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_15W.json
+código de salida de set_profile 15W: 0
+
+==================== RESUMEN ====================
+MAXN      OK  | conocidos: -  | TPC=4 EMC=3199000000 cap=3199000000
+25W       OK  | conocidos: -  | TPC=4 EMC=3199000000 cap=3199000000
+15W       OK  | conocidos: -  | TPC=4 EMC=2133000000 cap=2133000000
+
+#################### restore.sh ####################
+[1/4] Desbloqueando relojes y EMC (jetson_clocks --restore)
+[2/4] nvpmodel -m 3
+NVPM WARN: Golden image context is already created
+NVPM WARN: Reboot required for changing to this power mode: 3
+NVPM WARN: DO YOU WANT TO REBOOT NOW? enter YES/yes to confirm:
+NVPM ERROR: optMask is 1, no request for power mode
+AVISO: volver al modo 3 requiere REINICIAR (el modo NO se ha cambiado).
+  1) sudo nvpmodel -m 3     -> escribe YES: la placa se reinicia sola
+  2) tras reiniciar: bash perfiles/restore.sh
+>>> Volver al estado original necesita REINICIAR: sigue las instrucciones de restore.sh de arriba
