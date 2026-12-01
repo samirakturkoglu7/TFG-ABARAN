@@ -1,0 +1,306 @@
+{
+  "experimento": "EXP-P1",
+  "perfil": "15W",
+  "fecha": "2026-12-01T16:03:55+01:00",
+  "host": "eneko-desktop",
+  "valido": true,
+  "comprobaciones": [
+    {
+      "campo": "nvpmodel_id",
+      "esperado": 0,
+      "efectivo": 0,
+      "ok": true
+    },
+    {
+      "campo": "cpus_online",
+      "esperado": "0-5",
+      "efectivo": "0-5",
+      "ok": true
+    },
+    {
+      "campo": "cpu0.scaling_max_freq",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu0.scaling_min_freq (jetson_clocks)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu0.scaling_cur_freq (±2.0 %)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu1.scaling_max_freq",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu1.scaling_min_freq (jetson_clocks)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu1.scaling_cur_freq (±2.0 %)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu2.scaling_max_freq",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu2.scaling_min_freq (jetson_clocks)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu2.scaling_cur_freq (±2.0 %)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu3.scaling_max_freq",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu3.scaling_min_freq (jetson_clocks)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu3.scaling_cur_freq (±2.0 %)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu4.scaling_max_freq",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu4.scaling_min_freq (jetson_clocks)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu4.scaling_cur_freq (±2.0 %)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu5.scaling_max_freq",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu5.scaling_min_freq (jetson_clocks)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "cpu5.scaling_cur_freq (±2.0 %)",
+      "esperado": 1497600,
+      "efectivo": 1497600,
+      "ok": true
+    },
+    {
+      "campo": "gpu.max_freq",
+      "esperado": 612000000,
+      "efectivo": 612000000,
+      "ok": true
+    },
+    {
+      "campo": "gpu.min_freq (jetson_clocks)",
+      "esperado": 612000000,
+      "efectivo": 612000000,
+      "ok": true
+    },
+    {
+      "campo": "gpu.cur_freq",
+      "esperado": 612000000,
+      "efectivo": 612000000,
+      "ok": true
+    },
+    {
+      "campo": "emc.rate_hz (real, debugfs)",
+      "esperado": 2133000000,
+      "efectivo": 2133000000,
+      "ok": true
+    },
+    {
+      "campo": "tpc_pg_mask",
+      "esperado": 240,
+      "efectivo": 240,
+      "ok": true
+    },
+    {
+      "campo": "tpc_activos",
+      "esperado": 4,
+      "efectivo": 4,
+      "ok": true
+    },
+    {
+      "campo": "ventilador.nvfancontrol",
+      "esperado": "inactive",
+      "efectivo": "inactive",
+      "ok": true
+    },
+    {
+      "campo": "ventilador.zona_tj_mode",
+      "esperado": "disabled",
+      "efectivo": "disabled",
+      "ok": true
+    },
+    {
+      "campo": "ventilador.pwm1",
+      "esperado": 255,
+      "efectivo": 255,
+      "ok": true
+    }
+  ],
+  "efectivo": {
+    "nvpmodel_nombre": "15W",
+    "nvpmodel_id": 0,
+    "cpus_online": "0-5",
+    "cpu": {
+      "0": {
+        "scaling_min_freq": 1497600,
+        "scaling_max_freq": 1497600,
+        "scaling_cur_freq": 1497600,
+        "governor": "schedutil"
+      },
+      "1": {
+        "scaling_min_freq": 1497600,
+        "scaling_max_freq": 1497600,
+        "scaling_cur_freq": 1497600,
+        "governor": "schedutil"
+      },
+      "2": {
+        "scaling_min_freq": 1497600,
+        "scaling_max_freq": 1497600,
+        "scaling_cur_freq": 1497600,
+        "governor": "schedutil"
+      },
+      "3": {
+        "scaling_min_freq": 1497600,
+        "scaling_max_freq": 1497600,
+        "scaling_cur_freq": 1497600,
+        "governor": "schedutil"
+      },
+      "4": {
+        "scaling_min_freq": 1497600,
+        "scaling_max_freq": 1497600,
+        "scaling_cur_freq": 1497600,
+        "governor": "schedutil"
+      },
+      "5": {
+        "scaling_min_freq": 1497600,
+        "scaling_max_freq": 1497600,
+        "scaling_cur_freq": 1497600,
+        "governor": "schedutil"
+      }
+    },
+    "gpu": {
+      "min_freq": 612000000,
+      "max_freq": 612000000,
+      "cur_freq": 612000000,
+      "governor": "nvhost_podgov"
+    },
+    "emc": {
+      "cap_hz": 2133000000,
+      "rate_hz": 2133000000,
+      "mrq_rate_locked": "1"
+    },
+    "tpc_pg_mask": 240,
+    "jetson_clocks_show": {
+      "cpu0.Online": "1",
+      "cpu0.Governor": "schedutil",
+      "cpu0.MinFreq": "1497600",
+      "cpu0.MaxFreq": "1497600",
+      "cpu1.Online": "1",
+      "cpu1.Governor": "schedutil",
+      "cpu1.MinFreq": "1497600",
+      "cpu1.MaxFreq": "1497600",
+      "cpu2.Online": "1",
+      "cpu2.Governor": "schedutil",
+      "cpu2.MinFreq": "1497600",
+      "cpu2.MaxFreq": "1497600",
+      "cpu3.Online": "1",
+      "cpu3.Governor": "schedutil",
+      "cpu3.MinFreq": "1497600",
+      "cpu3.MaxFreq": "1497600",
+      "cpu4.Online": "1",
+      "cpu4.Governor": "schedutil",
+      "cpu4.MinFreq": "1497600",
+      "cpu4.MaxFreq": "1497600",
+      "cpu5.Online": "1",
+      "cpu5.Governor": "schedutil",
+      "cpu5.MinFreq": "1497600",
+      "cpu5.MaxFreq": "1497600",
+      "GPU.MinFreq": "612000000",
+      "GPU.MaxFreq": "612000000",
+      "GPU.TPCs": "4",
+      "EMC.MinFreq": "204000000",
+      "EMC.MaxFreq": "2133000000",
+      "EMC.FreqOverride": "1",
+      "NVPowerMode": "15W"
+    },
+    "tpc_activos": 4,
+    "ventilador": {
+      "zona_tj_mode": "disabled",
+      "zona_tj_policy": "step_wise",
+      "nvfancontrol_activo": "inactive",
+      "pwm1": 255,
+      "rpm": 5683
+    },
+    "temperaturas_c": {
+      "cpu-thermal": 36.56,
+      "gpu-thermal": 38.0,
+      "soc0-thermal": 36.28,
+      "soc1-thermal": 35.66,
+      "soc2-thermal": 36.34,
+      "tj-thermal": 38.03
+    }
+  },
+  "esperado": {
+    "nvpmodel_id": 0,
+    "nvpmodel_nombre": "15W",
+    "cpus_online": "0-5",
+    "cpu_khz": 1497600,
+    "gpu_hz": 612000000,
+    "emc_hz": 2133000000,
+    "tpc_pg_mask": 240,
+    "tpc_activos": 4,
+    "limites_sysfs": {},
+    "pendiente_verificar": [
+      "tpc_activos (inferido de la máscara 240)",
+      "emc_hz con jetson_clocks = límite del modo"
+    ]
+  },
+  "extra": {
+    "momento": "fin_reposo_r1"
+  },
+  "jetson_clocks_show_texto": "SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super\nOnline CPUs: 0-5\ncpu0:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu1:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu2:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu3:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu4:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu5:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \nGPU MinFreq=612000000 MaxFreq=612000000 CurrentFreq=612000000\nActive GPU TPCs: 4\nEMC MinFreq=204000000 MaxFreq=2133000000 CurrentFreq=2133000000 FreqOverride=1\nFAN Dynamic Speed Control=kernel hwmon0_pwm1=255\nNV Power Mode: 15W"
+}

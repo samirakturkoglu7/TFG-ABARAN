@@ -1,7 +1,7 @@
 {
   "experimento": "EXP-P1",
   "perfil": "15W",
-  "fecha": "2026-12-01T15:32:15+01:00",
+  "fecha": "2026-12-01T16:37:33+01:00",
   "host": "eneko-desktop",
   "valido": true,
   "comprobaciones": [
@@ -273,15 +273,15 @@
       "zona_tj_policy": "step_wise",
       "nvfancontrol_activo": "inactive",
       "pwm1": 255,
-      "rpm": 5463
+      "rpm": 5675
     },
     "temperaturas_c": {
-      "cpu-thermal": 42.03,
-      "gpu-thermal": 43.78,
-      "soc0-thermal": 41.47,
-      "soc1-thermal": 41.34,
-      "soc2-thermal": 42.38,
-      "tj-thermal": 43.78
+      "cpu-thermal": 36.5,
+      "gpu-thermal": 37.78,
+      "soc0-thermal": 36.28,
+      "soc1-thermal": 35.59,
+      "soc2-thermal": 36.06,
+      "tj-thermal": 37.78
     }
   },
   "esperado": {
@@ -300,10 +300,7 @@
     ]
   },
   "extra": {
-    "pwm_antes_jetson_clocks": "255",
-    "pwm_despues_jetson_clocks": "255",
-    "jetson_clocks_cambio_ventilador": "0",
-    "version_set_profile": "2"
+    "momento": "fin_reposo_r3"
   },
   "jetson_clocks_show_texto": "SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super\nOnline CPUs: 0-5\ncpu0:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu1:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu2:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu3:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu4:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \ncpu5:  Online=1 Governor=schedutil MinFreq=1497600 MaxFreq=1497600 CurrentFreq=1497600 IdleStates: WFI=0 c7=0 \nGPU MinFreq=612000000 MaxFreq=612000000 CurrentFreq=612000000\nActive GPU TPCs: 4\nEMC MinFreq=204000000 MaxFreq=2133000000 CurrentFreq=2133000000 FreqOverride=1\nFAN Dynamic Speed Control=kernel hwmon0_pwm1=255\nNV Power Mode: 15W"
 }

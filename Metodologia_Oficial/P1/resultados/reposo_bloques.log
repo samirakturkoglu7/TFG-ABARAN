@@ -1,0 +1,29 @@
+2026-12-01T15:46:01+01:00 INICIO bloque 0 grupo 2TPC perfiles: prueba_ventilador
+2026-12-01T15:49:49+01:00 FIN bloque 0 rc=0
+2026-12-01T15:49:56+01:00 INICIO bloque 1 grupo 2TPC perfiles: 7W NANO_EMU
+2026-12-01T15:52:14+01:00 bloque 1 perfil 7W rep 1 rc=0
+2026-12-01T15:54:33+01:00 bloque 1 perfil NANO_EMU rep 1 rc=0
+2026-12-01T15:54:33+01:00 FIN bloque 1
+2026-12-01T15:59:20+01:00 INICIO bloque 2 grupo 4TPC perfiles: MAXN 15W 25W
+2026-12-01T16:01:38+01:00 bloque 2 perfil MAXN rep 1 rc=0
+2026-12-01T16:03:55+01:00 bloque 2 perfil 15W rep 1 rc=0
+2026-12-01T16:06:13+01:00 bloque 2 perfil 25W rep 1 rc=0
+2026-12-01T16:06:13+01:00 FIN bloque 2
+2026-12-01T16:06:53+01:00 INICIO bloque 3 grupo 4TPC perfiles: 15W 25W MAXN
+2026-12-01T16:09:11+01:00 bloque 3 perfil 15W rep 2 rc=0
+2026-12-01T16:11:29+01:00 bloque 3 perfil 25W rep 2 rc=0
+2026-12-01T16:13:47+01:00 bloque 3 perfil MAXN rep 2 rc=0
+2026-12-01T16:13:47+01:00 FIN bloque 3
+2026-12-01T16:16:36+01:00 INICIO bloque 4 grupo 2TPC perfiles: NANO_EMU 7W
+2026-12-01T16:18:55+01:00 bloque 4 perfil NANO_EMU rep 2 rc=0
+2026-12-01T16:21:13+01:00 bloque 4 perfil 7W rep 2 rc=0
+2026-12-01T16:21:13+01:00 FIN bloque 4
+2026-12-01T16:21:29+01:00 INICIO bloque 5 grupo 2TPC perfiles: 7W NANO_EMU
+2026-12-01T16:23:47+01:00 bloque 5 perfil 7W rep 3 rc=0
+2026-12-01T16:26:05+01:00 bloque 5 perfil NANO_EMU rep 3 rc=0
+2026-12-01T16:26:05+01:00 FIN bloque 5
+2026-12-01T16:30:40+01:00 INICIO bloque 6 grupo 4TPC perfiles: MAXN 25W 15W
+2026-12-01T16:32:58+01:00 bloque 6 perfil MAXN rep 3 rc=0
+2026-12-01T16:35:16+01:00 bloque 6 perfil 25W rep 3 rc=0
+2026-12-01T16:37:33+01:00 bloque 6 perfil 15W rep 3 rc=0
+2026-12-01T16:37:33+01:00 FIN bloque 6
