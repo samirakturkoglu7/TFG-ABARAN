@@ -1,12 +1,13 @@
 {
   "experimento": "EXP-P1",
-  "version": 1,
+  "version": 2,
   "fecha": "2026-12-01",
-  "fuente": "nvpmodel_p3767_0003_super.conf (inventario paso 1) + decisión D1 (NANO_EMU = 7W + EMC 665,6 MHz)",
+  "fuente": "nvpmodel_p3767_0003_super.conf (inventario paso 1) + decisión D1 (NANO_EMU = 7W + EMC 665,6 MHz); v2 (paso 4c): ventilador con zona tj-thermal desactivada",
   "comun": {
     "jetson_clocks": true,
     "ventilador": {
       "nvfancontrol": "parado",
+      "zona_tj_mode": "disabled",
       "pwm1": 255
     },
     "tolerancias": {
@@ -26,7 +27,9 @@
       "tpc_pg_mask": 240,
       "tpc_activos": 4,
       "limites_sysfs": {},
-      "pendiente_verificar": ["tpc_activos (inferido de la máscara 240)"]
+      "pendiente_verificar": [
+        "tpc_activos (inferido de la máscara 240)"
+      ]
     },
     "25W": {
       "nvpmodel_id": 1,
@@ -38,7 +41,9 @@
       "tpc_pg_mask": 240,
       "tpc_activos": 4,
       "limites_sysfs": {},
-      "pendiente_verificar": ["tpc_activos (inferido de la máscara 240)"]
+      "pendiente_verificar": [
+        "tpc_activos (inferido de la máscara 240)"
+      ]
     },
     "15W": {
       "nvpmodel_id": 0,
@@ -50,7 +55,10 @@
       "tpc_pg_mask": 240,
       "tpc_activos": 4,
       "limites_sysfs": {},
-      "pendiente_verificar": ["tpc_activos (inferido de la máscara 240)", "emc_hz con jetson_clocks = límite del modo"]
+      "pendiente_verificar": [
+        "tpc_activos (inferido de la máscara 240)",
+        "emc_hz con jetson_clocks = límite del modo"
+      ]
     },
     "7W": {
       "nvpmodel_id": 3,
@@ -62,7 +70,9 @@
       "tpc_pg_mask": 252,
       "tpc_activos": 2,
       "limites_sysfs": {},
-      "pendiente_verificar": ["emc_hz con jetson_clocks = límite del modo"]
+      "pendiente_verificar": [
+        "emc_hz con jetson_clocks = límite del modo"
+      ]
     },
     "NANO_EMU": {
       "nvpmodel_id": 3,
@@ -77,7 +87,9 @@
       "limites_sysfs": {
         "emc_cap_hz": 665600000
       },
-      "pendiente_verificar": ["que el límite EMC por sysfs se respete tras jetson_clocks"]
+      "pendiente_verificar": [
+        "que el límite EMC por sysfs se respete tras jetson_clocks"
+      ]
     }
   }
 }

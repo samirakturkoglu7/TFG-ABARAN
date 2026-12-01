@@ -1,0 +1,39 @@
+EXP-P1 · Paso 5 · Validación de los 5 perfiles con set_profile v2
+
+########## A) EN TU PC ##########
+
+P1=/home/abaran/TFG/Metodologia_Oficial/P1
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+for f in set_profile.sh restore.sh estado_perfil.py perfiles.json validar_perfiles.sh diagnostico_p4c.sh; do
+  [ -f "$DESC/$f" ] && mv -v "$DESC/$f" "$P1/perfiles/"
+done
+[ -f "$DESC/EXP-P1_bitacora.md" ] && mv -v "$DESC/EXP-P1_bitacora.md" "$P1/analisis/"
+for f in "$DESC"/comandos_EXP-P1_*.txt; do [ -f "$f" ] && mv -v "$f" "$P1/"; done
+cd "$P1"
+git add perfiles/ analisis/ comandos_EXP-P1_*.txt
+git commit -m "EXP-P1 paso 5: set_profile v2, restore v2, validación"
+git push
+
+########## B) EN LA JETSON ##########
+# Duración: ~2-3 min (más un posible reinicio). El ventilador sonará fuerte.
+# Si algo se corta: bash perfiles/restore.sh
+
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+git pull
+
+# 0) Comprobar que han llegado los ficheros nuevos (deben salir los 4 y "version_set_profile=2")
+ls perfiles/validar_perfiles.sh perfiles/set_profile.sh perfiles/restore.sh perfiles/estado_perfil.py
+grep -c "version_set_profile=2" perfiles/set_profile.sh
+#    Si falta alguno o el grep da 0, PARA: la parte A no se subió bien.
+
+# 1) Validación de los 5 perfiles
+#    Si en algún perfil dice "necesita REINICIAR": sudo reboot y, tras reiniciar,
+#    ejecuta la línea exacta que muestra para seguir con los que faltan.
+bash perfiles/validar_perfiles.sh
+
+# 2) Subir resultados
+git add resultados/ perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 5: resultados de validación"
+git push
+
+# 3) Adjúntame resultados/validacion/validacion_p5_<fecha>.txt (todos, si hubo reinicio)

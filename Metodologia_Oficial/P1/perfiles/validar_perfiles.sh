@@ -8,8 +8,7 @@
 # MODIFICA EL SISTEMA: lo mismo que set_profile.sh para cada perfil. Al final ejecuta restore.sh.
 # Si un cambio de modo exige reiniciar, se detiene y dice exactamente qué ejecutar después del reinicio.
 #
-# Fallos conocidos (paso 4, en estudio en el 4c): ventilador.pwm1 en todos los perfiles
-# y emc en NANO_EMU. El resumen los separa del resto.
+# Usa set_profile.sh versión 2 (paso 4c: desbloqueo previo del EMC y zona tj-thermal desactivada).
 #
 # Salida: resultados/validacion/validacion_p5_<fecha>.txt
 
@@ -49,7 +48,7 @@ python3 - "$DIR" "$INICIO" "${PERFILES[@]}" << 'PY'
 import json, sys, datetime
 from pathlib import Path
 d, inicio, perfiles = Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3:]
-CONOCIDOS = ("ventilador.pwm1", "emc.rate_hz", "emc.cap_hz")   # fallos ya conocidos (paso 4)
+CONOCIDOS = ()   # sin fallos conocidos desde set_profile v2 (paso 4c)
 for p in perfiles:
     f = d / f"estado_{p}.json"
     if not f.exists():

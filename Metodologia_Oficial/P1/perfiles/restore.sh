@@ -1,13 +1,17 @@
 #!/bin/bash
-# EXP-P1 · Paso 4 · Devuelve la placa al estado ORIGINAL guardado en el paso 2 y lo verifica.
+# EXP-P1 · Devuelve la placa al estado ORIGINAL guardado en el paso 2 y lo verifica.   (versión 2, paso 4c)
 #
 # Uso:    bash perfiles/restore.sh
 # Salida: 0 = restaurado y verificado | 1 = discrepancias | 2 = error | 3 = hace falta reiniciar
 #
 # MODIFICA EL SISTEMA (lo devuelve a como estaba):
-#   - modo nvpmodel original
-#   - relojes originales (jetson_clocks --restore con el fichero guardado en el paso 2)
-#   - ventilador: vuelve a arrancar nvfancontrol si estaba activo (o repone su pwm1 si no)
+#   - desbloquea relojes y EMC (jetson_clocks --restore)
+#   - modo nvpmodel original (repone núcleos, límites, TPC y límite del EMC)
+#   - relojes originales (jetson_clocks --restore de nuevo, ya con el modo correcto)
+#   - zona térmica tj-thermal activada y ventilador como estaba (nvfancontrol o pwm1 original)
+#
+# Por qué se desbloquea antes de nvpmodel (paso 4c): con la frecuencia del EMC bloqueada,
+# nvpmodel no consigue reponer el límite del EMC.
 
 set -u
 DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -26,9 +30,12 @@ print(f'PWM_ORIG={d["ventilador"]["pwm1"]}')
 PY
 )"
 PWM_DIR=$(dirname "$(grep -l '^pwmfan$' /sys/class/hwmon/hwmon*/name | head -n 1)")
+TZ_TJ=$(for z in /sys/class/thermal/thermal_zone*; do [ "$(cat "$z/type")" = "tj-thermal" ] && echo "$z"; done)
 
-# 1) Modo nvpmodel original (repone núcleos, límites, TPC y límite EMC)
-echo "[1/3] nvpmodel -m $MODO_ID"
+echo "[1/4] Desbloqueando relojes y EMC (jetson_clocks --restore)"
+sudo jetson_clocks --restore "$ORIG/l4t_dfs.conf" > /dev/null
+
+echo "[2/4] nvpmodel -m $MODO_ID"
 SAL=$(echo "no" | sudo nvpmodel -m "$MODO_ID" 2>&1)
 [ -n "$SAL" ] && echo "$SAL"
 if echo "$SAL" | grep -qi "reboot"; then
@@ -37,16 +44,14 @@ if echo "$SAL" | grep -qi "reboot"; then
 fi
 sleep 1
 
-# 2) Relojes originales: deshace el efecto de jetson_clocks
-echo "[2/3] jetson_clocks --restore"
+echo "[3/4] Relojes originales (jetson_clocks --restore)"
 sudo jetson_clocks --restore "$ORIG/l4t_dfs.conf"
 
-# 3) Ventilador como estaba
+echo "[4/4] Zona tj-thermal activada y ventilador como estaba"
+echo enabled | sudo tee "$TZ_TJ/mode" > /dev/null
 if [ "$FAN_ACTIVO" = "active" ]; then
-  echo "[3/3] Ventilador: arrancando nvfancontrol (control automático)"
   sudo systemctl start nvfancontrol
 else
-  echo "[3/3] Ventilador: nvfancontrol parado, pwm1=$PWM_ORIG"
   sudo systemctl stop nvfancontrol
   echo "$PWM_ORIG" | sudo tee "$PWM_DIR/pwm1" > /dev/null
 fi

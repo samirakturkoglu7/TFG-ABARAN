@@ -29,6 +29,15 @@ GPU = Path("/sys/class/devfreq/17000000.gpu")
 EMC_CAP = Path("/sys/kernel/nvpmodel_clk_cap/emc")
 EMC_DEBUG = "/sys/kernel/debug/bpmp/debug/clk/emc"      # solo legible con sudo
 TPC_MASK = Path("/sys/devices/platform/gpu.0/tpc_pg_mask")
+ZONA_TJ_ORIGINAL = "enabled"   # modo de la zona tj-thermal antes de tocar nada (verificado en el diagnóstico 4b)
+
+
+def zona_tj():
+    """Carpeta de la zona térmica tj-thermal (la que controla el ventilador desde el kernel)."""
+    for z in glob.glob("/sys/class/thermal/thermal_zone*"):
+        if leer(f"{z}/type") == "tj-thermal":
+            return Path(z)
+    return None
 
 
 # ---------- utilidades de lectura ----------
@@ -125,7 +134,10 @@ def leer_estado():
     e["tpc_activos"] = a_int(e["jetson_clocks_show"].get("GPU.TPCs"))
 
     pwm_dir, tach_dir = hwmon_por_nombre("pwmfan"), hwmon_por_nombre("pwm_tach")
+    tj = zona_tj()
     e["ventilador"] = {
+        "zona_tj_mode": leer(tj / "mode") if tj else None,
+        "zona_tj_policy": leer(tj / "policy") if tj else None,
         "nvfancontrol_activo": subprocess.run(["systemctl", "is-active", "nvfancontrol"],
                                               capture_output=True, text=True).stdout.strip(),
         "pwm1": a_int(leer(pwm_dir / "pwm1")) if pwm_dir else None,
@@ -167,6 +179,7 @@ def comparar_perfil(e, p, comun):
     comprobar(c, "tpc_pg_mask", p["tpc_pg_mask"], e["tpc_pg_mask"])
     comprobar(c, "tpc_activos", p["tpc_activos"], e["tpc_activos"])
     comprobar(c, "ventilador.nvfancontrol", "inactive", e["ventilador"]["nvfancontrol_activo"])
+    comprobar(c, "ventilador.zona_tj_mode", comun["ventilador"]["zona_tj_mode"], e["ventilador"]["zona_tj_mode"])
     comprobar(c, "ventilador.pwm1", comun["ventilador"]["pwm1"], e["ventilador"]["pwm1"])
     return c
 
@@ -179,6 +192,7 @@ def comparar_original(e, orig, show_orig):
     comprobar(c, "tpc_pg_mask", int(orig["tpc_pg_mask"]), e["tpc_pg_mask"])
     comprobar(c, "ventilador.nvfancontrol", orig["ventilador"]["nvfancontrol_activo"],
               e["ventilador"]["nvfancontrol_activo"])
+    comprobar(c, "ventilador.zona_tj_mode", ZONA_TJ_ORIGINAL, e["ventilador"]["zona_tj_mode"])
     # Límites y gobernadores de jetson_clocks --show (las frecuencias actuales no se comparan: varían)
     for k, v in sorted(show_orig.items()):
         comprobar(c, f"jetson_clocks_show.{k}", v, e["jetson_clocks_show"].get(k))
