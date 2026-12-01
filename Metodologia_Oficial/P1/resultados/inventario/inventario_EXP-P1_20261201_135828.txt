@@ -1,0 +1,552 @@
+
+===== 0. FECHA Y SISTEMA =====
+2026-12-01T13:58:32+01:00
+NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Linux eneko-desktop 5.15.148-tegra #1 SMP PREEMPT Thu Sep 18 15:08:33 PDT 2025 aarch64 aarch64 aarch64 GNU/Linux
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+commit del repo: ea54152
+
+===== 1. L4T / JETPACK =====
+# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: generic, EABI: aarch64, DATE: Thu Sep 18 22:54:44 UTC 2025
+# KERNEL_VARIANT: oot
+TARGET_USERSPACE_LIB_DIR=nvidia
+TARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia
+dpkg-query: no packages found matching nvidia-jetpack
+nvidia-l4t-core 36.4.7-20250918154033
+
+===== 2. CUDA / cuDNN / TensorRT (paquetes) =====
+Cuda compilation tools, release 12.6, V12.6.68
+Build cuda_12.6.r12.6/compiler.34714021_0
+lrwxrwxrwx  1 root root   22 jun 18  2025 /usr/local/cuda -> /etc/alternatives/cuda
+lrwxrwxrwx  1 root root   25 jun 18  2025 /usr/local/cuda-12 -> /etc/alternatives/cuda-12
+drwxr-xr-x 12 root root 4096 jun 18  2025 /usr/local/cuda-12.6
+cuda-toolkit-12 12.6.11-1
+cuda-toolkit-12-6 12.6.11-1
+cuda-toolkit-12-6-config-common 12.6.68-1
+cuda-toolkit-12-config-common 12.6.68-1
+cuda-toolkit-config-common 12.6.68-1
+cudnn-local-tegra-repo-ubuntu2204-9.3.0 1.0-1
+libcudnn9-cuda-12 9.3.0.75-1
+libcudnn9-dev-cuda-12 9.3.0.75-1
+libcudnn9-samples 9.3.0.75-1
+libcudnn9-static-cuda-12 9.3.0.75-1
+libnvinfer-bin 10.3.0.30-1+cuda12.5
+libnvinfer10 10.3.0.30-1+cuda12.5
+python3-libnvinfer 10.3.0.30-1+cuda12.5
+python3-libnvinfer-dev 10.3.0.30-1+cuda12.5
+python3-libnvinfer-dispatch 10.3.0.30-1+cuda12.5
+python3-libnvinfer-lean 10.3.0.30-1+cuda12.5
+tensorrt 10.3.0.30-1+cuda12.5
+trtexec
+
+===== 3. PYTHON / PYTORCH / TENSORRT (Python) =====
+/usr/bin/python3
+Python 3.10.12
+torch 2.5.0a0+872d972e41.nv24.08 | CUDA 12.6 | disponible True | cuDNN 90300
+GPU Orin | CC 8.7 | SMs 4 | mem_total_MB 7619
+tensorrt 10.3.0
+numpy 1.26.4
+ERROR onnx: No module named 'onnx'
+ERROR onnxruntime: No module named 'onnxruntime'
+
+===== 4. nvpmodel.conf — modos definidos =====
+lrwxrwxrwx 1 root root 44 feb 20  2025 /etc/nvpmodel.conf -> /etc/nvpmodel/nvpmodel_p3767_0003_super.conf
+21:# < POWER_MODEL ID=id_num NAME=mode_name >
+34:# < PM_CONFIG DEFAULT=default_mode >
+134:< POWER_MODEL ID=0 NAME=15W >
+161:< POWER_MODEL ID=1 NAME=25W >
+188:< POWER_MODEL ID=2 NAME=MAXN_SUPER >
+215:< POWER_MODEL ID=3 NAME=7W >
+233:< PM_CONFIG DEFAULT=1 >
+
+===== 4b. nvpmodel.conf completo (sin comentarios ni líneas vacías) =====
+< PARAM TYPE=FILE NAME=CPU_ONLINE >
+CORE_0 /sys/devices/system/cpu/cpu0/online
+CORE_1 /sys/devices/system/cpu/cpu1/online
+CORE_2 /sys/devices/system/cpu/cpu2/online
+CORE_3 /sys/devices/system/cpu/cpu3/online
+CORE_4 /sys/devices/system/cpu/cpu4/online
+CORE_5 /sys/devices/system/cpu/cpu5/online
+< PARAM TYPE=FILE NAME=FBP_POWER_GATING >
+FBP_PG_MASK /sys/devices/gpu.0/fbp_pg_mask
+FBP_PG_MASK_KNEXT /sys/devices/platform/gpu.0/fbp_pg_mask
+< PARAM TYPE=FILE NAME=TPC_POWER_GATING >
+TPC_PG_MASK /sys/devices/gpu.0/tpc_pg_mask
+TPC_PG_MASK_KNEXT /sys/devices/platform/gpu.0/tpc_pg_mask
+< PARAM TYPE=FILE NAME=GPU_POWER_CONTROL_ENABLE >
+GPU_PWR_CNTL_EN /sys/devices/gpu.0/power/control
+GPU_PWR_CNTL_EN_KNEXT /sys/devices/platform/gpu.0/power/control
+< PARAM TYPE=FILE NAME=GPU_POWER_CONTROL_DISABLE >
+GPU_PWR_CNTL_DIS /sys/devices/gpu.0/power/control
+GPU_PWR_CNTL_DIS_KNEXT /sys/devices/platform/gpu.0/power/control
+< PARAM TYPE=CLOCK NAME=CPU_A78_0 >
+FREQ_TABLE /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_frequencies
+MAX_FREQ /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+MIN_FREQ /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
+FREQ_TABLE_KNEXT /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_frequencies
+MAX_FREQ_KNEXT /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq
+MIN_FREQ_KNEXT /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq
+< PARAM TYPE=CLOCK NAME=CPU_A78_1 >
+FREQ_TABLE /sys/devices/system/cpu/cpu1/cpufreq/scaling_available_frequencies
+MAX_FREQ /sys/devices/system/cpu/cpu1/cpufreq/scaling_max_freq
+MIN_FREQ /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
+FREQ_TABLE_KNEXT /sys/devices/system/cpu/cpu1/cpufreq/scaling_available_frequencies
+MAX_FREQ_KNEXT /sys/devices/system/cpu/cpu1/cpufreq/scaling_max_freq
+MIN_FREQ_KNEXT /sys/devices/system/cpu/cpu1/cpufreq/scaling_min_freq
+< PARAM TYPE=CLOCK NAME=CPU_A78_2 >
+FREQ_TABLE /sys/devices/system/cpu/cpu2/cpufreq/scaling_available_frequencies
+MAX_FREQ /sys/devices/system/cpu/cpu2/cpufreq/scaling_max_freq
+MIN_FREQ /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
+FREQ_TABLE_KNEXT /sys/devices/system/cpu/cpu2/cpufreq/scaling_available_frequencies
+MAX_FREQ_KNEXT /sys/devices/system/cpu/cpu2/cpufreq/scaling_max_freq
+MIN_FREQ_KNEXT /sys/devices/system/cpu/cpu2/cpufreq/scaling_min_freq
+< PARAM TYPE=CLOCK NAME=CPU_A78_3 >
+FREQ_TABLE /sys/devices/system/cpu/cpu3/cpufreq/scaling_available_frequencies
+MAX_FREQ /sys/devices/system/cpu/cpu3/cpufreq/scaling_max_freq
+MIN_FREQ /sys/devices/system/cpu/cpu3/cpufreq/scaling_min_freq
+FREQ_TABLE_KNEXT /sys/devices/system/cpu/cpu3/cpufreq/scaling_available_frequencies
+MAX_FREQ_KNEXT /sys/devices/system/cpu/cpu3/cpufreq/scaling_max_freq
+MIN_FREQ_KNEXT /sys/devices/system/cpu/cpu3/cpufreq/scaling_min_freq
+< PARAM TYPE=CLOCK NAME=CPU_A78_4 >
+FREQ_TABLE /sys/devices/system/cpu/cpu4/cpufreq/scaling_available_frequencies
+MAX_FREQ /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq
+MIN_FREQ /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
+FREQ_TABLE_KNEXT /sys/devices/system/cpu/cpu4/cpufreq/scaling_available_frequencies
+MAX_FREQ_KNEXT /sys/devices/system/cpu/cpu4/cpufreq/scaling_max_freq
+MIN_FREQ_KNEXT /sys/devices/system/cpu/cpu4/cpufreq/scaling_min_freq
+< PARAM TYPE=CLOCK NAME=CPU_A78_5 >
+FREQ_TABLE /sys/devices/system/cpu/cpu5/cpufreq/scaling_available_frequencies
+MAX_FREQ /sys/devices/system/cpu/cpu5/cpufreq/scaling_max_freq
+MIN_FREQ /sys/devices/system/cpu/cpu5/cpufreq/scaling_min_freq
+FREQ_TABLE_KNEXT /sys/devices/system/cpu/cpu5/cpufreq/scaling_available_frequencies
+MAX_FREQ_KNEXT /sys/devices/system/cpu/cpu5/cpufreq/scaling_max_freq
+MIN_FREQ_KNEXT /sys/devices/system/cpu/cpu5/cpufreq/scaling_min_freq
+< PARAM TYPE=CLOCK NAME=GPU >
+FREQ_TABLE /sys/devices/17000000.ga10b/devfreq/17000000.ga10b/available_frequencies
+MAX_FREQ /sys/devices/17000000.ga10b/devfreq/17000000.ga10b/max_freq
+MIN_FREQ /sys/devices/17000000.ga10b/devfreq/17000000.ga10b/min_freq
+FREQ_TABLE_KNEXT /sys/devices/platform/17000000.gpu/devfreq_dev/available_frequencies
+MAX_FREQ_KNEXT /sys/devices/platform/17000000.gpu/devfreq_dev/max_freq
+MIN_FREQ_KNEXT /sys/devices/platform/17000000.gpu/devfreq_dev/min_freq
+<PARAM TYPE=CLOCK NAME=EMC >
+MAX_FREQ /sys/kernel/nvpmodel_emc_cap/emc_iso_cap
+MAX_FREQ_KNEXT /sys/kernel/nvpmodel_clk_cap/emc
+< POWER_MODEL ID=0 NAME=15W >
+CPU_ONLINE CORE_0 1
+CPU_ONLINE CORE_1 1
+CPU_ONLINE CORE_2 1
+CPU_ONLINE CORE_3 1
+CPU_ONLINE CORE_4 1
+CPU_ONLINE CORE_5 1
+FBP_POWER_GATING FBP_PG_MASK 2
+TPC_POWER_GATING TPC_PG_MASK 240
+GPU_POWER_CONTROL_ENABLE GPU_PWR_CNTL_EN on
+CPU_A78_0 MIN_FREQ 729600
+CPU_A78_0 MAX_FREQ 1497600
+CPU_A78_1 MIN_FREQ 729600
+CPU_A78_1 MAX_FREQ 1497600
+CPU_A78_2 MIN_FREQ 729600
+CPU_A78_2 MAX_FREQ 1497600
+CPU_A78_3 MIN_FREQ 729600
+CPU_A78_3 MAX_FREQ 1497600
+CPU_A78_4 MIN_FREQ 729600
+CPU_A78_4 MAX_FREQ 1497600
+CPU_A78_5 MIN_FREQ 729600
+CPU_A78_5 MAX_FREQ 1497600
+GPU MIN_FREQ 0
+GPU MAX_FREQ 612000000
+GPU_POWER_CONTROL_DISABLE GPU_PWR_CNTL_DIS auto
+EMC MAX_FREQ 2133000000
+< POWER_MODEL ID=1 NAME=25W >
+CPU_ONLINE CORE_0 1
+CPU_ONLINE CORE_1 1
+CPU_ONLINE CORE_2 1
+CPU_ONLINE CORE_3 1
+CPU_ONLINE CORE_4 1
+CPU_ONLINE CORE_5 1
+FBP_POWER_GATING FBP_PG_MASK 2
+TPC_POWER_GATING TPC_PG_MASK 240
+GPU_POWER_CONTROL_ENABLE GPU_PWR_CNTL_EN on
+CPU_A78_0 MIN_FREQ 729600
+CPU_A78_0 MAX_FREQ 1344000
+CPU_A78_1 MIN_FREQ 729600
+CPU_A78_1 MAX_FREQ 1344000
+CPU_A78_2 MIN_FREQ 729600
+CPU_A78_2 MAX_FREQ 1344000
+CPU_A78_3 MIN_FREQ 729600
+CPU_A78_3 MAX_FREQ 1344000
+CPU_A78_4 MIN_FREQ 729600
+CPU_A78_4 MAX_FREQ 1344000
+CPU_A78_5 MIN_FREQ 729600
+CPU_A78_5 MAX_FREQ 1344000
+GPU MIN_FREQ 0
+GPU MAX_FREQ 918000000
+GPU_POWER_CONTROL_DISABLE GPU_PWR_CNTL_DIS auto
+EMC MAX_FREQ 3199000000
+< POWER_MODEL ID=2 NAME=MAXN_SUPER >
+CPU_ONLINE CORE_0 1
+CPU_ONLINE CORE_1 1
+CPU_ONLINE CORE_2 1
+CPU_ONLINE CORE_3 1
+CPU_ONLINE CORE_4 1
+CPU_ONLINE CORE_5 1
+FBP_POWER_GATING FBP_PG_MASK 2
+TPC_POWER_GATING TPC_PG_MASK 240
+GPU_POWER_CONTROL_ENABLE GPU_PWR_CNTL_EN on
+CPU_A78_0 MIN_FREQ 729600
+CPU_A78_0 MAX_FREQ -1
+CPU_A78_1 MIN_FREQ 729600
+CPU_A78_1 MAX_FREQ -1
+CPU_A78_2 MIN_FREQ 729600
+CPU_A78_2 MAX_FREQ -1
+CPU_A78_3 MIN_FREQ 729600
+CPU_A78_3 MAX_FREQ -1
+CPU_A78_4 MIN_FREQ 729600
+CPU_A78_4 MAX_FREQ -1
+CPU_A78_5 MIN_FREQ 729600
+CPU_A78_5 MAX_FREQ -1
+GPU MIN_FREQ 0
+GPU MAX_FREQ -1
+GPU_POWER_CONTROL_DISABLE GPU_PWR_CNTL_DIS auto
+EMC MAX_FREQ -1
+< POWER_MODEL ID=3 NAME=7W >
+CPU_ONLINE CORE_0 1
+CPU_ONLINE CORE_1 1
+CPU_ONLINE CORE_2 1
+CPU_ONLINE CORE_3 1
+CPU_ONLINE CORE_4 0
+CPU_ONLINE CORE_5 0
+FBP_POWER_GATING FBP_PG_MASK 2
+TPC_POWER_GATING TPC_PG_MASK 252
+GPU_POWER_CONTROL_ENABLE GPU_PWR_CNTL_EN on
+CPU_A78_0 MIN_FREQ 729600
+CPU_A78_0 MAX_FREQ 960000
+GPU MIN_FREQ 0
+GPU MAX_FREQ 408000000
+GPU_POWER_CONTROL_DISABLE GPU_PWR_CNTL_DIS auto
+EMC MAX_FREQ 2133000000
+< PM_CONFIG DEFAULT=1 >
+
+===== 5. Modo actual y estado de relojes (jetson_clocks --show es solo lectura) =====
+NVPM VERB: Config file: /etc/nvpmodel.conf
+NVPM VERB: parsing done for /etc/nvpmodel.conf
+NVPM VERB: Current mode: NV Power Mode: 7W
+3
+NVPM VERB: PARAM CPU_ONLINE: ARG CORE_0: PATH /sys/devices/system/cpu/cpu0/online: REAL_VAL: 1 CONF_VAL: 1
+NVPM VERB: PARAM CPU_ONLINE: ARG CORE_1: PATH /sys/devices/system/cpu/cpu1/online: REAL_VAL: 1 CONF_VAL: 1
+NVPM VERB: PARAM CPU_ONLINE: ARG CORE_2: PATH /sys/devices/system/cpu/cpu2/online: REAL_VAL: 1 CONF_VAL: 1
+NVPM VERB: PARAM CPU_ONLINE: ARG CORE_3: PATH /sys/devices/system/cpu/cpu3/online: REAL_VAL: 1 CONF_VAL: 1
+NVPM VERB: PARAM CPU_ONLINE: ARG CORE_4: PATH /sys/devices/system/cpu/cpu4/online: REAL_VAL: 0 CONF_VAL: 0
+NVPM VERB: PARAM CPU_ONLINE: ARG CORE_5: PATH /sys/devices/system/cpu/cpu5/online: REAL_VAL: 0 CONF_VAL: 0
+NVPM VERB: PARAM FBP_POWER_GATING: ARG FBP_PG_MASK: PATH /sys/devices/platform/gpu.0/fbp_pg_mask: REAL_VAL: 2 CONF_VAL: 2
+NVPM VERB: PARAM TPC_POWER_GATING: ARG TPC_PG_MASK: PATH /sys/devices/platform/gpu.0/tpc_pg_mask: REAL_VAL: 252 CONF_VAL: 252
+NVPM VERB: PARAM GPU_POWER_CONTROL_ENABLE: ARG GPU_PWR_CNTL_EN: PATH /sys/devices/platform/gpu.0/power/control: REAL_VAL: auto CONF_VAL: on
+NVPM VERB: PARAM CPU_A78_0: ARG MIN_FREQ: PATH /sys/devices/system/cpu/cpu0/cpufreq/scaling_min_freq: REAL_VAL: 729600 CONF_VAL: 729600
+NVPM VERB: PARAM CPU_A78_0: ARG MAX_FREQ: PATH /sys/devices/system/cpu/cpu0/cpufreq/scaling_max_freq: REAL_VAL: 960000 CONF_VAL: 960000
+NVPM VERB: PARAM GPU: ARG MIN_FREQ: PATH /sys/devices/platform/17000000.gpu/devfreq_dev/min_freq: REAL_VAL: 306000000 CONF_VAL: 0
+NVPM VERB: PARAM GPU: ARG MAX_FREQ: PATH /sys/devices/platform/17000000.gpu/devfreq_dev/max_freq: REAL_VAL: 408000000 CONF_VAL: 408000000
+NVPM VERB: PARAM GPU_POWER_CONTROL_DISABLE: ARG GPU_PWR_CNTL_DIS: PATH /sys/devices/platform/gpu.0/power/control: REAL_VAL: auto CONF_VAL: auto
+NVPM VERB: PARAM EMC: ARG MAX_FREQ: PATH /sys/kernel/nvpmodel_clk_cap/emc: REAL_VAL: 2133000000 CONF_VAL: 2133000000
+SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Online CPUs: 0-3
+cpu0:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu1:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu2:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu3:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu4:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=1 c7=1 
+cpu5:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=1 c7=1 
+GPU MinFreq=306000000 MaxFreq=408000000 CurrentFreq=306000000
+Active GPU TPCs: 2
+EMC MinFreq=204000000 MaxFreq=2133000000 CurrentFreq=665600000 FreqOverride=0
+FAN Dynamic Speed Control=nvfancontrol hwmon0_pwm1=49
+NV Power Mode: 7W
+-- ¿Existe un --store previo de jetson_clocks?
+ls: cannot access '/home/eneko/l4t_dfs.conf': No such file or directory
+ls: cannot access '/root/l4t_dfs.conf': No such file or directory
+
+===== 6. CPU =====
+Architecture:                       aarch64
+CPU op-mode(s):                     32-bit, 64-bit
+Byte Order:                         Little Endian
+CPU(s):                             6
+On-line CPU(s) list:                0-3
+Off-line CPU(s) list:               4,5
+Vendor ID:                          ARM
+Model name:                         Cortex-A78AE
+Model:                              1
+Thread(s) per core:                 1
+Core(s) per cluster:                4
+Socket(s):                          -
+Cluster(s):                         1
+Stepping:                           r0p1
+CPU max MHz:                        1728,0000
+CPU min MHz:                        115,2000
+BogoMIPS:                           62.50
+Flags:                              fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp uscat ilrcpc flagm paca pacg
+L1d cache:                          256 KiB (4 instances)
+L1i cache:                          256 KiB (4 instances)
+L2 cache:                           1 MiB (4 instances)
+L3 cache:                           2 MiB (1 instance)
+NUMA node(s):                       1
+NUMA node0 CPU(s):                  0-3
+Vulnerability Gather data sampling: Not affected
+Vulnerability Itlb multihit:        Not affected
+Vulnerability L1tf:                 Not affected
+Vulnerability Mds:                  Not affected
+Vulnerability Meltdown:             Not affected
+Vulnerability Mmio stale data:      Not affected
+Vulnerability Retbleed:             Not affected
+Vulnerability Spec rstack overflow: Not affected
+Vulnerability Spec store bypass:    Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:           Mitigation; __user pointer sanitization
+Vulnerability Spectre v2:           Mitigation; CSV2, BHB
+Vulnerability Srbds:                Not affected
+Vulnerability Tsx async abort:      Not affected
+online:  0-3
+offline: 4-5
+present: 0-5
+--- /sys/devices/system/cpu/cpufreq/policy0
+related_cpus                   0 1 2 3
+affected_cpus                  0 1 2 3
+scaling_driver                 tegra194
+scaling_governor               schedutil
+scaling_available_governors    ondemand userspace performance schedutil 
+cpuinfo_min_freq               115200
+cpuinfo_max_freq               1728000
+scaling_min_freq               729600
+scaling_max_freq               960000
+scaling_cur_freq               960000
+scaling_available_frequencies  115200 192000 268800 345600 422400 499200 576000 652800 729600 806400 883200 960000 1036800 1113600 1190400 1267200 1344000 1420800 1497600 1574400 1651200 1728000 
+--- /sys/devices/system/cpu/cpufreq/policy4
+related_cpus                   4 5
+affected_cpus                  
+scaling_driver                 tegra194
+scaling_governor               schedutil
+scaling_available_governors    ondemand userspace performance schedutil 
+cpuinfo_min_freq               115200
+cpuinfo_max_freq               1728000
+scaling_min_freq               729600
+scaling_max_freq               1728000
+scaling_cur_freq               729600
+scaling_available_frequencies  115200 192000 268800 345600 422400 499200 576000 652800 729600 806400 883200 960000 1036800 1113600 1190400 1267200 1344000 1420800 1497600 1574400 1651200 1728000 
+
+===== 7. GPU (devfreq) =====
+15340000.vic
+15380000.nvjpg
+15480000.nvdec
+15540000.nvjpg
+15a50000.ofa
+17000000.gpu
+--- /sys/class/devfreq/17000000.gpu -> /sys/devices/platform/bus@0/17000000.gpu/devfreq/17000000.gpu
+governor                  nvhost_podgov
+available_governors       userspace tegra_wmark nvhost_podgov performance simple_ondemand
+min_freq                  306000000
+max_freq                  408000000
+cur_freq                  306000000
+available_frequencies     306000000 408000000 510000000 612000000 714000000 816000000 918000000 1020000000
+-- Nodos relacionados con TPC:
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_l1_data_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_icache_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_rams_ecc_corrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_l1_tag_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_l1_data_ecc_corrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_lrf_ecc_single_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_icache_ecc_corrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_cbu_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/tpc_fs_mask
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_rams_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_cbu_ecc_corrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_l1_data_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_lrf_ecc_single_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_icache_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_l1_data_ecc_corrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc1_sm_icache_ecc_corrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_l1_tag_ecc_corrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_lrf_ecc_double_err_count
+/sys/devices/platform/bus@0/17000000.gpu/gpc0_tpc0_sm_l1_tag_ecc_uncorrected_err_count
+/sys/devices/platform/bus@0/17000000.gpu/tpc_pg_mask
+
+===== 8. EMC (controlador de memoria) =====
+total 0
+-rw-rw-r-- 1 root root 4096 dic  1 13:58 emc
+/sys/kernel/nvpmodel_clk_cap/emc = 2133000000
+dvfs
+dvfs_table
+flags
+hz_off
+max_rate
+min_rate
+mrqcount
+mrq_rate_locked
+parent
+pto_counter
+rate
+refcount
+state
+vdd_core
+clk/emc/rate = 665600000
+clk/emc/min_rate = 204000000
+clk/emc/max_rate = 3199000000
+clk/emc/mrq_rate_locked = 0
+possible_rates: 204000 665600 2133000 3199000 (kHz)
+
+===== 9. cgroups =====
+tipo /sys/fs/cgroup: cgroup2fs   (cgroup2fs = v2)
+controllers: cpuset cpu io memory hugetlb pids
+subtree_control: cpuset cpu io memory pids
+systemd 249 (249.11-0ubuntu3.23)
+Docker version 29.9.3, build 5457199
+
+===== 10. Memoria y swap =====
+               total        used        free      shared  buff/cache   available
+Mem:            7619        1555        4569          30        1494        5826
+Swap:           3809           0        3809
+NAME       TYPE        SIZE USED PRIO
+/dev/zram0 partition 952,5M   0B    5
+/dev/zram1 partition 952,5M   0B    5
+/dev/zram2 partition 952,5M   0B    5
+/dev/zram3 partition 952,5M   0B    5
+nvzramconfig: enabled / inactive
+
+===== 11. Ventilador =====
+nvfancontrol: active / enabled
+POLLING_INTERVAL 2
+<FAN 1>
+	TMARGIN ENABLED
+	FAN_GOVERNOR cont {
+		STEP_SIZE 10
+	}
+	FAN_CONTROL close_loop {
+		RPM_TOLERANCE 100
+	}
+	FAN_PROFILE quiet {
+		0	0	255	6000
+		10	0	255	6000
+		11	0	187	4000
+		31	0	187	4000
+		70	0 	0	0
+		105	0 	0 	0
+	}
+	FAN_PROFILE cool {
+		0	0	255	6000
+		35	0	255	6000
+		70	0 	0	0
+		105	0 	0 	0
+	}
+	THERMAL_GROUP 0 {
+		GROUP_MAX_TEMP 105
+		CPU-therm 20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 0
+		GPU-therm 20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 0
+		SOC0-therm 20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 0
+		SOC1-therm 20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 0
+		SOC2-therm 20,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 0
+	}
+	FAN_DEFAULT_CONTROL close_loop
+	FAN_DEFAULT_PROFILE quiet
+	FAN_DEFAULT_GOVERNOR cont
+	KICKSTART_PWM 64
+/sys/class/hwmon/hwmon0 name=pwmfan :: pwm1 
+   pwm1 = 49
+/sys/class/hwmon/hwmon1 name=ina3221 :: 
+/sys/class/hwmon/hwmon2 name=soctherm_oc :: 
+/sys/class/hwmon/hwmon3 name=pwm_tach :: rpm 
+   rpm  = 878
+
+===== 12. Sensores de potencia (INA3221) y tegrastats =====
+--- /sys/bus/i2c/drivers/ina3221/1-0040/hwmon/hwmon1
+in1_label = VDD_IN
+in2_label = VDD_CPU_GPU_CV
+in3_label = VDD_SOC
+in7_label = sum of shunt voltages
+12-01-2026 13:58:42 RAM 1614/7620MB (lfb 12x4MB) SWAP 0/3810MB (cached 0MB) CPU [1%@958,1%@729,0%@729,2%@729,off,off] EMC_FREQ 4%@665 GR3D_FREQ 31%@[306] NVDEC off NVJPG off NVJPG1 off VIC off OFA off APE 200 cpu@41.531C soc2@42.25C soc0@41.75C gpu@43.718C tj@43.718C soc1@41.406C VDD_IN 3408mW/3408mW VDD_CPU_GPU_CV 405mW/405mW VDD_SOC 1095mW/1095mW
+12-01-2026 13:58:43 RAM 1614/7620MB (lfb 12x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@959,1%@729,1%@729,1%@729,off,off] EMC_FREQ 3%@665 GR3D_FREQ 0%@[305] NVDEC off NVJPG off NVJPG1 off VIC off OFA off APE 200 cpu@41.531C soc2@42.187C soc0@41.625C gpu@43.656C tj@43.656C soc1@41.375C VDD_IN 3327mW/3368mW VDD_CPU_GPU_CV 365mW/385mW VDD_SOC 1095mW/1095mW
+Usage: tegrastats [-option]
+Options:
+    --help                    : print this help screen
+    --interval <millisec>     : sample the information in <milliseconds>
+    --cpu_per_socket <numcpu> : display only the top <numcpu> by utilization per socket (default=6)
+				applicable only for socket-based systems
+    --logfile  <filename>     : dump the output of tegrastats to <filename>
+    --load_cfg <filename>     : load the information from <filename>
+    --readall                 : collect all stats including performance intensive stats
+    --save_cfg <filename>     : save the information to <filename>
+    --start                 : run tegrastats as a daemon process in the background
+    --stop                    : stop any running instances of tegrastats
+    --verbose                 : print verbose message
+
+===== 13. Temperaturas (miligrados) =====
+cpu-thermal 41750
+gpu-thermal 43968
+cat: /sys/class/thermal/thermal_zone2/temp: Resource temporarily unavailable
+cv0-thermal 
+cat: /sys/class/thermal/thermal_zone3/temp: Resource temporarily unavailable
+cv1-thermal 
+cat: /sys/class/thermal/thermal_zone4/temp: Resource temporarily unavailable
+cv2-thermal 
+soc0-thermal 41781
+soc1-thermal 41468
+soc2-thermal 42218
+tj-thermal 43718
+
+===== 14. Almacenamiento =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk0p1  116G   37G   75G  34% /
+/dev/mmcblk0p1  116G   37G   75G  34% /
+NAME           SIZE TYPE TRAN MOUNTPOINT                   MODEL
+loop0            4K loop      /snap/bare/5                 
+loop1           69M loop      /snap/core22/2988            
+loop2         69,1M loop      /snap/core22/3130            
+loop3         61,9M loop      /snap/core24/1644            
+loop4         61,8M loop      /snap/core24/2125            
+loop5         54,7M loop      /snap/core26/649             
+loop6         54,7M loop      /snap/core26/751             
+loop7         48,2M loop      /snap/cups/1261              
+loop8         46,8M loop      /snap/cups/1274              
+loop9        552,9M loop      /snap/gnome-46-2404/154      
+loop10        91,7M loop      /snap/gtk-common-themes/1535 
+loop11       188,2M loop      /snap/mesa-2404/1836         
+loop12       174,6M loop      /snap/mesa-2404/1166         
+loop13        38,6M loop      /snap/snapd/28255            
+loop14        27,9M loop      /snap/snapd/28331            
+loop15          16M loop                                   
+mmcblk0      119,1G disk                                   
+├─mmcblk0p1  117,6G part      /                            
+├─mmcblk0p2    128M part                                   
+├─mmcblk0p3    768K part                                   
+├─mmcblk0p4   31,6M part                                   
+├─mmcblk0p5    128M part                                   
+├─mmcblk0p6    768K part                                   
+├─mmcblk0p7   31,6M part                                   
+├─mmcblk0p8     80M part                                   
+├─mmcblk0p9    512K part                                   
+├─mmcblk0p10    64M part      /boot/efi                    
+├─mmcblk0p11    80M part                                   
+├─mmcblk0p12   512K part                                   
+├─mmcblk0p13    64M part                                   
+├─mmcblk0p14   400M part                                   
+└─mmcblk0p15 479,5M part                                   
+zram0        952,5M disk      [SWAP]                       
+zram1        952,5M disk      [SWAP]                       
+zram2        952,5M disk      [SWAP]                       
+zram3        952,5M disk      [SWAP]                       
+raíz montada desde: /dev/mmcblk0p1
+
+===== 15. Entorno gráfico y carga actual =====
+target: graphical.target
+gdm3: active  display-manager: active
+ 13:58:44 up  2:23,  1 user,  load average: 0,87, 0,43, 0,17
+    PID COMMAND         %CPU %MEM
+   4724 nautilus         9.0  0.9
+   2917 gnome-shell      1.1  5.6
+   4669 gnome-terminal-  0.9  0.6
+   4612 gjs              0.6  0.7
+   4944 bash             0.5  0.0
+   2766 Xorg             0.4  2.0
+    297 systemd-udevd    0.3  0.0
+   2521 packagekitd      0.3  0.8
+   3966 gedit            0.3  0.7
+    275 systemd-udevd    0.1  0.0
+    581 snapd            0.1  0.7
+    637 sugov:0          0.1  0.0
+    922 nvgpu_channel_p  0.1  0.0
+      1 systemd          0.0  0.1
