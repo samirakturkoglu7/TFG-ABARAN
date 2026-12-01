@@ -36,8 +36,9 @@ for i in "${!PERFILES[@]}"; do
   if [ $rc -eq 3 ]; then
     REINICIO=1
     echo
-    echo ">>> El perfil $p necesita REINICIAR. Pasos:"
-    echo ">>>   1) sudo reboot"
+    ID=$(python3 -c "import json,sys; print(json.load(open('$DIR/perfiles.json'))['perfiles']['$p']['nvpmodel_id'])")
+    echo ">>> El perfil $p necesita REINICIAR (el modo NO se ha cambiado). Pasos:"
+    echo ">>>   1) sudo nvpmodel -m $ID     -> escribe YES: la placa se reinicia sola y arranca en ese modo"
     echo ">>>   2) cd $RAIZ && bash perfiles/validar_perfiles.sh ${PERFILES[*]:$i}"
     break
   fi
@@ -69,7 +70,7 @@ if [ $REINICIO -eq 0 ]; then
   echo; echo "#################### restore.sh ####################"
   bash "$DIR/restore.sh"
   rc=$?
-  [ $rc -eq 3 ] && echo ">>> Volver al estado original necesita REINICIAR: sudo reboot y después bash perfiles/restore.sh"
+  [ $rc -eq 3 ] && echo ">>> Volver al estado original necesita REINICIAR: sigue las instrucciones de restore.sh de arriba"
 fi
 } 2>&1 | tee "$SALIDA"
 

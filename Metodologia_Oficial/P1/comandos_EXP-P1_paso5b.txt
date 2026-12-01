@@ -1,0 +1,52 @@
+EXP-P1 · Paso 5b · Validar MAXN, 25W y 15W (grupo de 4 TPC) y volver al estado original
+Incluye DOS reinicios: 7W -> MAXN y, al final, MAXN/15W -> 7W.
+
+########## A) EN TU PC ##########
+
+P1=/home/abaran/TFG/Metodologia_Oficial/P1
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+for f in set_profile.sh restore.sh validar_perfiles.sh; do [ -f "$DESC/$f" ] && mv -v "$DESC/$f" "$P1/perfiles/"; done
+[ -f "$DESC/EXP-P1_bitacora.md" ] && mv -v "$DESC/EXP-P1_bitacora.md" "$P1/analisis/"
+[ -f "$DESC/comandos_EXP-P1_paso5b.txt" ] && mv -v "$DESC/comandos_EXP-P1_paso5b.txt" "$P1/"
+cd "$P1"
+git add perfiles/ analisis/ comandos_EXP-P1_paso5b.txt
+git commit -m "EXP-P1 paso 5b: instrucciones de reinicio corregidas"
+git push
+
+########## B) EN LA JETSON ##########
+
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+
+# 1) Guardar lo de la primera parte y traer los scripts corregidos
+git add resultados/ perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 5: validación 7W y NANO_EMU"
+git pull
+git push
+
+# 2) Cambiar a MAXN (modifica el modo nvpmodel; persiste tras reiniciar)
+#    Escribe YES cuando pregunte. La placa se reinicia sola.
+sudo nvpmodel -m 2
+
+# ---------- tras el reinicio ----------
+
+# 3) Validar el grupo de 4 TPC (no debería pedir más reinicios entre ellos)
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+bash perfiles/validar_perfiles.sh MAXN 25W 15W
+#    Al final intentará restore.sh y dirá que volver a 7W requiere reiniciar. Es lo esperado.
+
+# 4) Volver al modo original (7W). Escribe YES; la placa se reinicia sola.
+sudo nvpmodel -m 3
+
+# ---------- tras el segundo reinicio ----------
+
+# 5) Restaurar y verificar el estado original
+cd /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1
+bash perfiles/restore.sh
+
+# 6) Subir resultados
+git add resultados/ perfiles/estado_*.json perfiles/historial_estados/
+git commit -m "EXP-P1 paso 5b: validación MAXN, 25W, 15W y restore"
+git push
+
+# 7) Adjúntame el nuevo resultados/validacion/validacion_p5_<fecha>.txt
+#    y la salida del restore.sh del punto 5.

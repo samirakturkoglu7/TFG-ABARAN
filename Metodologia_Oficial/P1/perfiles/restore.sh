@@ -39,7 +39,9 @@ echo "[2/4] nvpmodel -m $MODO_ID"
 SAL=$(echo "no" | sudo nvpmodel -m "$MODO_ID" 2>&1)
 [ -n "$SAL" ] && echo "$SAL"
 if echo "$SAL" | grep -qi "reboot"; then
-  echo "AVISO: volver al modo $MODO_ID requiere REINICIAR. Ejecuta 'sudo reboot' y después 'bash perfiles/restore.sh'."
+  echo "AVISO: volver al modo $MODO_ID requiere REINICIAR (el modo NO se ha cambiado)."
+  echo "  1) sudo nvpmodel -m $MODO_ID     -> escribe YES: la placa se reinicia sola"
+  echo "  2) tras reiniciar: bash perfiles/restore.sh"
   exit 3
 fi
 sleep 1
