@@ -1,0 +1,306 @@
+
+===== 0. Fecha y rutas =====
+2026-12-01T15:19:52+01:00
+zona tj: /sys/class/thermal/thermal_zone8 | ventilador kernel: /sys/class/thermal/cooling_device2 | hwmon pwm: /sys/class/hwmon/hwmon0
+
+===== 1. Código de jetson_clocks: funciones do_emc y do_fan completas, y uso de bwmgr =====
+do_emc()
+{
+	case "${SOCFAMILY}" in
+		tegra234)
+			if [ -f "/sys/kernel/nvpmodel_clk_cap/emc" ]; then
+				EMC_ISO_CAP="/sys/kernel/nvpmodel_clk_cap/emc"
+			else
+				echo "WARNING! EMC Clock capping node is absent!"
+				return
+			fi
+
+			EMC_MIN_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/min_rate"
+			EMC_MAX_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/max_rate"
+			EMC_CUR_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/rate"
+			EMC_UPDATE_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/rate"
+			EMC_FREQ_OVERRIDE="/sys/kernel/debug/bpmp/debug/clk/emc/mrq_rate_locked"
+			BWMGR_HALT="/sys/kernel/debug/bpmp/debug/bwmgr/bwmgr_halt"
+			;;
+		*)
+			echo "Error! unsupported SOC ${SOCFAMILY}"
+			exit 1;
+			;;
+
+	esac
+
+	if [ ! -f "${EMC_ISO_CAP}" ]; then
+		echo "WARNING! EMC clock capping node is absent!"
+		return
+	fi
+
+	emc_cap="$(cat "${EMC_ISO_CAP}")"
+	if [ "${emc_cap}" -le "0" ]; then
+		echo "WARNING! Unexpected value read from EMC clock capping node: ${emc_cap}!"
+		return
+	fi
+
+	case "${ACTION}" in
+		show)
+			echo "EMC MinFreq=$(cat ${EMC_MIN_FREQ})" \
+				"MaxFreq=$(cat ${EMC_ISO_CAP})" \
+				"CurrentFreq=$(cat ${EMC_CUR_FREQ})" \
+				"FreqOverride=$(cat ${EMC_FREQ_OVERRIDE})"
+			;;
+		store)
+			if [ -e "${BWMGR_HALT}" ]; then
+				store "${BWMGR_HALT}"
+			fi
+
+			store "${EMC_FREQ_OVERRIDE}"
+			;;
+		*)
+			echo 1 > "${EMC_FREQ_OVERRIDE}"
+			if [ -e "${BWMGR_HALT}" ]; then
+				echo 1 > "${BWMGR_HALT}"
+			fi
+
+			echo "${emc_cap}" > "${EMC_UPDATE_FREQ}"
+			;;
+	esac
+}
+do_fan()
+{
+	NVFANCONTROL_STATUS="$(systemctl is-active nvfancontrol)"
+	NVSPISERVER_STATUS="$(systemctl is-active nv-spi-server)"
+	TJ_ZONE="$(grep -il tj /sys/class/thermal/thermal_zone*/type | xargs dirname)"
+	FAN_MAX_PWM=255
+	FAN_NODES=(
+		/sys/devices/platform/pwm-fan*/hwmon/hwmon*/pwm*
+		/sys/bus/i2c/drivers/f75308/*/hwmon/hwmon*/pwm*
+	)
+
+	if [ ! -e "${TJ_ZONE}/policy" ]; then
+		echo "Error: Failed to find policy of Tj thermal zone!"
+		return
+	fi
+
+	case "${ACTION}" in
+		show)
+			read tj_curr_policy < "${TJ_ZONE}/policy"
+
+			dyn_fan_ctrl_src="disabled"
+			if [ "${NVSPISERVER_STATUS}" == "active" ]; then
+				echo "FAN Dynamic Speed Control=SMCU"
+				return
+			elif [ "${NVFANCONTROL_STATUS}" == "active" ]; then
+				dyn_fan_ctrl_src="nvfancontrol"
+			elif [ "${tj_curr_policy}" != "user_space" ]; then
+				dyn_fan_ctrl_src="kernel"
+			fi
+
+			for file in "${FAN_NODES[@]}"; do
+				if [ -e "${file}" ]; then
+					hwmon_id="$(dirname ${file} | xargs basename)"
+					pwm_id="$(basename ${file})"
+					pwm="$(cat ${file})"
+					echo "FAN Dynamic Speed Control=${dyn_fan_ctrl_src} ${hwmon_id}_${pwm_id}=${pwm}"
+				fi
+			done
+			;;
+		store)
+			if [ "${NVSPISERVER_STATUS}" == "active" ]; then
+				return
+			fi
+
+			store "${TJ_ZONE}/policy"
+			echo "${NVFANCONTROL_STATUS}" > "${FAN_STATUS_FILE}"
+			store "${FAN_STATUS_FILE}"
+			;;
+		*)
+			if [ "${NVSPISERVER_STATUS}" == "active" ]; then
+				return
+			fi
+
+			if [ "${FAN_SPEED_OVERRIDE}" -eq "1" ]; then
+				systemctl stop nvfancontrol
+
+				# Switch to userspace policy for tj thermal sensor
+				echo "user_space" > "${TJ_ZONE}/policy"
+				ret="$?"
+				if [ "${ret}" -ne "0" ]; then
+					echo "Error: Failed to switch to user_space for Tj thermal zone!"
+					return
+				fi
+
+				for file in "${FAN_NODES[@]}"; do
+					if [ -e "${file}" ]; then
+						echo "${FAN_MAX_PWM}" > "${file}";
+					fi
+				done
+			fi
+			;;
+	esac
+}
+551:			BWMGR_HALT="/sys/kernel/debug/bpmp/debug/bwmgr/bwmgr_halt"
+579:			if [ -e "${BWMGR_HALT}" ]; then
+580:				store "${BWMGR_HALT}"
+587:			if [ -e "${BWMGR_HALT}" ]; then
+588:				echo 1 > "${BWMGR_HALT}"
+
+===== 2. PARTE A: secuencia de set_profile NANO_EMU con lectura del EMC cada 0,5 s =====
+  [uptime 13506.64] inicio: cap=2133000000 rate=665600000 locked=0 bwmgr_halt=0
+  [uptime 13506.76] tras nvpmodel -m 3 +0x0,5s: cap=2133000000 rate=665600000 locked=0 bwmgr_halt=0
+  [uptime 13507.34] tras nvpmodel -m 3 +1x0,5s: cap=2133000000 rate=665600000 locked=0 bwmgr_halt=0
+  -> escribo límite 665600000
+  [uptime 13507.97] tras escribir límite +0x0,5s: cap=665600000 rate=665600000 locked=0 bwmgr_halt=0
+  [uptime 13508.56] tras escribir límite +1x0,5s: cap=665600000 rate=665600000 locked=0 bwmgr_halt=0
+  [uptime 13509.16] tras escribir límite +2x0,5s: cap=665600000 rate=665600000 locked=0 bwmgr_halt=0
+  [uptime 13509.75] tras escribir límite +3x0,5s: cap=665600000 rate=665600000 locked=0 bwmgr_halt=0
+  [uptime 13510.36] tras escribir límite +4x0,5s: cap=665600000 rate=665600000 locked=0 bwmgr_halt=0
+  [uptime 13510.95] tras escribir límite +5x0,5s: cap=665600000 rate=665600000 locked=0 bwmgr_halt=0
+  -> jetson_clocks
+  [uptime 13511.66] tras jetson_clocks +0x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13512.23] tras jetson_clocks +1x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13512.82] tras jetson_clocks +2x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13513.40] tras jetson_clocks +3x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13513.98] tras jetson_clocks +4x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13514.58] tras jetson_clocks +5x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  -> reescribo límite 665600000
+  [uptime 13515.20] tras reescribir límite +0x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13515.78] tras reescribir límite +1x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13516.35] tras reescribir límite +2x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13516.94] tras reescribir límite +3x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13517.53] tras reescribir límite +4x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13518.11] tras reescribir límite +5x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13518.69] tras reescribir límite +6x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13519.27] tras reescribir límite +7x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13519.84] tras reescribir límite +8x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13520.42] tras reescribir límite +9x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+--- dmesg (últimas 20 líneas; comparar su [tiempo] con los uptime de arriba)
+[11829.412293] nvidia-modeset: ERROR: GPU:0: Unexpectedly failed to lock to max DRAM pre-modeset!
+[11829.441947] failed to set bandwidth for 7: -134
+[11829.442556] NVRM nvAssertOkFailedNoLog: Assertion failed: Failure: Generic Error [NV_ERR_GENERIC] (0x0000FFFF) returned from status @ kern_disp.c:1161
+[11829.584966] failed to set bandwidth for 7: -134
+[11829.585581] NVRM nvAssertOkFailedNoLog: Assertion failed: Failure: Generic Error [NV_ERR_GENERIC] (0x0000FFFF) returned from status @ kern_disp.c:1161
+[11899.156463] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[11899.156498] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[11900.366860] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[11912.037103] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[11912.037132] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[11913.230680] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[11921.522790] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[11921.522819] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[11922.774470] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[13112.350160] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[13112.350196] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[13113.595570] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[13506.396698] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[13506.396736] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[13511.261395] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+
+===== 3. PARTE B: escribir 665600000 directamente en el reloj del EMC (debugfs), con jetson_clocks activo =====
+  [uptime 13521.04] antes: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13521.17] tras escribir límite + reloj +0x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13521.74] tras escribir límite + reloj +1x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13522.32] tras escribir límite + reloj +2x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13522.90] tras escribir límite + reloj +3x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13523.47] tras escribir límite + reloj +4x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13524.05] tras escribir límite + reloj +5x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13524.63] tras escribir límite + reloj +6x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13525.21] tras escribir límite + reloj +7x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13525.78] tras escribir límite + reloj +8x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13526.36] tras escribir límite + reloj +9x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13526.94] tras escribir límite + reloj +10x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+  [uptime 13527.52] tras escribir límite + reloj +11x0,5s: cap=665600000 rate=665600000 locked=1 bwmgr_halt=1
+--- dmesg (últimas 10 líneas)
+[11913.230680] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[11921.522790] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[11921.522819] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[11922.774470] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[13112.350160] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[13112.350196] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[13113.595570] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[13506.396698] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[13506.396736] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[13511.261395] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+
+===== 4. Restaurar antes de la parte C =====
+
+RESULTADO: NO VÁLIDO -> emc.cap_hz, jetson_clocks_show.EMC.MaxFreq
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json
+  [uptime 13535.06] tras restore: cap=665600000 rate=665600000 locked=0 bwmgr_halt=0
+
+===== 5. PARTE C: ventilador a 255 con la zona tj-thermal DESACTIVADA (20 s) y luego reactivada (6 s) =====
+  [uptime 13535.19] inicio (nvfancontrol parado): pwm1=47 rpm=838 cur_state=0 tj_mode=enabled tj=44C
+  [uptime 13536.26] zona desactivada +1s: pwm1=255 rpm=5056 cur_state=3 tj_mode=disabled tj=44C
+  [uptime 13537.28] zona desactivada +2s: pwm1=255 rpm=5158 cur_state=3 tj_mode=disabled tj=44C
+  [uptime 13538.30] zona desactivada +3s: pwm1=255 rpm=5206 cur_state=3 tj_mode=disabled tj=43C
+  [uptime 13539.32] zona desactivada +4s: pwm1=255 rpm=5241 cur_state=3 tj_mode=disabled tj=43C
+  [uptime 13540.33] zona desactivada +5s: pwm1=255 rpm=5271 cur_state=3 tj_mode=disabled tj=43C
+  [uptime 13541.35] zona desactivada +6s: pwm1=255 rpm=5306 cur_state=3 tj_mode=disabled tj=43C
+  [uptime 13542.37] zona desactivada +7s: pwm1=255 rpm=5322 cur_state=3 tj_mode=disabled tj=43C
+  [uptime 13543.38] zona desactivada +8s: pwm1=255 rpm=5345 cur_state=3 tj_mode=disabled tj=43C
+  [uptime 13544.40] zona desactivada +9s: pwm1=255 rpm=5369 cur_state=3 tj_mode=disabled tj=42C
+  [uptime 13545.42] zona desactivada +10s: pwm1=255 rpm=5386 cur_state=3 tj_mode=disabled tj=42C
+  [uptime 13546.43] zona desactivada +11s: pwm1=255 rpm=5410 cur_state=3 tj_mode=disabled tj=42C
+  [uptime 13547.45] zona desactivada +12s: pwm1=255 rpm=5425 cur_state=3 tj_mode=disabled tj=42C
+  [uptime 13548.47] zona desactivada +13s: pwm1=255 rpm=5433 cur_state=3 tj_mode=disabled tj=42C
+  [uptime 13549.49] zona desactivada +14s: pwm1=255 rpm=5435 cur_state=3 tj_mode=disabled tj=42C
+  [uptime 13550.50] zona desactivada +15s: pwm1=255 rpm=5462 cur_state=3 tj_mode=disabled tj=41C
+  [uptime 13551.52] zona desactivada +16s: pwm1=255 rpm=5483 cur_state=3 tj_mode=disabled tj=42C
+  [uptime 13552.54] zona desactivada +17s: pwm1=255 rpm=5490 cur_state=3 tj_mode=disabled tj=41C
+  [uptime 13553.55] zona desactivada +18s: pwm1=255 rpm=5499 cur_state=3 tj_mode=disabled tj=41C
+  [uptime 13554.57] zona desactivada +19s: pwm1=255 rpm=5507 cur_state=3 tj_mode=disabled tj=41C
+  [uptime 13555.59] zona desactivada +20s: pwm1=255 rpm=5524 cur_state=3 tj_mode=disabled tj=41C
+  [uptime 13556.63] zona reactivada +1s: pwm1=187 rpm=4123 cur_state=2 tj_mode=enabled tj=41C
+  [uptime 13557.65] zona reactivada +2s: pwm1=187 rpm=4079 cur_state=2 tj_mode=enabled tj=41C
+  [uptime 13558.67] zona reactivada +3s: pwm1=88 rpm=2019 cur_state=1 tj_mode=enabled tj=40C
+  [uptime 13559.68] zona reactivada +4s: pwm1=88 rpm=1913 cur_state=1 tj_mode=enabled tj=41C
+  [uptime 13560.70] zona reactivada +5s: pwm1=88 rpm=1903 cur_state=1 tj_mode=enabled tj=40C
+  [uptime 13561.72] zona reactivada +6s: pwm1=88 rpm=1896 cur_state=1 tj_mode=enabled tj=40C
+
+===== 6. Deshacer todo: restore.sh =====
+[1/3] nvpmodel -m 3
+[2/3] jetson_clocks --restore
+Restoring system configuration from /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_original/l4t_dfs.conf
+[3/3] Ventilador: arrancando nvfancontrol (control automático)
+
+=== Verificación: RESTAURADO  (2026-12-01T15:20:54+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=3  efectivo=3
+  [OK ] cpus_online                                   esperado=0-3  efectivo=0-3
+  [OK ] emc.cap_hz                                    esperado=2133000000  efectivo=2133000000
+  [OK ] tpc_pg_mask                                   esperado=252  efectivo=252
+  [OK ] ventilador.nvfancontrol                       esperado=active  efectivo=active
+  [OK ] jetson_clocks_show.EMC.FreqOverride           esperado=0  efectivo=0
+  [OK ] jetson_clocks_show.EMC.MaxFreq                esperado=2133000000  efectivo=2133000000
+  [OK ] jetson_clocks_show.EMC.MinFreq                esperado=204000000  efectivo=204000000
+  [OK ] jetson_clocks_show.GPU.MaxFreq                esperado=408000000  efectivo=408000000
+  [OK ] jetson_clocks_show.GPU.MinFreq                esperado=306000000  efectivo=306000000
+  [OK ] jetson_clocks_show.GPU.TPCs                   esperado=2  efectivo=2
+  [OK ] jetson_clocks_show.NVPowerMode                esperado=7W  efectivo=7W
+  [OK ] jetson_clocks_show.cpu0.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu0.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu0.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu0.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu1.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu1.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu1.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu1.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu2.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu2.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu2.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu2.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu3.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu3.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu3.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu3.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu4.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu4.MaxFreq               esperado=1728000  efectivo=1728000
+  [OK ] jetson_clocks_show.cpu4.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu4.Online                esperado=0  efectivo=0
+  [OK ] jetson_clocks_show.cpu5.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu5.MaxFreq               esperado=1728000  efectivo=1728000
+  [OK ] jetson_clocks_show.cpu5.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu5.Online                esperado=0  efectivo=0
+  Ventilador: pwm1=40  rpm=711
+  Temperaturas (°C): {'cpu-thermal': 39.38, 'gpu-thermal': 41.06, 'soc0-thermal': 39.19, 'soc1-thermal': 38.72, 'soc2-thermal': 39.41, 'tj-thermal': 41.06}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json
+  [uptime 13568.62] final: pwm1=40 rpm=711 cur_state=0 tj_mode=enabled tj=41C
