@@ -1,0 +1,303 @@
+
+===== 0. Fecha =====
+2026-12-01T15:13:02+01:00
+
+===== 1. Qué hace jetson_clocks con el ventilador y con el EMC (lectura del script de NVIDIA) =====
+/usr/bin/jetson_clocks
+/usr/bin/jetson_clocks: Bourne-Again shell script, ASCII text executable
+--- líneas sobre ventilador
+30:FAN_SPEED_OVERRIDE=0
+32:FAN_STATUS_FILE="${HOME}/.jetsonclocks_fan.txt"
+56:  --fan              set PWM fan speed to maximal
+192:fan_restore()
+194:	if [ -e "${FAN_STATUS_FILE}" ]; then
+195:		NVFANCONTROL_STATUS="$(cat ${FAN_STATUS_FILE})"
+196:			if [ "${NVFANCONTROL_STATUS}" == "active" ]; then
+197:				systemctl start nvfancontrol
+199:				systemctl stop nvfancontrol
+229:	fan_restore
+254:do_fan()
+256:	NVFANCONTROL_STATUS="$(systemctl is-active nvfancontrol)"
+259:	FAN_MAX_PWM=255
+260:	FAN_NODES=(
+261:		/sys/devices/platform/pwm-fan*/hwmon/hwmon*/pwm*
+262:		/sys/bus/i2c/drivers/f75308/*/hwmon/hwmon*/pwm*
+274:			dyn_fan_ctrl_src="disabled"
+276:				echo "FAN Dynamic Speed Control=SMCU"
+278:			elif [ "${NVFANCONTROL_STATUS}" == "active" ]; then
+279:				dyn_fan_ctrl_src="nvfancontrol"
+281:				dyn_fan_ctrl_src="kernel"
+284:			for file in "${FAN_NODES[@]}"; do
+287:					pwm_id="$(basename ${file})"
+288:					pwm="$(cat ${file})"
+289:					echo "FAN Dynamic Speed Control=${dyn_fan_ctrl_src} ${hwmon_id}_${pwm_id}=${pwm}"
+299:			echo "${NVFANCONTROL_STATUS}" > "${FAN_STATUS_FILE}"
+300:			store "${FAN_STATUS_FILE}"
+307:			if [ "${FAN_SPEED_OVERRIDE}" -eq "1" ]; then
+308:				systemctl stop nvfancontrol
+318:				for file in "${FAN_NODES[@]}"; do
+320:						echo "${FAN_MAX_PWM}" > "${file}";
+745:			--fan)
+746:				FAN_SPEED_OVERRIDE=1
+807:	do_fan
+--- líneas sobre EMC
+50:Maximize jetson performance by setting static max frequency to CPU, GPU and EMC clocks.
+59:  run ${JETSON_CLOCKS} without any option to set static max frequency to CPU, GPU and EMC clocks.
+197:				systemctl start nvfancontrol
+199:				systemctl stop nvfancontrol
+256:	NVFANCONTROL_STATUS="$(systemctl is-active nvfancontrol)"
+257:	NVSPISERVER_STATUS="$(systemctl is-active nv-spi-server)"
+308:				systemctl stop nvfancontrol
+535:do_emc()
+539:			if [ -f "/sys/kernel/nvpmodel_clk_cap/emc" ]; then
+540:				EMC_ISO_CAP="/sys/kernel/nvpmodel_clk_cap/emc"
+542:				echo "WARNING! EMC Clock capping node is absent!"
+546:			EMC_MIN_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/min_rate"
+547:			EMC_MAX_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/max_rate"
+548:			EMC_CUR_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/rate"
+549:			EMC_UPDATE_FREQ="/sys/kernel/debug/bpmp/debug/clk/emc/rate"
+550:			EMC_FREQ_OVERRIDE="/sys/kernel/debug/bpmp/debug/clk/emc/mrq_rate_locked"
+551:			BWMGR_HALT="/sys/kernel/debug/bpmp/debug/bwmgr/bwmgr_halt"
+560:	if [ ! -f "${EMC_ISO_CAP}" ]; then
+561:		echo "WARNING! EMC clock capping node is absent!"
+565:	emc_cap="$(cat "${EMC_ISO_CAP}")"
+566:	if [ "${emc_cap}" -le "0" ]; then
+567:		echo "WARNING! Unexpected value read from EMC clock capping node: ${emc_cap}!"
+573:			echo "EMC MinFreq=$(cat ${EMC_MIN_FREQ})" \
+574:				"MaxFreq=$(cat ${EMC_ISO_CAP})" \
+575:				"CurrentFreq=$(cat ${EMC_CUR_FREQ})" \
+576:				"FreqOverride=$(cat ${EMC_FREQ_OVERRIDE})"
+583:			store "${EMC_FREQ_OVERRIDE}"
+586:			echo 1 > "${EMC_FREQ_OVERRIDE}"
+591:			echo "${emc_cap}" > "${EMC_UPDATE_FREQ}"
+803:	do_emc
+
+===== 2. Dispositivos de refrigeración del kernel (cooling devices) =====
+cooling_device0 type=cpufreq-cpu0 cur_state=0 max_state=21
+cooling_device1 type=devfreq-17000000.gpu cur_state=0 max_state=7
+cooling_device10 type=soc2-throttle-alert cur_state=0 max_state=2
+cooling_device11 type=hot-surface-alert cur_state=0 max_state=2
+cooling_device2 type=pwm-fan cur_state=0 max_state=3
+cooling_device3 type=cpu-throttle-alert cur_state=0 max_state=2
+cooling_device4 type=gpu-throttle-alert cur_state=0 max_state=2
+cooling_device5 type=cv0-throttle-alert cur_state=0 max_state=2
+cooling_device6 type=cv1-throttle-alert cur_state=0 max_state=2
+cooling_device7 type=cv2-throttle-alert cur_state=0 max_state=2
+cooling_device8 type=soc0-throttle-alert cur_state=0 max_state=2
+cooling_device9 type=soc1-throttle-alert cur_state=0 max_state=2
+
+===== 3. Zonas térmicas: política (governor) y a qué refrigeración están enlazadas =====
+--- thermal_zone0 type=cpu-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device3 type=cpu-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone1 type=gpu-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device4 type=gpu-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone2 type=cv0-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device5 type=cv0-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone3 type=cv1-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device6 type=cv1-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone4 type=cv2-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device7 type=cv2-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone5 type=soc0-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device8 type=soc0-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone6 type=soc1-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device9 type=soc1-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone7 type=soc2-thermal policy=step_wise mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device0 type=cpufreq-cpu0 trip=0
+    cdev1 -> cooling_device1 type=devfreq-17000000.gpu trip=0
+    cdev2 -> cooling_device10 type=soc2-throttle-alert trip=0
+    cdev3 -> cooling_device11 type=hot-surface-alert trip=2
+    trip_point_0_temp=99000 tipo=passive
+    trip_point_1_temp=104500 tipo=critical
+    trip_point_2_temp=70000 tipo=passive
+--- thermal_zone8 type=tj-thermal policy=user_space mode=enabled
+    available_policies=power_allocator user_space step_wise 
+    cdev0 -> cooling_device2 type=pwm-fan trip=0
+    cdev1 -> cooling_device2 type=pwm-fan trip=1
+    cdev2 -> cooling_device2 type=pwm-fan trip=2
+    trip_point_0_temp=35000 tipo=active
+    trip_point_1_temp=74000 tipo=active
+    trip_point_2_temp=95000 tipo=active
+    trip_point_3_temp=104500 tipo=critical
+
+===== 4. hwmon del ventilador (/sys/class/hwmon/hwmon0) =====
+total 0
+lrwxrwxrwx 1 root root    0 dic  1 15:13 device -> ../../../pwm-fan
+-r--r--r-- 1 root root 4096 dic  1 11:53 name
+lrwxrwxrwx 1 root root    0 dic  1 15:13 of_node -> ../../../../../firmware/devicetree/base/pwm-fan
+drwxr-xr-x 2 root root    0 dic  1 13:58 power
+-rw-r--r-- 1 root root 4096 dic  1 15:13 pwm1
+lrwxrwxrwx 1 root root    0 dic  1 15:13 subsystem -> ../../../../../class/hwmon
+-rw-r--r-- 1 root root 4096 dic  1 15:13 uevent
+name = pwmfan
+pwm1 = 52
+uevent = OF_NAME=pwm-fan
+OF_FULLNAME=/pwm-fan
+OF_COMPATIBLE_0=pwm-fan
+OF_COMPATIBLE_N=1
+
+===== 5. Servicios que podrían tocar ventilador, potencia o relojes =====
+  nv-oem-config-debconf@nvfancontrol.service                                                           loaded    inactive   dead      End-user configuration after initial OEM installation (Debconf UI)
+  nv-oem-config-debconf@nvpmodel.service                                                               loaded    inactive   dead      End-user configuration after initial OEM installation (Debconf UI)
+  nv-oem-config-debconf@nvpower.service                                                                loaded    inactive   dead      End-user configuration after initial OEM installation (Debconf UI)
+  nvfancontrol.service                                                                                 loaded    active     running   nvfancontrol service
+  nvpmodel.service                                                                                     loaded    inactive   dead      nvpmodel service
+  nvpower.service                                                                                      loaded    inactive   dead      NVIDIA specific power script
+  plymouth-poweroff.service                                                                            loaded    inactive   dead      Show Plymouth Power Off Screen
+  power-profiles-daemon.service                                                                        loaded    active     running   Power Profiles daemon
+● system76-power.service                                                                               not-found inactive   dead      system76-power.service
+  systemd-poweroff.service                                                                             loaded    inactive   dead      System Power Off
+  upower.service                                                                                       loaded    active     running   Daemon for power management
+
+===== 6. EMC: estado actual =====
+total 0
+-rw-rw-r-- 1 root root 4096 dic  1 14:53 emc
+cap=2133000000
+debugfs rate=665600000
+debugfs min_rate=204000000
+debugfs max_rate=3199000000
+debugfs mrq_rate_locked=0
+
+===== 7. PRUEBA EMC (modifica): escribir 665600000 en el límite y releer 4 s =====
+665600000
+código de salida de la escritura: 0
+t=0s cap=665600000 rate=665600000 locked=0
+t=1s cap=665600000 rate=665600000 locked=0
+t=2s cap=665600000 rate=665600000 locked=0
+t=3s cap=665600000 rate=665600000 locked=0
+t=4s cap=665600000 rate=665600000 locked=0
+--- dmesg reciente
+[11829.412284] nvidia-modeset: ERROR: GPU:0: Failed to allocate 2743000 KBPS Iso and 4294967295 KBPS Dram
+[11829.412293] nvidia-modeset: ERROR: GPU:0: Unexpectedly failed to lock to max DRAM pre-modeset!
+[11829.441947] failed to set bandwidth for 7: -134
+[11829.442556] NVRM nvAssertOkFailedNoLog: Assertion failed: Failure: Generic Error [NV_ERR_GENERIC] (0x0000FFFF) returned from status @ kern_disp.c:1161
+[11829.584966] failed to set bandwidth for 7: -134
+[11829.585581] NVRM nvAssertOkFailedNoLog: Assertion failed: Failure: Generic Error [NV_ERR_GENERIC] (0x0000FFFF) returned from status @ kern_disp.c:1161
+[11899.156463] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[11899.156498] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[11900.366860] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[11912.037103] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[11912.037132] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[11913.230680] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+[11921.522790] nvgpu: 17000000.gpu                 fbp_pg_mask_store:1027 [INFO]  no value change, same mask already set
+[11921.522819] nvgpu: 17000000.gpu                 tpc_pg_mask_store:1116 [INFO]  no value change, same mask already set
+[11922.774470] nvgpu: 17000000.gpu             railgate_enable_store:365  [INFO]  railgate is disabled.
+límite EMC repuesto a: 2133000000
+
+===== 8. PRUEBA VENTILADOR (modifica): nvfancontrol parado, pwm1=255, observar 8 s =====
+nvfancontrol: inactive
+muestra 0 (cada 0,5 s): pwm1=255 rpm=1179 cooling_device2.cur_state=3
+muestra 1 (cada 0,5 s): pwm1=255 rpm=4753 cooling_device2.cur_state=3
+muestra 2 (cada 0,5 s): pwm1=187 rpm=3905 cooling_device2.cur_state=2
+muestra 3 (cada 0,5 s): pwm1=187 rpm=3787 cooling_device2.cur_state=2
+muestra 4 (cada 0,5 s): pwm1=187 rpm=3788 cooling_device2.cur_state=2
+muestra 5 (cada 0,5 s): pwm1=88 rpm=3210 cooling_device2.cur_state=1
+muestra 6 (cada 0,5 s): pwm1=88 rpm=1988 cooling_device2.cur_state=1
+muestra 7 (cada 0,5 s): pwm1=88 rpm=1807 cooling_device2.cur_state=1
+muestra 8 (cada 0,5 s): pwm1=88 rpm=1783 cooling_device2.cur_state=1
+muestra 9 (cada 0,5 s): pwm1=88 rpm=1779 cooling_device2.cur_state=1
+muestra 10 (cada 0,5 s): pwm1=88 rpm=1779 cooling_device2.cur_state=1
+muestra 11 (cada 0,5 s): pwm1=88 rpm=1779 cooling_device2.cur_state=1
+muestra 12 (cada 0,5 s): pwm1=88 rpm=1779 cooling_device2.cur_state=1
+muestra 13 (cada 0,5 s): pwm1=88 rpm=1779 cooling_device2.cur_state=1
+muestra 14 (cada 0,5 s): pwm1=88 rpm=1779 cooling_device2.cur_state=1
+muestra 15 (cada 0,5 s): pwm1=88 rpm=1778 cooling_device2.cur_state=1
+muestra 16 (cada 0,5 s): pwm1=88 rpm=1777 cooling_device2.cur_state=1
+
+===== 9. Deshacer todo: restore.sh =====
+[1/3] nvpmodel -m 3
+[2/3] jetson_clocks --restore
+Restoring system configuration from /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_original/l4t_dfs.conf
+[3/3] Ventilador: arrancando nvfancontrol (control automático)
+
+=== Verificación: RESTAURADO  (2026-12-01T15:13:25+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=3  efectivo=3
+  [OK ] cpus_online                                   esperado=0-3  efectivo=0-3
+  [OK ] emc.cap_hz                                    esperado=2133000000  efectivo=2133000000
+  [OK ] tpc_pg_mask                                   esperado=252  efectivo=252
+  [OK ] ventilador.nvfancontrol                       esperado=active  efectivo=active
+  [OK ] jetson_clocks_show.EMC.FreqOverride           esperado=0  efectivo=0
+  [OK ] jetson_clocks_show.EMC.MaxFreq                esperado=2133000000  efectivo=2133000000
+  [OK ] jetson_clocks_show.EMC.MinFreq                esperado=204000000  efectivo=204000000
+  [OK ] jetson_clocks_show.GPU.MaxFreq                esperado=408000000  efectivo=408000000
+  [OK ] jetson_clocks_show.GPU.MinFreq                esperado=306000000  efectivo=306000000
+  [OK ] jetson_clocks_show.GPU.TPCs                   esperado=2  efectivo=2
+  [OK ] jetson_clocks_show.NVPowerMode                esperado=7W  efectivo=7W
+  [OK ] jetson_clocks_show.cpu0.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu0.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu0.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu0.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu1.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu1.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu1.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu1.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu2.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu2.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu2.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu2.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu3.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu3.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu3.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu3.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu4.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu4.MaxFreq               esperado=1728000  efectivo=1728000
+  [OK ] jetson_clocks_show.cpu4.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu4.Online                esperado=0  efectivo=0
+  [OK ] jetson_clocks_show.cpu5.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu5.MaxFreq               esperado=1728000  efectivo=1728000
+  [OK ] jetson_clocks_show.cpu5.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu5.Online                esperado=0  efectivo=0
+  Ventilador: pwm1=47  rpm=851
+  Temperaturas (°C): {'cpu-thermal': 41.75, 'gpu-thermal': 44.06, 'soc0-thermal': 41.69, 'soc1-thermal': 41.31, 'soc2-thermal': 42.34, 'tj-thermal': 43.81}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json
