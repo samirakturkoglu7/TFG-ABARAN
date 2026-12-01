@@ -1,0 +1,28 @@
+EXP-P1 · Paso 2 · Preparar el proyecto y guardar el estado original
+
+# 0) Antes de nada: NO ejecutes jetson_clocks ni nvpmodel -m hasta terminar este paso.
+#    Si no, el "estado original" que se guarde ya no sería el original.
+
+# 1) Traer los scripts nuevos
+cd tfg_jetson
+git pull
+
+# 2) Subir el inventario del paso 1 si no lo subiste ya (si dice "nothing to commit", no pasa nada)
+git add resultados/inventario/
+git commit -m "EXP-P1 paso 1: inventario del entorno"
+
+# 3) Guardar el estado original (solo lee el sistema; escribe en perfiles/estado_original/)
+bash perfiles/paso2_preparar.sh
+
+# 4) Congelar actualizaciones (MODIFICA EL SISTEMA, reversible)
+#    Cambia: desactiva las actualizaciones automáticas de apt y bloquea los paquetes NVIDIA/CUDA/TensorRT.
+#    Deshacer: bash perfiles/congelar_actualizaciones.sh --deshacer
+bash perfiles/congelar_actualizaciones.sh
+
+# 5) Subir el resultado al repo
+git add perfiles/estado_original/
+git commit -m "EXP-P1 paso 2: estado original y congelación de paquetes"
+git push
+
+# 6) Devuélveme la salida completa de la terminal de los comandos 3 y 4
+#    (o, si ya está en GitHub, dime que está subido y pégame solo esas dos salidas).

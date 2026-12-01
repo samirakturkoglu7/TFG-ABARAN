@@ -1,0 +1,86 @@
+# EXP-P1 — Bitácora del experimento
+
+**Título:** Experimento 1: Caracterización y validación de perfiles de potencia y consumo en reposo de la Jetson Orin Nano
+**Identificador:** EXP-P1
+**Inicio:** 2026-12-01
+
+Fichero vivo: se actualiza en cada paso. Es la fuente para el informe final.
+Convención: [V] = dato verificado (salida pegada), [E] = estimación, [I] = inferencia pendiente o no verificable.
+
+---
+
+## 1. Entorno (paso 1, inventario_EXP-P1_20261201_135828.txt, commit ea54152)
+
+- [V] Placa: NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super. Hostname eneko-desktop.
+- [V] nvpmodel: /etc/nvpmodel.conf -> /etc/nvpmodel/nvpmodel_p3767_0003_super.conf
+- [V] Ubuntu 22.04.5 LTS, kernel 5.15.148-tegra, L4T R36.4.7 (nvidia-l4t-core 36.4.7-20250918154033). Metapaquete nvidia-jetpack no instalado.
+- [V] R36.4.7 es una actualización de seguridad sobre R36.4.4 (rama JetPack 6.2.1). Fuente: foro NVIDIA, "JetPack releases with Security Fixes: CVE-2025-33182 & CVE-2025-33177".
+- [V] Problema conocido de R36.4.7: "unable to allocate CUDA0 buffer" tras actualizar paquetes de Ubuntu (foro NVIDIA, hilo "Jetson Orin Nano 8GB Developer Kit L4T upgrade to 36.4.7"). Motiva la congelación de paquetes (D3).
+- [V] CUDA 12.6 (nvcc V12.6.68; cuda-toolkit-12-6 12.6.11-1), cuDNN 9.3.0.75, TensorRT 10.3.0.30 (+cuda12.5), trtexec disponible.
+- [V] PyTorch 2.5.0a0+872d972e41.nv24.08 (NO 2.8 como decía el contexto inicial), CUDA disponible, cuDNN 90300. GPU "Orin", CC 8.7, mem total 7619 MB.
+- [V] Python 3.10.12, NumPy 1.26.4. onnx y onnxruntime NO instalados.
+- [V] CPU: 6x Cortex-A78AE, dos policies cpufreq: policy0 = cpu0-3, policy4 = cpu4-5. Tabla de frecuencias (kHz): 115200 ... 1728000 (22 valores, incluye 729600, 960000, 1190400, 1344000, 1497600, 1728000). Gobernador schedutil.
+- [V] GPU: devfreq /sys/class/devfreq/17000000.gpu, gobernador nvhost_podgov. Frecuencias: 306, 408, 510, 612, 714, 816, 918, 1020 MHz.
+- [V] EMC: frecuencias posibles 204000 / 665600 / 2133000 / 3199000 kHz (debugfs bpmp emc/possible_rates). Límite escribible en /sys/kernel/nvpmodel_clk_cap/emc. Frecuencia real en /sys/kernel/debug/bpmp/debug/clk/emc/rate.
+- [V] Memoria: 7619 MB. Swap zram 4 x 952,5 MB (3809 MB).
+- [V] cgroups v2 (cgroup2fs), controladores cpuset cpu io memory hugetlb pids; subtree_control cpuset cpu io memory pids. systemd 249. Docker 29.9.3.
+- [V] Ventilador: nvfancontrol activo y habilitado, perfil por defecto "quiet", control close_loop. hwmon "pwmfan" (pwm1=49 en el inventario), tacómetro "pwm_tach" (878 rpm).
+- [V] Sensor INA3221 (i2c 1-0040): in1 = VDD_IN, in2 = VDD_CPU_GPU_CV, in3 = VDD_SOC.
+- [V] Formato tegrastats: "VDD_IN 3408mW/3408mW" = instantáneo/media acumulada. Temperaturas: cpu, soc0, soc1, soc2, gpu, tj. Zonas cv0-cv2 no legibles (motores CV apagados).
+- [V] Almacenamiento: raíz en /dev/mmcblk0p1 (119 GB). [I] Es la microSD (el kit no tiene eMMC).
+- [V] Escritorio gráfico activo (graphical.target, gdm3). Procesos de fondo: nautilus, gnome-shell, packagekitd, snapd.
+- [V] Referencia informal (no es medida): reposo en 7W sin jetson_clocks y con escritorio, VDD_IN ≈ 3,3-3,4 W (2 muestras).
+
+## 2. Modos nvpmodel reales (paso 1, [V] salvo indicación)
+
+| ID | Nombre | Núcleos | CPU máx (kHz) | GPU máx (Hz) | TPC_PG_MASK | EMC máx (Hz) |
+|---|---|---|---|---|---|---|
+| 0 | 15W | 6 | 1497600 | 612000000 | 240 | 2133000000 |
+| 1 | 25W (por defecto, PM_CONFIG DEFAULT=1) | 6 | 1344000 | 918000000 | 240 | 3199000000 |
+| 2 | MAXN_SUPER | 6 | -1 (máx. hw 1728000) | -1 (máx. hw 1020000000) | 240 | -1 (máx. hw 3199000000) |
+| 3 | 7W | 4 | 960000 | 408000000 | 252 | 2133000000 |
+
+- [V] 7W: TPC_PG_MASK 252 -> "Active GPU TPCs: 2"; PyTorch ve 4 SM.
+- [I] Máscara 240 -> 4 TPC. Verificar en paso 5.
+- [V] Todos los modos: FBP_PG_MASK 2, CPU MIN_FREQ 729600, GPU MIN_FREQ 0.
+- Observación: 25W tiene CPU MÁS BAJA que 15W (1344 vs 1497,6 MHz), pero GPU y EMC más altos.
+
+## 3. Discrepancias con el informe de Saida
+
+1. Valores de 25W: el informe dice CPU 1728 "free" y GPU 1020 "free"; la placa dice 1344 MHz y 918 MHz.
+2. Modo por defecto: el informe sugiere MAXN_SUPER; la placa dice 25W (DEFAULT=1).
+3. NANO_EMU: el informe se contradice (960 MHz en sección 1.2 frente a 1190400 kHz en device.sh).
+4. device.sh: errores de sintaxis (`"--restore"]`, `nvpmodel-m`), parte de 25W, no usa jetson_clocks.
+5. El informe no menciona que 7W apaga 2 de los 4 TPC.
+6. Cifras de IPC del informe ("~3.5 vs ~5.0") sin fuente; no se usan.
+
+## 4. Decisiones
+
+- **D1 — NANO_EMU = opción B (2026-12-01).** NANO_EMU = modo 7W (ID 3) + jetson_clocks + límite EMC 665,6 MHz por sysfs. Resultado esperado: 4 núcleos a 960 MHz, GPU 2 TPC a 408 MHz, EMC 665,6 MHz.
+  - Justificación: difiere de 7W en UNA sola variable (ancho de banda de memoria), así 7W vs NANO_EMU aísla el efecto de la memoria. Es la variable en la que la emulación se acerca más a la Nano.
+  - [E] FP32 pico GPU (núcleos x frecuencia x 2): Nano 128x921 MHz ≈ 236 GFLOPS; NANO_EMU 512x408 MHz ≈ 418 GFLOPS (≈1,8x). Opción A (4 TPC) ≈ 836 GFLOPS; opción C (1 TPC) ≈ 209 GFLOPS.
+  - [E] Ancho de banda: suponiendo escala lineal desde ~102 GB/s a 3199 MHz (especificación Orin Nano Super, citar fuente), 665,6 MHz ≈ 21 GB/s frente a 25,6 GB/s de la Jetson Nano.
+  - Descartadas: A (4 TPC, CPU 1190 MHz: lejos de la Nano y cambia varias variables a la vez); C (1 TPC escribiendo tpc_pg_mask: no documentado, requeriría prueba de viabilidad; posible perfil extra futuro).
+  - Cambia el contexto común: NANO_EMU deja de ser "4 núcleos, 1190 MHz, 408 MHz, 665,6 MHz sobre base completa".
+  - Presentación en la memoria: "7W con ancho de banda de memoria limitado al nivel de la Jetson Nano", NO "emulación de la Jetson Nano".
+- **D2 — Ventilador fijo a pwm1=255 con nvfancontrol parado** en todos los perfiles (propuesta, implementación en paso 4). Motivo: reproducibilidad y evitar throttling térmico en cargas largas. [I] Su consumo probablemente NO entra en VDD_IN (alimentado desde la placa portadora); se verificará en paso 6 (reposo con pwm 0 vs 255).
+- **D3 — Congelar paquetes durante la campaña** (paso 2): temporizadores apt desactivados + apt-mark hold de paquetes NVIDIA/CUDA/cuDNN/TensorRT. Motivo: reproducibilidad y problema conocido de R36.4.7.
+- **D4 — Criterio "desviación < 5 %"** se aplica a la variación entre las medias de las 3 repeticiones; la desviación intra-ventana (muestras de 100 ms) se registra como información. (Propuesto en paso 0, sin objeción.)
+- **D5 — Orden en NANO_EMU:** nvpmodel -m 3 -> jetson_clocks -> límite EMC por sysfs -> comprobar frecuencia real del EMC en debugfs (jetson_clocks fija el EMC al máximo).
+- **D6 — Estado original = 7W sin jetson_clocks** (así estaba la placa al empezar). restore.sh debe restaurar el modo nvpmodel además de los relojes (jetson_clocks --store no guarda el modo).
+
+## 5. Pendientes de verificar
+
+- [ ] Máscara 240 -> 4 TPC en 15W, 25W y MAXN (paso 5).
+- [ ] ¿Cambiar entre 7W (252) y el resto (240) exige reiniciar? (paso 5).
+- [ ] ¿jetson_clocks cambia el ventilador? (opciones en jetson_clocks --help, paso 2; comprobación en paso 4).
+- [ ] ¿El límite EMC por sysfs se respeta después de jetson_clocks? (paso 4/5).
+- [ ] ¿El consumo del ventilador entra en VDD_IN? (paso 6).
+- [ ] Acceso por SSH o consola de texto para medir sin escritorio (antes del paso 6).
+
+## 6. Registro de pasos
+
+| Paso | Fecha | Resultado |
+|---|---|---|
+| 1 Inventario | 2026-12-01 13:58 | Completado. Ver secciones 1-3. |
+| 2 Preparación | — | En curso. Estructura: los ficheros de la fase viven en la carpeta P1/ del repo (P1/perfiles, P1/resultados, P1/analisis); los scripts calculan sus rutas relativas a P1. |
