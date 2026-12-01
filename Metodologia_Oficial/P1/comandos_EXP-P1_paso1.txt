@@ -1,0 +1,18 @@
+EXP-P1 · Paso 1 · Inventario del entorno
+Todo es de SOLO LECTURA: no modifica el sistema.
+
+# 1) Traer el repo a la Jetson (la primera vez clone, las siguientes pull)
+#    Sustituye <URL_DEL_REPO> por la URL de tu repositorio
+git clone <URL_DEL_REPO> tfg_jetson
+cd tfg_jetson
+git pull
+
+# 2) Ejecutar el inventario (pedirá la contraseña de sudo una vez)
+bash perfiles/inventario_p1.sh
+
+# 3) Devolver el resultado: adjunta en el chat el fichero que indique la última línea,
+#    resultados/inventario/inventario_EXP-P1_<fecha>.txt
+#    Opcional: subirlo también al repo para que quede registrado
+git add resultados/inventario/
+git commit -m "EXP-P1 paso 1: inventario del entorno"
+git push
