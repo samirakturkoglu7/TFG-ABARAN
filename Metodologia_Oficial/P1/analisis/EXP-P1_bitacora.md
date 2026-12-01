@@ -73,7 +73,9 @@ Convención: [V] = dato verificado (salida pegada), [E] = estimación, [I] = inf
 
 - [ ] Máscara 240 -> 4 TPC en 15W, 25W y MAXN (paso 5).
 - [ ] ¿Cambiar entre 7W (252) y el resto (240) exige reiniciar? (paso 5).
-- [ ] ¿jetson_clocks cambia el ventilador? (opciones en jetson_clocks --help, paso 2; comprobación en paso 4).
+- [ ] ¿jetson_clocks sin opciones cambia el ventilador? La ayuda muestra una opción --fan separada (paso 2), lo que sugiere que no; comprobar en paso 4.
+- [ ] ¿Con jetson_clocks el EMC sube al límite del modo (2133 MHz en 15W/7W) y no al máximo absoluto (3199 MHz)? (paso 5).
+- [ ] Desviación real de scaling_cur_freq respecto a la frecuencia fijada (tolerancia supuesta 2 %; tegrastats mostró 958-959 MHz con 960 MHz fijados).
 - [ ] ¿El límite EMC por sysfs se respeta después de jetson_clocks? (paso 4/5).
 - [ ] ¿El consumo del ventilador entra en VDD_IN? (paso 6).
 - [ ] Acceso por SSH o consola de texto para medir sin escritorio (antes del paso 6).
@@ -83,4 +85,7 @@ Convención: [V] = dato verificado (salida pegada), [E] = estimación, [I] = inf
 | Paso | Fecha | Resultado |
 |---|---|---|
 | 1 Inventario | 2026-12-01 13:58 | Completado. Ver secciones 1-3. |
-| 2 Preparación | — | En curso. Estructura: los ficheros de la fase viven en la carpeta P1/ del repo (P1/perfiles, P1/resultados, P1/analisis); los scripts calculan sus rutas relativas a P1. |
+| 2 Preparación | 2026-12-01 14:23 | Completado. [V] Estado original guardado en P1/perfiles/estado_original/: nvpmodel ID 3 (7W), cpus online 0-3, emc_cap 2133000000 Hz, tpc_pg_mask 252, nvfancontrol activo/habilitado, pwm1 49, 875 rpm. [V] SHA-256 de nvpmodel_p3767_0003_super.conf = 3a9348cbf66c7d9fc6e26b2bc7d322c113cc48ad839cdd3868df621e86628560. [V] 108 paquetes en hold; apt-daily.timer y apt-daily-upgrade.timer desactivados. [V] jetson_clocks ofrece --fan aparte; [I] sin opciones no toca el ventilador (verificar en paso 4). |
+| 3 perfiles.json | 2026-12-01 | Valores esperados de los 5 perfiles definidos a partir de nvpmodel.conf (paso 1) y D1. |
+
+Nota de estructura: <repo>/Metodologia_Oficial/P1/{perfiles, resultados, analisis}. No existe tfg_jetson/ (la convención de carpetas del contexto común queda sustituida por esta). Los scripts calculan sus rutas relativas a P1.
