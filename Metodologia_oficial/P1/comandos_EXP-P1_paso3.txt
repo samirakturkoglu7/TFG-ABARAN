@@ -1,0 +1,8 @@
+EXP-P1 · Paso 3 · perfiles.json (no modifica el sistema)
+
+# 1) Ir a P1 y traer el fichero nuevo
+cd <RUTA_A_TU_REPO>/Metodologia_Oficial/P1
+git pull
+
+# 2) Comprobar que el JSON es válido y ver un resumen de los perfiles
+python3 -c "import json; p=json.load(open('perfiles/perfiles.json'))['perfiles']; [print(f'{k:9s} id={v[\"nvpmodel_id\"]} cpus={v[\"cpus_online\"]} cpu={v[\"cpu_khz\"]//1000} MHz gpu={v[\"gpu_hz\"]//10**6} MHz emc={v[\"emc_hz\"]/1e6:g} MHz tpc={v[\"tpc_activos\"]}') for k,v in p.items()]"

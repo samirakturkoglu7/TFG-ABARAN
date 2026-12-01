@@ -1,0 +1,83 @@
+{
+  "experimento": "EXP-P1",
+  "version": 1,
+  "fecha": "2026-12-01",
+  "fuente": "nvpmodel_p3767_0003_super.conf (inventario paso 1) + decisión D1 (NANO_EMU = 7W + EMC 665,6 MHz)",
+  "comun": {
+    "jetson_clocks": true,
+    "ventilador": {
+      "nvfancontrol": "parado",
+      "pwm1": 255
+    },
+    "tolerancias": {
+      "cpu_cur_pct": 2.0,
+      "gpu_cur_pct": 0.0,
+      "emc_rate_pct": 0.0
+    }
+  },
+  "perfiles": {
+    "MAXN": {
+      "nvpmodel_id": 2,
+      "nvpmodel_nombre": "MAXN_SUPER",
+      "cpus_online": "0-5",
+      "cpu_khz": 1728000,
+      "gpu_hz": 1020000000,
+      "emc_hz": 3199000000,
+      "tpc_pg_mask": 240,
+      "tpc_activos": 4,
+      "limites_sysfs": {},
+      "pendiente_verificar": ["tpc_activos (inferido de la máscara 240)"]
+    },
+    "25W": {
+      "nvpmodel_id": 1,
+      "nvpmodel_nombre": "25W",
+      "cpus_online": "0-5",
+      "cpu_khz": 1344000,
+      "gpu_hz": 918000000,
+      "emc_hz": 3199000000,
+      "tpc_pg_mask": 240,
+      "tpc_activos": 4,
+      "limites_sysfs": {},
+      "pendiente_verificar": ["tpc_activos (inferido de la máscara 240)"]
+    },
+    "15W": {
+      "nvpmodel_id": 0,
+      "nvpmodel_nombre": "15W",
+      "cpus_online": "0-5",
+      "cpu_khz": 1497600,
+      "gpu_hz": 612000000,
+      "emc_hz": 2133000000,
+      "tpc_pg_mask": 240,
+      "tpc_activos": 4,
+      "limites_sysfs": {},
+      "pendiente_verificar": ["tpc_activos (inferido de la máscara 240)", "emc_hz con jetson_clocks = límite del modo"]
+    },
+    "7W": {
+      "nvpmodel_id": 3,
+      "nvpmodel_nombre": "7W",
+      "cpus_online": "0-3",
+      "cpu_khz": 960000,
+      "gpu_hz": 408000000,
+      "emc_hz": 2133000000,
+      "tpc_pg_mask": 252,
+      "tpc_activos": 2,
+      "limites_sysfs": {},
+      "pendiente_verificar": ["emc_hz con jetson_clocks = límite del modo"]
+    },
+    "NANO_EMU": {
+      "nvpmodel_id": 3,
+      "nvpmodel_nombre": "7W",
+      "base": "7W",
+      "cpus_online": "0-3",
+      "cpu_khz": 960000,
+      "gpu_hz": 408000000,
+      "emc_hz": 665600000,
+      "tpc_pg_mask": 252,
+      "tpc_activos": 2,
+      "limites_sysfs": {
+        "emc_cap_hz": 665600000
+      },
+      "pendiente_verificar": ["que el límite EMC por sysfs se respete tras jetson_clocks"]
+    }
+  }
+}
