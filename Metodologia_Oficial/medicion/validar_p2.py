@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-4c-v1")
+EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-4d-v1")
 
 Validación del instrumento de medida (medir.py). Pruebas del enunciado a-g más d2 (respuesta a escalón del
 sensor) y h (reposo frente a P1). Se ejecutan POR BLOQUES de grupo de TPC (un solo cambio de grupo):
@@ -29,7 +29,7 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-VERSION_VALIDAR = "P2-4c-v1"
+VERSION_VALIDAR = "P2-4d-v1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import medir  # noqa: E402
 
@@ -39,7 +39,7 @@ CSV_ETA = DIR_SAL / "etapas_validacion.csv"
 CSV_SES = DIR_SAL / "sesiones_validacion.csv"
 SEMILLA = 20261202
 ESCALA_TIEMPO = 1.0          # las pruebas con hardware real usan 1.0; los tests del propio script la reducen
-BLOQUES = {"7W": ["h", "d2", "d", "b", "c", "e1", "e2", "f", "g", "g2"], "MAXN": ["h", "a", "b"]}
+BLOQUES = {"7W": ["h", "d2", "d", "b", "c", "e1", "e2", "f", "g", "g2"], "MAXN": ["h", "a", "b", "e1", "e3", "f", "g2"]}
 N_BARRIDO = [1, 2, 5, 10, 20, 50]
 
 
@@ -630,13 +630,13 @@ def prueba_c(perfil):
 # =============================================================================
 # e1) Efecto observador: latencia con y sin TegrastatsSampler
 # =============================================================================
-def prueba_e1(perfil):
-    res = nueva("e1", perfil, "Efecto observador del muestreador: latencia con y sin TegrastatsSampler activo",
-                "Aumento de la latencia (p50 y media) con muestreador + vigilante < 5 %")
+def _observador(perfil, id_, titulo, fn):
+    """Latencia de `fn` con y sin TegrastatsSampler + Vigilante, alternando 6 pares."""
+    res = nueva(id_, perfil, titulo, "Aumento de la latencia (p50 y media) con muestreador + vigilante < 5 %")
     exigir_perfil(perfil)
-    fn = carga_matmul()
     import torch
     sin, con = [], []
+
     def pasada():
         for _ in range(50):
             fn()
@@ -645,8 +645,8 @@ def prueba_e1(perfil):
     for k in range(6):
         p = pasada()
         sin.append((medir._percentil(p["lat"], 50), media(p["lat"])))
-        r = medir.ResultadoMedicion(ctx=ctx_val("e1", rep=k + 1), modo="latencia")
-        with medir.Ventana(ctx_val("e1", rep=k + 1), r, enfriar=True) as v:
+        r = medir.ResultadoMedicion(ctx=ctx_val(id_, rep=k + 1), modo="latencia")
+        with medir.Ventana(ctx_val(id_, rep=k + 1), r, enfriar=True) as v:
             p = pasada()
             v.ventana_energia = (v.t0, time.monotonic())
         if "tegrastats_caido" in r.estado or r.estado.startswith("ABORTADA"):
@@ -660,11 +660,20 @@ def prueba_e1(perfil):
     tabla(res, "Efecto observador", ["magnitud", "sin", "con", "aumento %"],
           [["p50 (ms)", p50_sin, p50_con, o50], ["media (ms)", me_sin, me_con, ome]])
     res["datos"] = {"aumento_p50_pct": o50, "aumento_media_pct": ome, "cv_sin_pct": cv_pct([x[0] for x in sin]),
-                    "cv_con_pct": cv_pct([x[0] for x in con])}
+                    "cv_con_pct": cv_pct([x[0] for x in con]), "lat_sin_p50_ms": p50_sin}
     res["notas"].append("'Con muestreador' = configuración por defecto de medir.py: tegrastats cada 100 ms + Vigilante (frecuencias, temperatura) cada 0,5 s. "
                         "Se alternan sin/con (6 pares) para que la deriva térmica no se confunda con el efecto.")
     res["veredicto"] = "PASA" if (o50 < 5.0 and ome < 5.0) else "FALLA"
     return res
+
+
+def prueba_e1(perfil):
+    return _observador(perfil, "e1", "Efecto observador del muestreador: latencia con y sin TegrastatsSampler activo", carga_matmul())
+
+
+def prueba_e3(perfil):
+    """Peor caso para el observador: iteraciones muy cortas (el hilo del muestreador compite más por la CPU)."""
+    return _observador(perfil, "e3", "Efecto observador con iteraciones muy cortas (matmul 256x256)", carga_matmul(d=256, reps=1))
 
 
 # =============================================================================
@@ -831,7 +840,7 @@ def prueba_g2(perfil):
 
 
 PRUEBAS = {"h": prueba_h, "d2": prueba_d2, "d": prueba_d, "b": prueba_b, "a": prueba_a, "c": prueba_c,
-           "e1": prueba_e1, "e2": prueba_e2, "f": prueba_f, "g": prueba_g, "g2": prueba_g2}
+           "e1": prueba_e1, "e3": prueba_e3, "e2": prueba_e2, "f": prueba_f, "g": prueba_g, "g2": prueba_g2}
 
 
 # =============================================================================
@@ -913,7 +922,7 @@ def generar_informe(dir_sal=None):
     resultados = [json.loads(p.read_text()) for p in js if p.name != "b_comparacion.json"]
     cb_ruta = d / "b_comparacion.json"
     cb = json.loads(cb_ruta.read_text()) if cb_ruta.is_file() else None
-    orden = {"h": 0, "a": 1, "b": 2, "c": 3, "d": 4, "d2": 5, "e1": 6, "e2": 7, "f": 8, "g": 9, "g2": 10}
+    orden = {"h": 0, "a": 1, "b": 2, "c": 3, "d": 4, "d2": 5, "e1": 6, "e3": 6.5, "e2": 7, "f": 8, "g": 9, "g2": 10}
     resultados.sort(key=lambda r: (orden.get(r["id"], 99), r["perfil"]))
     L = ["# EXP-P2 · Validación del instrumento de medida", "",
          f"Generado por `validar_p2.py` {VERSION_VALIDAR} el {datetime.now().astimezone():%Y-%m-%d %H:%M}, solo a partir de los ficheros de "

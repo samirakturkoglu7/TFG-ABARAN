@@ -1,0 +1,46 @@
+EXP-P2 · Paso 4e · Efecto observador y entrenamiento también en MAXN (e1, e3, f, g2) y restaurar la placa
+SIGUES EN MAXN, SIN REINICIAR. Duración: ~8 min de medidas. Después, SI el resultado es OK, restauras.
+MODIFICA EL SISTEMA solo en el punto 4 (restaurar). Deshacer lo de 4: no hace falta, es volver al estado original de P1.
+Código nuevo: solo validar_p2.py (P2-4d-v1: prueba e3 y bloque MAXN ampliado). medir.py no cambia (P2-4c-v1).
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+cd "$REPO" && git pull --rebase --autostash
+# validar_p2.py y la bitácora SUSTITUYEN a los anteriores: si salen con "(1)", renómbralos antes
+[ -f "$DESC/validar_p2.py" ]  && mv -v "$DESC/validar_p2.py"  "$M/medicion/"
+[ -f "$DESC/P2_paso4e_observador_MAXN_y_restore.txt" ] && mv -v "$DESC/P2_paso4e_observador_MAXN_y_restore.txt" "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ] && mv -v "$DESC/EXP-P2_bitacora.md" "$M/P2/analisis/"
+grep -q 'VERSION_VALIDAR = "P2-4d-v1"' "$M/medicion/validar_p2.py" && echo "OK P2-4d-v1" || echo "FALLO: PARA"
+cd "$M/medicion" && python3 tests/test_validar.py 2>&1 | tail -n 3
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 4e: prueba e3 y bloque MAXN ampliado" && git push
+
+########## B) EN LA JETSON, CONSOLA DE TEXTO (sigues en MAXN) ##########
+
+# 1) Traer el código. Esperado: "OK P2-4d-v1". Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+cd Metodologia_Oficial && grep -q 'VERSION_VALIDAR = "P2-4d-v1"' medicion/validar_p2.py && echo "OK P2-4d-v1" || echo "FALLO: PARA"
+export TFG_TEMP_AMBIENTE=22
+
+# 2) e1, e3, f y g2 en MAXN (~8 min). Esperado al final: "RESULTADO: OK"
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 medicion/validar_p2.py bloque MAXN --pruebas e1,e3,f,g2 2>&1 | tee P2/resultados/validacion_p2/consola_bloque_MAXN_4e.txt
+
+# 3) Subir (necesita red)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados && git commit -m "EXP-P2 paso 4e: resultados MAXN (observador, entrenamiento)" && git push
+
+# 4) SOLO SI el punto 2 terminó con "RESULTADO: OK" y el punto 3 subió bien: RESTAURAR (si no, PARA y mándame la salida)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+bash P1/perfiles/restore.sh 2>&1 | tee P2/resultados/validacion_p2/restore_final.txt
+#   - Si termina con "RESULTADO: VÁLIDO" (o similar sin discrepancias): sigue en el punto 5.
+#   - Si dice "requiere REINICIAR" (exit 3): ejecuta lo que pone (sudo nvpmodel -m <modo>, YES), y tras reiniciar repite el restore.sh.
+# 5) Recuperar el escritorio (reinicia)
+sudo systemctl set-default graphical.target
+sudo reboot
+
+# 6) Ya con escritorio, en una terminal normal: comprobar y subir lo del restore
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && python3 P1/perfiles/estado_perfil.py --original | tail -n 5
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados && git commit -m "EXP-P2 paso 4e: restore final" && git push
+
+ADJUNTA: consola_bloque_MAXN_4e.txt, e1_MAXN.json, e3_MAXN.json, g2_MAXN.json, f_MAXN.json y restore_final.txt (el 6 si lo haces).

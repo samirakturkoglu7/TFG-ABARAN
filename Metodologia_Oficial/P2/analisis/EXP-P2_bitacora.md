@@ -162,8 +162,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 3e CSV | **hecho** (Jetson: 24/24 OK, concurrencia 600/600) | `P2-3e-v1` |
 | 4a Entorno sin escritorio, primera medida válida | **hecho** (estado VÁLIDO, medida OK) | `P2-4a-v1` |
 | 4b/4b-bis Validación bloque 7W | ejecutado: d2, d, c, e1, e2, f, g PASAN; h FALLA (explicada) | `P2-4b-v2` |
-| 4c Reposo propio + medir_entrenamiento | entregado; pendiente de ejecutar | `P2-4c-v1` |
-| 4d Bloque MAXN (a, b, h) + restore | pendiente | |
+| 4c Reposo propio + medir_entrenamiento | **hecho** (h FALLA_EXPLICADA, g2/c/f PASAN) | `P2-4c-v1` |
+| 4d Bloque MAXN (a, b, h) | entregado; pendiente de ejecutar | `P2-4c-v1` |
+| 4e restore + escritorio | pendiente | |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -216,3 +217,10 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - D33. Reposo propio: h guarda `P2/resultados/reposo_medir.csv`; `resolver_perfil` lo prefiere al de P1 (`Perfil.reposo_fuente`). Razón: la energía neta debe restar el reposo medido con la MISMA instrumentación (sesgo si no: 81 mW = 3,4 % de la potencia neta de la carga de prueba en 7W). h pasa a `FALLA_EXPLICADA` si falla +-1 % pero con un hilo lector queda a +-1 % de P1 y A1/A2 coinciden.
 - D34 (P-8). `medir_entrenamiento(bucle, ctx, n_muestras, n_pasos, calentar_fn)` devuelve (ResultadoMedicion, Etapas): pasada 1 con Etapas (N=1) fuera de la ventana; pasada 2 sin cronometrar dentro de Ventana con calentamiento por tiempo. `lat_media_ms` = tiempo medio por paso (no hay p50/p95). Sin `calentar_fn`: aviso `sin_precalentamiento`. Ventana >= 10 s.
 - Nueva prueba g2 (7W) valida D34. test_entrenamiento.py: 8 tests (sandbox OK).
+
+## Resultados 4c [V] (Jetson, 7W, 15:36-15:46)
+- [V] h repetido: A1 5,569 / A2 5,568 / B 5,637 W; P1 5,650 W. Dif. A frente a P1 -1,44 %; B frente a P1 -0,22 %. Reposo propio 7W = 5,5684 W guardado en `reposo_medir.csv`. Veredicto FALLA_EXPLICADA (el resultado coincide con 4b-bis: reproducible a 1 mW).
+- [V] g2 PASA (medir_entrenamiento): 57600 muestras en 14,669 s (3927 muestras/s, 8,149 ms/paso), P 7,264 W, E 1,850 mJ/muestra, neta 0,432 mJ/muestra, estado OK sin avisos. Pasada con etapas N=1: suma/total -1,78 %; coste de medir +56,1 %. La pasada sin cronometrar (2,445 s/época) coincide con e2 (4,88 s en 2 épocas): el calentamiento no distorsiona.
+- [V] Con el reposo propio la energía neta de b sube a 39,42 mJ/muestra (antes 38,28): +1,1 mJ, como se esperaba por los 81 mW menos de reposo. c: neta 10 s frente a 30 s -2,17 % (sin cambio: el reposo propio desplaza ambas por igual); total -0,67 %.
+- [V] f PASA (1,042 / 1,016). b (7W): p50 16,141 ms, 8,02 W.
+- [P] 4d: en MAXN h puede no cumplir la regla FALLA_EXPLICADA (el desfase con P1 podría ser distinto); se diagnosticaría con los datos.
