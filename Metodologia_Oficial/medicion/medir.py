@@ -3,7 +3,7 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4b-v1"):
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4b-v2"):
   3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
        integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
        TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-4b-v1"
+VERSION = "P2-4b-v2"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -1202,7 +1202,7 @@ def fila_sesion() -> dict:
     return dict(_SESION)
 
 
-def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_iter=500, min_seg=10.0,
+def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_calent_s=3.0, min_iter=500, min_seg=10.0,
                      max_seg=600.0, guardar_lat=False, sampler=None, enfriar=True, umbral_c=50.0,
                      desfase_s=None, verificar_perfil=True, ruta_log=None, perfil=None,
                      colchon_s=2.0, **inyecciones) -> ResultadoMedicion:
@@ -1226,9 +1226,17 @@ def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_iter=500
                 verificar_perfil=verificar_perfil, perfil=perfil, ruta_log=ruta_log, colchon_s=colchon_s, **inyecciones)
     try:
         with v:
+            t_cal = time.monotonic()
             for _ in range(calentamiento):        # calentamiento: no se mide
                 infer_fn()
             torch.cuda.synchronize()
+            # D30: el sensor tarda ~0,3 s (tau50) en reflejar un cambio de carga (validacion d2). Si la ventana de
+            # energia empezase con la carga recien encendida, se perderia parte del escalon. Se sigue calentando
+            # hasta llevar `min_calent_s` con la carga puesta, para que la ventana arranque en regimen estable.
+            while time.monotonic() - t_cal < min_calent_s:
+                for _ in range(10):
+                    infer_fn()
+                torch.cuda.synchronize()
 
             if modo in ("latencia", "ambos"):
                 p = _pasada_latencia(infer_fn, min_iter, min_seg, max_seg)
@@ -1316,7 +1324,7 @@ class Etapas:
     entrar y al salir). El resto solo se cuenta, para no romper el solapamiento CPU-GPU en todos los
     pasos. El tiempo de principio a fin sí cubre todas las llamadas.
 
-        with Etapas("train", sync_cada=10) as et:
+        with Etapas("train", sync_cada=1) as et:
             for ...:
                 with et.etapa("forward"):
                     ...
@@ -1330,7 +1338,7 @@ class Etapas:
     La razón total(1) / total(2) es el coste de medir.
     Sin CUDA (p. ej. en un PC) no se sincroniza: solo se mide tiempo de CPU."""
 
-    def __init__(self, fase, sync_cada=10):
+    def __init__(self, fase, sync_cada=1):
         if fase not in ETAPAS_CANONICAS:
             raise ValueError("fase debe ser 'train' o 'infer'")
         if int(sync_cada) < 1:
@@ -1409,7 +1417,7 @@ class Etapas:
                 "comparable": self.sync_cada == 1}
 
 
-def medir_etapas(fase, sync_cada=10) -> Etapas:
+def medir_etapas(fase, sync_cada=1) -> Etapas:
     """Atajo: `with medir_etapas('train', 10) as et: ... with et.etapa('forward'): ...`"""
     return Etapas(fase, sync_cada)
 

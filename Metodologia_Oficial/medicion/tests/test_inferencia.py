@@ -28,6 +28,7 @@ def medir_sin_perfil(*a, **k):
     k.setdefault("verificar_perfil", False)
     k.setdefault("enfriar", False)
     k.setdefault("colchon_s", 0.05)
+    k.setdefault("min_calent_s", 0.0)
     k.setdefault("sampler", SamplerFalso())
     return medir.medir_inferencia(*a, **k)
 
@@ -151,6 +152,14 @@ class TestLogicaSinGPU(unittest.TestCase):
         r = medir_sin_perfil(lambda: llamadas.append(1), _ctx(), modo="latencia", calentamiento=50,
                                    min_iter=20, min_seg=0.0)
         self.assertEqual(len(llamadas), 50 + r.n_iter)
+
+    def test_calentamiento_por_tiempo(self):
+        # D30: la carga lleva encendida al menos min_calent_s antes de empezar a medir
+        marcas = []
+        r = medir_sin_perfil(lambda: (marcas.append(time.monotonic()), time.sleep(0.005)), _ctx(), modo="latencia",
+                             calentamiento=0, min_calent_s=0.4, min_iter=20, min_seg=0.0)
+        n_cal = len(marcas) - r.n_iter
+        self.assertGreaterEqual(marcas[n_cal - 1] - marcas[0], 0.35)
 
     def test_modo_invalido(self):
         with self.assertRaises(ValueError):

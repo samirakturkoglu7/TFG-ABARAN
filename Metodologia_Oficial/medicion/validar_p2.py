@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-4b-v1")
+EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-4b-v2")
 
 Validación del instrumento de medida (medir.py). Pruebas del enunciado a-g más d2 (respuesta a escalón del
 sensor) y h (reposo frente a P1). Se ejecutan POR BLOQUES de grupo de TPC (un solo cambio de grupo):
@@ -29,7 +29,7 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-VERSION_VALIDAR = "P2-4b-v1"
+VERSION_VALIDAR = "P2-4b-v2"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import medir  # noqa: E402
 
@@ -251,6 +251,17 @@ def analizar_escalon(t, p, t_borde, antes, despues, subida, t_max=None):
     return res
 
 
+def error_precalentamiento(t, p, t_on, t_off, base_mw, pre_s, margen_pre=1.0, margen_post=3.0):
+    """Error relativo (%) de la energía neta medida en la ventana [t_on + pre_s, t_off] (carga ya encendida
+    `pre_s` segundos antes de empezar a integrar) frente a la que le corresponde según la integral ancha del
+    pulso completo (potencia neta media del pulso x duración de la ventana)."""
+    pn = [y - base_mw for y in p]
+    e_ref, _ = medir.integrar_trapecio(t, pn, t_on - margen_pre, t_off + margen_post)
+    e_v, _ = medir.integrar_trapecio(t, pn, t_on + pre_s, t_off)
+    esperado = e_ref * (t_off - t_on - pre_s) / (t_off - t_on)
+    return 100.0 * (e_v / esperado - 1.0)
+
+
 def energia_neta_pulso(t, p, t_on, t_off, base_mw, desfase_s, margen_pre=1.0, margen_post=3.0):
     """(E_ventana_exacta, E_referencia) en mJ, restando la línea base. La referencia integra un tramo ancho
     [t_on - margen_pre, t_off + margen_post] que contiene todo el pulso: no depende del retardo."""
@@ -298,31 +309,53 @@ COLS_MEDIDA = ["rep", "n_iter", "lat media ms", "p50 ms", "p95 ms", "p99 ms", "t
 # =============================================================================
 # h) Reposo medido con medir.py frente a P1
 # =============================================================================
-def prueba_h(perfil):
-    res = nueva("h", perfil, "Reposo medido con medir.py frente al reposo de P1",
-                "|P_reposo(medir.py) - P_reposo(P1)| <= 1 % de P1 (ventana de 60 s, sin carga)")
-    p = exigir_perfil(perfil)
-    ctx = ctx_val("h", modelo="val_h_reposo")
+def _reposo(perfil, etiqueta, con_lector=False, seg_total=70.0, descarte=10.0):
+    """Una ventana de reposo con medir.py. Devuelve dict con potencia media, temperatura media y desviación."""
+    ctx = ctx_val("h", modelo=f"val_h_{etiqueta}")
     r = medir.ResultadoMedicion(ctx=ctx, modo="reposo")
+    lector = LectorSysfs() if con_lector else None
     with medir.Ventana(ctx, r, enfriar=False) as v:
-        t0 = time.monotonic()
-        time.sleep(seg(70.0))
-        t1 = time.monotonic()
-        v.ventana_energia = (t0 + seg(10.0), t1)          # se descartan los 10 primeros s, como en P1
+        if lector:
+            lector.__enter__()
+        try:
+            t0 = time.monotonic()
+            time.sleep(seg(seg_total))
+            t1 = time.monotonic()
+        finally:
+            if lector:
+                lector.__exit__(None, None, None)
+        v.ventana_energia = (t0 + seg(descarte), t1)
     if not r.estado.startswith(("OK", "AVISO")):
         raise MedidaNoValida(r)
     t, pw = v.sampler.serie("VDD_IN")
-    sel = [y for x, y in zip(t, pw) if t0 + seg(10.0) <= x <= t1]
+    ms = [m for m in list(v.sampler.muestras) if t0 + seg(descarte) <= m.t <= t1]
+    temps = [m.temp_max_c() for m in ms if m.temp_max_c() is not None]
+    sel = [y for x, y in zip(t, pw) if t0 + seg(descarte) <= x <= t1]
+    return {"etiqueta": etiqueta, "p_w": r.p_media_w, "std_mw": desv(sel), "n": len(sel),
+            "temp_media_c": media(temps) if temps else None, "temp_max_c": r.temp_max_c, "ram_pico_mb": r.ram_pico_mb,
+            "estado": r.estado}
+
+
+def prueba_h(perfil):
+    res = nueva("h", perfil, "Reposo medido con medir.py frente al reposo de P1",
+                "|P_reposo(medir.py, sin hilos extra) - P_reposo(P1)| <= 1 % de P1 (media de dos ventanas de 60 s, sin carga)")
+    p = exigir_perfil(perfil)
     ref = p.p_reposo_w
-    dif = 100.0 * (r.p_media_w - ref) / ref
-    res["datos"] = {"p_medir_w": r.p_media_w, "p_p1_w": ref, "dif_pct": dif, "std_mw": desv(sel), "n_muestras": len(sel),
-                    "ram_pico_mb": r.ram_pico_mb, "temp_max_c": r.temp_max_c, "estado": r.estado}
-    tabla(res, "Reposo", ["magnitud", "valor"],
-          [["P reposo medir.py (W)", r.p_media_w], ["P reposo P1 (W)", ref], ["diferencia (%)", dif],
-           ["desv. típica de VDD_IN (mW)", desv(sel)], ["muestras", len(sel)], ["RAM pico (MB)", r.ram_pico_mb],
-           ["Tmax (°C)", r.temp_max_c], ["estado", r.estado]])
-    res["notas"].append("P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo y dentro de un proceso "
-                        "Python con PyTorch importado. Si la diferencia supera el 1 %, esa es la lista de sospechosos.")
+    # A1 y A2 = configuración por defecto; B = con un hilo que lee el INA3221 por sysfs cada 5 ms (como en d2 y d)
+    ventanas = [_reposo(perfil, "A1"), _reposo(perfil, "B_con_lector_sysfs", con_lector=True), _reposo(perfil, "A2")]
+    filas = [[x["etiqueta"], x["p_w"], 100.0 * (x["p_w"] - ref) / ref, x["std_mw"], x["n"], x["temp_media_c"], x["temp_max_c"],
+              x["ram_pico_mb"]] for x in ventanas]
+    tabla(res, f"Reposo (referencia P1: {ref:.4f} W)", ["ventana", "P media W", "dif. con P1 %", "desv. VDD_IN mW", "muestras",
+                                                       "T media °C", "T max °C", "RAM pico MB"], filas)
+    a = media([ventanas[0]["p_w"], ventanas[2]["p_w"]])
+    dif = 100.0 * (a - ref) / ref
+    res["datos"] = {"p_p1_w": ref, "p_a_w": a, "dif_pct": dif, "dif_A1_A2_mw": 1000 * (ventanas[2]["p_w"] - ventanas[0]["p_w"]),
+                    "dif_B_menos_A_mw": 1000 * (ventanas[1]["p_w"] - a), "ventanas": ventanas}
+    tabla(res, "Resumen", ["magnitud", "valor"],
+          [["P reposo A (media A1, A2) W", a], ["diferencia con P1 %", dif], ["A2 - A1 (mW): deriva", res["datos"]["dif_A1_A2_mw"]],
+           ["B - A (mW): coste del hilo lector sysfs", res["datos"]["dif_B_menos_A_mw"]]])
+    res["notas"].append("P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con "
+                        "contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d).")
     res["veredicto"] = "PASA" if abs(dif) <= 1.0 else "FALLA"
     return res
 
@@ -332,12 +365,12 @@ def prueba_h(perfil):
 # =============================================================================
 def prueba_d2(perfil):
     res = nueva("d2", perfil, "Respuesta del sensor a un escalón de carga (retardo y ritmo de actualización)",
-                "Informativa: mide el retardo tau del sensor y propone `desfase_s`. PASA si se obtienen >= 4 escalones "
-                "válidos y con el desfase propuesto el error de la energía neta de un pulso es <= 2 %")
+                "Mide el retardo del sensor. PASA si hay >= 4 escalones válidos y existe un pre-calentamiento <= 3 s con el "
+                "que la energía de la ventana tiene error <= 1 %")
     exigir_perfil(perfil)
     fn = carga_matmul()
     import torch
-    n_ciclos, d_carga, d_reposo = 5, seg(4.0), seg(4.0)
+    n_ciclos, d_carga, d_reposo = 5, seg(6.0), seg(4.0)
     ctx = ctx_val("d2", modelo="val_d2_escalon")
     r = medir.ResultadoMedicion(ctx=ctx, modo="escalon")
     pulsos = []
@@ -404,6 +437,22 @@ def prueba_d2(perfil):
     mejor = min(err_med, key=lambda d: abs(err_med[d])) if err_med else None
     tabla(res, "Error de la energía neta de un pulso frente a la referencia (mediana de los pulsos)",
           ["desfase_s", "error %"], [[d, err_med[d]] for d in sorted(err_med)])
+    rejilla_pre = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+    err_pre = {pr: [] for pr in rejilla_pre}
+    for k, (t_on, t_off) in enumerate(pulsos):
+        if not subs[k]["ok"]:
+            continue
+        for pr in rejilla_pre:
+            try:
+                err_pre[pr].append(error_precalentamiento(tt, pt, t_on, t_off, subs[k]["base_mw"], pr,
+                                                          1.0 * ESCALA_TIEMPO, 3.0 * ESCALA_TIEMPO))
+            except ValueError:
+                continue
+    err_pre_med = {pr: mediana(x) for pr, x in err_pre.items() if len(x) >= 3}
+    pre_ok = [pr for pr in sorted(err_pre_med) if abs(err_pre_med[pr]) <= 1.0]
+    pre_min = pre_ok[0] if pre_ok else None
+    tabla(res, "Error de la energía de una ventana que empieza `pre` s después de encender la carga (mediana)",
+          ["pre s", "error %"], [[pr, err_pre_med[pr]] for pr in sorted(err_pre_med)])
     iv = lector.intervalos_de_cambio_ms(pulsos[0][0], pulsos[-1][1]) if pulsos else []
     res["datos"] = {"tau50_tegrastats_mediana_s": mediana(taus_t) if taus_t else None,
                     "tau50_sysfs_mediana_s": mediana(taus_s) if taus_s else None,
@@ -411,7 +460,8 @@ def prueba_d2(perfil):
                     "error_sin_desfase_pct": err_med.get(0.0), "error_con_desfase_pct": err_med.get(mejor) if mejor is not None else None,
                     "intervalo_cambio_sysfs_ms": {"mediana": mediana(iv) if iv else None, "p10": medir._percentil(iv, 10) if iv else None,
                                                   "p90": medir._percentil(iv, 90) if iv else None, "n": len(iv)},
-                    "lecturas_sysfs": len(ts)}
+                    "lecturas_sysfs": len(ts), "error_preroll_pct": {str(k): x for k, x in err_pre_med.items()},
+                    "preroll_minimo_s": pre_min}
     tabla(res, "Resumen", ["magnitud", "valor"],
           [["tau50 tegrastats, mediana (s)", res["datos"]["tau50_tegrastats_mediana_s"]],
            ["tau50 sysfs, mediana (s)", res["datos"]["tau50_sysfs_mediana_s"]],
@@ -419,11 +469,13 @@ def prueba_d2(perfil):
            ["error de energía neta sin desfase (%)", err_med.get(0.0)],
            ["error con el desfase recomendado (%)", err_med.get(mejor) if mejor is not None else None],
            ["intervalo entre cambios del valor en sysfs, mediana (ms)", mediana(iv) if iv else None],
-           ["lecturas sysfs en la prueba", len(ts)]])
+           ["lecturas sysfs en la prueba", len(ts)],
+           ["pre-calentamiento mínimo para error <= 1 % (s)", pre_min]])
     res["notas"].append("El retardo mezcla el promediado interno del INA3221 (samples=512, update_interval=1) y el retraso de lectura de tegrastats. "
-                        "Con carga estable antes y después de la ventana el retardo no sesga la energía; sí la sesga cuando la carga empieza o acaba "
-                        "en el borde de la ventana (entrenamientos completos): error ~ retardo / duración.")
-    ok = len(taus_t) >= 4 and mejor is not None and abs(err_med[mejor]) <= 2.0
+                        "Si la carga ya lleva encendida un tiempo antes de empezar a integrar, el retardo no sesga la energía; si la ventana empieza con "
+                        "la carga recién encendida, se pierde parte del escalón (error ~ retardo / duración). `desfase_s` no corrige esto del todo: "
+                        "la solución es el pre-calentamiento (`min_calent_s` en medir_inferencia).")
+    ok = len(taus_t) >= 4 and pre_min is not None
     res["veredicto"] = "PASA" if ok else "FALLA"
     return res
 

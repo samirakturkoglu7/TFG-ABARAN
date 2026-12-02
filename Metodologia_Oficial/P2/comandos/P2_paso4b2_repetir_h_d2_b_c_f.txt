@@ -1,0 +1,37 @@
+EXP-P2 · Paso 4b-bis · Repetir h, d2, b, c, f en 7W con medir.py P2-4b-v2 y validar_p2.py P2-4b-v2
+NO MODIFICA EL SISTEMA (sigues en 7W sin escritorio). Duración: ~10-12 minutos.
+Motivo: en 4b fallaron h (-1,4 %) y d2; el análisis de d2 mostró que `desfase_s` no corrige el sesgo de la energía
+y que hace falta calentar >= 3 s antes de integrar. b, c y f dependen de ese calentamiento y se repiten con él.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+cd "$REPO" && git pull --rebase --autostash
+# Estos ficheros SUSTITUYEN a los anteriores: si salen con "(1)", renómbralos antes
+[ -f "$DESC/medir.py" ]           && mv -v "$DESC/medir.py"           "$M/medicion/"
+[ -f "$DESC/validar_p2.py" ]      && mv -v "$DESC/validar_p2.py"      "$M/medicion/"
+[ -f "$DESC/test_validar.py" ]    && mv -v "$DESC/test_validar.py"    "$M/medicion/tests/"
+[ -f "$DESC/test_inferencia.py" ] && mv -v "$DESC/test_inferencia.py" "$M/medicion/tests/"
+[ -f "$DESC/P2_paso4b2_repetir_h_d2_b_c_f.txt" ] && mv -v "$DESC/P2_paso4b2_repetir_h_d2_b_c_f.txt" "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ] && mv -v "$DESC/EXP-P2_bitacora.md" "$M/P2/analisis/"
+# Comprobar versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-4b-v2"' "$M/medicion/medir.py" && grep -q 'VERSION_VALIDAR = "P2-4b-v2"' "$M/medicion/validar_p2.py" && echo "OK P2-4b-v2" || echo "FALLO: PARA"
+cd "$M/medicion" && for t in validar inferencia etapas; do python3 tests/test_$t.py 2>&1 | tail -n 3; done
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 4b-bis: calentamiento por tiempo, h con 3 ventanas, d2 con pre-calentamiento" && git push
+
+########## B) EN LA JETSON, CONSOLA DE TEXTO (sigues en 7W) ##########
+
+# 1) Traer código y comprobar versión. Esperado: "OK P2-4b-v2". Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+cd Metodologia_Oficial && grep -q 'VERSION = "P2-4b-v2"' medicion/medir.py && echo "OK P2-4b-v2" || echo "FALLO: PARA"
+export TFG_TEMP_AMBIENTE=22
+
+# 2) Repetir h, d2, b, c, f (~10-12 min). Al final: RESUMEN con PASA/FALLA/PENDIENTE
+bash P2/scripts/p2_lanzar.sh 7W --ya-aplicado -- python3 medicion/validar_p2.py bloque 7W --pruebas h,d2,b,c,f 2>&1 | tee P2/resultados/validacion_p2/consola_bloque_7W_bis.txt
+
+# 3) Subir (necesita red)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/validacion_p2 && git commit -m "EXP-P2 paso 4b-bis: resultados" && git push
+
+ADJUNTA: consola_bloque_7W_bis.txt, h_7W.json, d2_7W.json y c_7W.json (de P2/resultados/validacion_p2/).

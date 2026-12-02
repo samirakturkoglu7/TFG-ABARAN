@@ -66,6 +66,21 @@ class TestEnergiaPulso(unittest.TestCase):
         self.assertGreater(abs(e_sin / e_ref - 1), 0.0)   # sin desfase hay error (~retardo/duración = 3 %... con signo)
 
 
+class TestPrecalentamiento(unittest.TestCase):
+    def test_error_baja_con_el_precalentamiento(self):
+        # pulso de 6 s suavizado con una media móvil de 0,6 s: ventana que empieza con la carga recién encendida pierde energía
+        dt, w = 0.02, 0.6
+        n = int(30 / dt)
+        crudo = [8000.0 if 10.0 <= i * dt < 16.0 else 5000.0 for i in range(n)]
+        k = int(w / dt)
+        p = [sum(crudo[max(0, i - k + 1):i + 1]) / len(crudo[max(0, i - k + 1):i + 1]) for i in range(n)]
+        t = [i * dt for i in range(n)]
+        e0 = v.error_precalentamiento(t, p, 10.0, 16.0, 5000.0, 0.0)
+        e2 = v.error_precalentamiento(t, p, 10.0, 16.0, 5000.0, 2.0)
+        self.assertLess(e0, -3.0)
+        self.assertLess(abs(e2), 1.0)
+
+
 class TestEstadistica(unittest.TestCase):
     def test_cv(self):
         self.assertAlmostEqual(v.cv_pct([10, 10, 10]), 0.0)

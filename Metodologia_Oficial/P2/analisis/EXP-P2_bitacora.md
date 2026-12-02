@@ -161,7 +161,7 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 3d Perfil, energía, memoria, estado | **hecho** (Jetson: 49/49 OK, sudoers OK; falta `estado.txt`) | `P2-3d-v1` |
 | 3e CSV | **hecho** (Jetson: 24/24 OK, concurrencia 600/600) | `P2-3e-v1` |
 | 4a Entorno sin escritorio, primera medida válida | **hecho** (estado VÁLIDO, medida OK) | `P2-4a-v1` |
-| 4b Validación bloque 7W | entregado; pendiente de ejecutar | `P2-4b-v1` |
+| 4b Validación bloque 7W | ejecutado: h y d2 FALLAN, el resto PASA; repetición 4b-bis entregada | `P2-4b-v2` |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -185,3 +185,20 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - D28. e2 elige el menor N con coste < 5 % sobre la pasada sin cronometrar; orden aleatorio por repetición para que la deriva térmica no se confunda con N.
 - D29. `medir.py` gana `crear_bucle_juguete()` (refactor de `demo-etapas`, mismo comportamiento) y `registrar_medicion(..., duplicados=)`.
 - Pendiente P-8: atajo para medir un entrenamiento completo (Ventana + Etapas) antes de dar g por cerrada para P3-P8.
+
+## Resultados 4b [V] (Jetson, 7W, consola de texto, 2026-12-02 ~14:00)
+- [V] d PASA: tegrastats frente a sysfs, VDD_IN dif 0,004 % (reposo) y 0,000 % (carga). Valida la cadena de lectura, no la exactitud (mismo sensor).
+- [V] c PASA: energía total 10 s frente a 30 s -0,82 %; neta -2,77 %; neta positiva en las 6.
+- [V] e1 PASA: efecto observador del muestreador +0,005 % en latencia (16,140 frente a 16,141 ms).
+- [V] e2: coste sobre el tiempo real N=1 +53 %, N=2 +41 %, N=5 +15 %, N=10 +8,2 %, N=20 +3,7 %, N=50 +1,4 %. Suma de etapas frente a total: -1,8 % (N=1), +37 % (N=10), +42 % (N=20). Media de `forward` -10 a -13 % con N>=5.
+- [V] f PASA: throughput/implícito 1,041 (batch 1) y 1,016 (batch 32).
+- [V] g PASA: suma de etapas -1,8 % del total (3 repeticiones, N=1).
+- [V] h FALLA: reposo con medir.py 5,569 W frente a 5,650 W de P1 (-1,43 %), desv. 6 mW, 570 muestras, T 38 °C. En d el reposo con un hilo lector de sysfs dio 5,647 W (+0,04 % sobre P1).
+- [V] d2: tau50 = 0,299 s (tegrastats) y 0,293 s (sysfs); intervalo entre cambios del valor en sysfs, mediana 18,8 ms. El retardo es del sensor, no de tegrastats. `desfase_s` = 0,3 s solo reduce el error de energía de un pulso de 4 s de -10,2 % a -6,8 %: FALLA el criterio que yo había definido.
+- [I] El error de energía por borde ~ -10 % x 4 s / T: para T = 10 s da -4 %, para 30 s -1,4 %; la diferencia (-2,7 %) coincide con la de c (-2,77 %). El calentamiento de 50 iteraciones (~0,8 s) no deja el sensor en régimen al empezar la ventana.
+- [I] h: la diferencia de 81 mW puede ser el coste del hilo lector (d) o la temperatura (38 °C frente a mayor en d); 4b-bis lo separa con 3 ventanas.
+
+## Decisiones 4b-bis
+- D30. `medir_inferencia(min_calent_s=3.0)`: calentamiento por tiempo para que la ventana de energía empiece con el sensor en régimen. `DESFASE_S_DEFECTO` se queda en 0 (el desfase no corrige el sesgo).
+- D31. Valor por defecto de `Etapas(sync_cada=1)` (antes 10). Razón: con el protocolo D20 el tiempo/energía reales se miden en una pasada sin cronometrar, así que el coste de N=1 (+53 %) no contamina nada; lo que importa es la exactitud del desglose (N=1: -1,8 %; N>=5 sesga forward -10/-13 % y el total +28/+45 %). N=20 (coste 3,7 %) queda como opción sin desglose fiable.
+- D32. h: tres ventanas (A1, B con hilo lector sysfs, A2); veredicto con la media de A1 y A2. d2: criterio nuevo = existe pre-calentamiento <= 3 s con error de energía <= 1 %.
