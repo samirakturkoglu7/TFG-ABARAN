@@ -1,0 +1,46 @@
+EXP-P2 · Paso 3c · Etapas (medir.py P2-3c-v1) y sus pruebas
+No modifica el sistema. En la Jetson puede estar el escritorio activo: son pruebas de funcionamiento, NO medidas válidas.
+Duración en la Jetson: ~1 minuto.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+# 1) Traer lo último (incluye los resultados del paso 3b que subiste desde la Jetson)
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/medicion/tests" "$M/P2/comandos" "$M/P2/analisis"
+# 2) Mover lo descargado. medir.py y la bitácora SUSTITUYEN a los anteriores: si en Descargas salen con "(1)", renómbralos antes
+[ -f "$DESC/medir.py" ]              && mv -v "$DESC/medir.py"              "$M/medicion/"
+[ -f "$DESC/test_etapas.py" ]        && mv -v "$DESC/test_etapas.py"        "$M/medicion/tests/"
+[ -f "$DESC/P2_paso3c_etapas.txt" ]  && mv -v "$DESC/P2_paso3c_etapas.txt"  "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]    && mv -v "$DESC/EXP-P2_bitacora.md"    "$M/P2/analisis/"
+# 3) Comprobar la versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-3c-v1"' "$M/medicion/medir.py" && echo "OK P2-3c-v1" || echo "FALLO: PARA"
+# 4) Pruebas en el PC. Esperado: "OK (skipped=1)" en test_etapas; "OK (skipped=3)" en test_inferencia; "OK (skipped=1)" en test_parser
+cd "$M/medicion" && for t in etapas inferencia parser; do python3 tests/test_$t.py 2>&1 | tail -n 3; done
+# 5) Subir
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 3c: Etapas y test_etapas.py" && git push
+
+########## B) EN LA JETSON ##########
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# Comprobar que ha llegado la versión correcta. Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && ls -l medicion/medir.py medicion/tests/test_etapas.py && grep -q 'VERSION = "P2-3c-v1"' medicion/medir.py && echo "OK P2-3c-v1" || echo "FALLO: PARA"
+
+# 1) Pruebas de etapas, incluida la de GPU real (~5 s). Esperado: "OK" y ninguna saltada
+mkdir -p P2/resultados/paso3c
+cd medicion && python3 tests/test_etapas.py -v 2>&1 | tee ../P2/resultados/paso3c/test_etapas_jetson.txt | tail -n 20
+
+# 2) Demo con sincronización en TODOS los pasos (sync_cada=1): el tiempo por etapa es exacto
+python3 medir.py demo-etapas --sync-cada 1 2>&1 | tee ../P2/resultados/paso3c/demo_etapas_n1.txt
+
+# 3) Demo con sincronización en 1 de cada 10 pasos (sync_cada=10): el total por etapa es una extrapolación
+python3 medir.py demo-etapas --sync-cada 10 2>&1 | tee ../P2/resultados/paso3c/demo_etapas_n10.txt
+
+# 4) Subir los resultados
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/paso3c && git commit -m "EXP-P2 paso 3c: resultados en la Jetson" && git push
+
+# 5) ADJÚNTAME en la conversación (los 3 ficheros de Metodologia_Oficial/P2/resultados/paso3c/):
+#    test_etapas_jetson.txt  demo_etapas_n1.txt  demo_etapas_n10.txt

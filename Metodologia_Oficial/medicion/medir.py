@@ -3,12 +3,13 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3b-v1"):
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3c-v1"):
   3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
        integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
        TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
   3b - ContextoMedida, ResultadoMedicion y medir_inferencia (modos latencia, throughput y ambos).
-  CLI: `version`, `probar-sampler`, `demo-inferencia`.
+  3c - Etapas / medir_etapas: cronómetro por etapas con sincronización CUDA en 1 de cada N llamadas.
+  CLI: `version`, `probar-sampler`, `demo-inferencia`, `demo-etapas`.
 
 Parser, trapecio y sampler usan solo la librería estándar (se prueban en un PC sin GPU).
 torch se importa la primera vez que hace falta (medir_inferencia).
@@ -32,7 +33,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-3b-v1"
+VERSION = "P2-3c-v1"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -590,7 +591,142 @@ def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_iter=500
 
 
 # =============================================================================
-# 6. CLI
+# 6. Cronómetro por etapas (entrenamiento e inferencia)
+# =============================================================================
+ETAPAS_CANONICAS = {
+    "train": ("carga_datos", "forward", "forward_teacher", "backward", "optim_step", "validacion"),
+    "infer": ("preproceso", "inferencia", "postproceso"),
+}
+ETAPA_TOTAL = "total_extremo_a_extremo"
+COLUMNAS_ETAPAS = ["run_id", "fase", "etapa", "n", "media_ms", "p50_ms", "p95_ms", "total_s", "porcentaje_total"]
+
+
+class _Etapa:
+    """Context manager de UNA llamada a una etapa (clase propia: más barata que contextlib)."""
+    __slots__ = ("_e", "_nombre", "_medir", "_t0")
+
+    def __init__(self, e, nombre, medir):
+        self._e, self._nombre, self._medir, self._t0 = e, nombre, medir, 0.0
+
+    def __enter__(self):
+        e = self._e
+        if e._dentro is not None:
+            raise RuntimeError(f"etapa '{self._nombre}' dentro de '{e._dentro}': no se pueden anidar")
+        e._dentro = self._nombre
+        if self._medir:
+            e._sync()                      # vacía el trabajo pendiente de la etapa anterior
+            self._t0 = time.perf_counter()
+        return self
+
+    def __exit__(self, tipo, valor, tb):
+        e = self._e
+        e._dentro = None
+        if self._medir and tipo is None:
+            e._sync()                      # espera a que la GPU acabe lo lanzado en esta etapa
+            e._tiempos[self._nombre].append((time.perf_counter() - self._t0) * 1000.0)
+        return False
+
+
+class Etapas:
+    """Cronometra las etapas de un bucle de entrenamiento o de inferencia.
+
+    Solo 1 de cada `sync_cada` llamadas a cada etapa se cronometra (con torch.cuda.synchronize() al
+    entrar y al salir). El resto solo se cuenta, para no romper el solapamiento CPU-GPU en todos los
+    pasos. El tiempo de principio a fin sí cubre todas las llamadas.
+
+        with Etapas("train", sync_cada=10) as et:
+            for ...:
+                with et.etapa("forward"):
+                    ...
+        filas = et.filas_etapas(run_id)
+
+    Con sync_cada = 1 todo es exacto. Con sync_cada > 1, `total_s` de cada etapa es una EXTRAPOLACIÓN:
+    media de las llamadas cronometradas x número total de llamadas.
+    Sin CUDA (p. ej. en un PC) no se sincroniza: solo se mide tiempo de CPU."""
+
+    def __init__(self, fase, sync_cada=10):
+        if fase not in ETAPAS_CANONICAS:
+            raise ValueError("fase debe ser 'train' o 'infer'")
+        if int(sync_cada) < 1:
+            raise ValueError("sync_cada debe ser >= 1")
+        self.fase = fase
+        self.sync_cada = int(sync_cada)
+        self.avisos: list = []
+        self.total_s: float | None = None
+        self._llamadas: dict = {}          # etapa -> número de llamadas (todas)
+        self._tiempos: dict = {}           # etapa -> [ms] de las llamadas cronometradas
+        self._dentro = None
+        self._cuda = None
+        self._t_ini = None
+
+    def _sync(self):
+        if self._cuda is not None:
+            self._cuda.synchronize()
+
+    def __enter__(self):
+        try:
+            torch = _torch()
+            self._cuda = torch.cuda if torch.cuda.is_available() else None
+        except ImportError:
+            self._cuda = None
+        self._sync()
+        self._t_ini = time.perf_counter()
+        return self
+
+    def __exit__(self, tipo, valor, tb):
+        self._sync()
+        self.total_s = time.perf_counter() - self._t_ini
+        return False
+
+    def etapa(self, nombre):
+        k = self._llamadas.get(nombre, 0)
+        self._llamadas[nombre] = k + 1
+        if nombre not in self._tiempos:
+            self._tiempos[nombre] = []
+            if nombre not in ETAPAS_CANONICAS[self.fase]:
+                self.avisos.append(f"etapa_no_canonica:{nombre}")
+        return _Etapa(self, nombre, (k % self.sync_cada) == 0)
+
+    def llamadas(self) -> dict:
+        """Número total de llamadas de cada etapa (cronometradas o no)."""
+        return dict(self._llamadas)
+
+    def resumen(self) -> list:
+        """Filas con las columnas de etapas.csv (sin run_id) y, al final, el tiempo de principio a fin."""
+        if self.total_s is None:
+            raise RuntimeError("usa Etapas como context manager (with ...) antes de pedir el resumen")
+        filas = []
+        for nombre, ms in self._tiempos.items():
+            if not ms:
+                continue
+            media = sum(ms) / len(ms)
+            total = media * self._llamadas[nombre] / 1000.0
+            filas.append({"fase": self.fase, "etapa": nombre, "n": len(ms), "media_ms": media,
+                          "p50_ms": _percentil(ms, 50), "p95_ms": _percentil(ms, 95),
+                          "total_s": total, "porcentaje_total": 100.0 * total / self.total_s})
+        t_ms = self.total_s * 1000.0
+        filas.append({"fase": self.fase, "etapa": ETAPA_TOTAL, "n": 1, "media_ms": t_ms,
+                      "p50_ms": t_ms, "p95_ms": t_ms, "total_s": self.total_s, "porcentaje_total": 100.0})
+        return filas
+
+    def filas_etapas(self, run_id) -> list:
+        return [{"run_id": run_id, **f} for f in self.resumen()]
+
+    def cuadre(self) -> dict:
+        """Suma de las etapas frente al tiempo de principio a fin (validación g)."""
+        filas = [f for f in self.resumen() if f["etapa"] != ETAPA_TOTAL]
+        suma = sum(f["total_s"] for f in filas)
+        return {"suma_etapas_s": suma, "total_s": self.total_s,
+                "desviacion_pct": 100.0 * (suma - self.total_s) / self.total_s}
+
+
+def medir_etapas(fase, sync_cada=10) -> Etapas:
+    """Atajo: `with medir_etapas('train', 10) as et: ... with et.etapa('forward'): ...`"""
+    return Etapas(fase, sync_cada)
+
+
+# =============================================================================
+# 7. CLI
 # =============================================================================
 def _cmd_probar_sampler(args) -> int:
     ruta_log = args.log or (RAIZ / "P2" / "resultados" / "paso3a" /
@@ -671,6 +807,54 @@ def _cmd_demo_inferencia(args) -> int:
     return 0
 
 
+def _cmd_demo_etapas(args) -> int:
+    """Bucle de entrenamiento de juguete (Conv1d pequeña, datos aleatorios) medido con Etapas."""
+    torch = _exigir_cuda()
+    nn = torch.nn
+    torch.manual_seed(args.seed)
+    modelo = nn.Sequential(nn.Conv1d(2, 16, 9, padding=4), nn.ReLU(), nn.Conv1d(16, 2, 9, padding=4)).cuda()
+    opt = torch.optim.Adam(modelo.parameters(), lr=1e-3)
+    crit = nn.MSELoss()
+    B = args.batch
+    for _ in range(20):                   # calentamiento (fuera de la medida)
+        x = torch.randn(B, 2, 1024, device="cuda")
+        opt.zero_grad(set_to_none=True)
+        crit(modelo(x), x).backward()
+        opt.step()
+    torch.cuda.synchronize()
+
+    print(f"medir.py {VERSION} · demo-etapas · sync_cada={args.sync_cada} · {args.epocas} épocas x {args.pasos} pasos, batch {B}")
+    print("  AVISO: demo. No es una medida válida: no se comprueba el perfil ni las condiciones (llega en 3d).")
+    with Etapas("train", sync_cada=args.sync_cada) as et:
+        for _ in range(args.epocas):
+            for _ in range(args.pasos):
+                with et.etapa("carga_datos"):
+                    x = torch.randn(B, 2, 1024).cuda()           # datos aleatorios generados en CPU
+                    y = torch.randn(B, 2, 1024).cuda()
+                with et.etapa("forward"):
+                    perdida = crit(modelo(x), y)
+                with et.etapa("backward"):
+                    opt.zero_grad(set_to_none=True)
+                    perdida.backward()
+                with et.etapa("optim_step"):
+                    opt.step()
+            with et.etapa("validacion"):
+                with torch.no_grad():
+                    for _ in range(20):
+                        crit(modelo(x), y)
+    print(f"  {'etapa':26s} {'llamadas':>8s} {'n medidas':>9s} {'media ms':>9s} {'p50 ms':>8s} "
+          f"{'p95 ms':>8s} {'total s':>8s} {'% total':>8s}")
+    llam = et.llamadas()
+    for f in et.resumen():
+        print(f"  {f['etapa']:26s} {llam.get(f['etapa'], 1):8d} {f['n']:9d} {f['media_ms']:9.3f} {f['p50_ms']:8.3f} "
+              f"{f['p95_ms']:8.3f} {f['total_s']:8.3f} {f['porcentaje_total']:8.1f}")
+    c = et.cuadre()
+    print(f"  suma de etapas {c['suma_etapas_s']:.3f} s frente a tiempo de principio a fin {c['total_s']:.3f} s "
+          f"-> desviación {c['desviacion_pct']:+.2f} %  ({'exacto' if args.sync_cada == 1 else 'total_s por etapa extrapolado'})")
+    print(f"  avisos: {et.avisos or 'ninguno'}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=f"medir.py {VERSION}")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -687,6 +871,12 @@ def main(argv=None) -> int:
     d.add_argument("--min-iter", type=int, default=500)
     d.add_argument("--min-seg", type=float, default=10.0)
     d.add_argument("--seed", type=int, default=123)
+    e = sub.add_parser("demo-etapas", help="bucle de entrenamiento de juguete medido por etapas (necesita GPU)")
+    e.add_argument("--sync-cada", type=int, default=10)
+    e.add_argument("--epocas", type=int, default=2)
+    e.add_argument("--pasos", type=int, default=300)
+    e.add_argument("--batch", type=int, default=32)
+    e.add_argument("--seed", type=int, default=123)
     a = ap.parse_args(argv)
     if a.cmd == "version":
         print(VERSION)
@@ -695,6 +885,8 @@ def main(argv=None) -> int:
         return _cmd_probar_sampler(a)
     if a.cmd == "demo-inferencia":
         return _cmd_demo_inferencia(a)
+    if a.cmd == "demo-etapas":
+        return _cmd_demo_etapas(a)
     return 2
 
 

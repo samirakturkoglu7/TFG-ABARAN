@@ -70,6 +70,22 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - Error encontrado por las pruebas y corregido antes de entregar: con `max_seg`, el primer bloque de throughput respetaba el tope pero los siguientes no (una medida podía durar 25 s en lugar de 0,6 s). Ahora cada bloque se limita a lo que queda hasta `max_seg`.
 - Pruebas en el entorno de desarrollo de Claude con un torch falso (lógica de los bucles): 16 pruebas, 13 OK y 3 saltadas (las de GPU real). [P] Ejecutar las 3 de GPU en la Jetson.
 - Limitación conocida: con la GPU a relojes sin fijar y escritorio activo, estas medidas son de prueba, no válidas para el TFG. La comprobación del perfil llega en 3d.
+- [V] Resultado en la Jetson (2026-12-02 11:40, 7W, escritorio, relojes sin fijar): 16/16 pruebas OK (32,1 s).
+  - Asincronía: 20 matmul de 2048 -> sin sync 2,67 ms · con sync 1513,00 ms.
+  - Prueba completa (MLP batch 8, d 1024, 4 capas): latencia 8343 it en 10,0 s, media 1,118 ms, p50 1,112, p99 1,393; throughput 9655 it en 12,3 s -> 6286 muestras/s (1,27 ms por iteración, 17 % MÁS lento que la latencia medida con sync por iteración) [I: relojes sin fijar / límite de potencia de 7W en carga sostenida; se aclarará con los relojes fijos].
+  - Eventos frente a perf_counter: p50 1,607 ms frente a 1,665 ms (+0,058 ms).
+  - Demo batch 1 (d 2048, 8 capas): lat media 4,751 ms, std 1,197, p50 4,174, p95 7,930, p99 9,125, máx 11,912; throughput 240,7 muestras/s (1000·batch/lat_media = 210,5).
+  - Demo batch 32: lat media 11,804 ms, std 0,714, p50 11,683, p95 11,714, p99 16,306, máx 18,141; throughput 2717,6 muestras/s (1000·batch/lat_media = 2710,9).
+  - Batch 1 -> 32: throughput x11,3; latencia x2,5.
+- [V] El sobrecoste de `perf_counter` frente a eventos es estable: +0,057, +0,058, +0,067 y +0,070 ms en cuatro medidas. [I] Es el coste de la API de eventos y del despertar de la CPU tras sincronizar. Relevante para modelos de ~1 ms (≈ 6 %).
+- [V] Con relojes sin fijar, la dispersión es grande con batch 1 (p95 = 1,9 x p50) y pequeña con batch 32 salvo la cola (p99 = 1,4 x p50). [I] Efecto del gobernador DVFS y del escritorio; es la razón de fijar relojes con `set_profile.sh`. [P] Se comprueba en la validación a).
+
+## Paso 3c · Etapas (`medir.py`, `P2-3c-v1`)
+- Contenido: `Etapas(fase, sync_cada=10)`, `etapa(nombre)`, `resumen()`, `filas_etapas(run_id)`, `cuadre()`, `medir_etapas(...)`, `COLUMNAS_ETAPAS`, CLI `demo-etapas` (bucle de entrenamiento de juguete).
+- Regla: la llamada k-ésima (k % N == 0) de cada etapa se cronometra con `synchronize()` al entrar y al salir; las demás solo se cuentan. Tiempo de principio a fin con sync al entrar y al salir.
+- `n` = observaciones cronometradas; `total_s` = media x nº total de llamadas (exacto con N = 1, extrapolado [E] con N > 1); `porcentaje_total` = total_s / tiempo de principio a fin. Fila extra `total_extremo_a_extremo`.
+- Sin anidar etapas; una llamada con excepción no cuenta como medida; nombres no canónicos se aceptan con aviso.
+- Pruebas en el entorno de Claude con torch falso que cuenta los `synchronize()`: 13 pruebas, 12 OK y 1 saltada (GPU). [P] Ejecutar la de GPU y `demo-etapas` en la Jetson.
 
 ## Cuestiones metodológicas abiertas
 - M1. Energía en modo latencia inflada por las pausas de sincronización → resuelta por D11.
@@ -86,8 +102,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 1 Entorno | **hecho** | |
 | 2 Diseño API | **hecho** (decisiones delegadas) | |
 | 3a Sampler + parser | **hecho** (Jetson: 25/25 OK) | `P2-3a-v1` |
-| 3b medir_inferencia | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3b-v1` |
-| 3c-3e Implementación | pendiente | |
+| 3b medir_inferencia | **hecho** (Jetson: 16/16 OK) | `P2-3b-v1` |
+| 3c Etapas | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3c-v1` |
+| 3d-3e Implementación | pendiente | |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
