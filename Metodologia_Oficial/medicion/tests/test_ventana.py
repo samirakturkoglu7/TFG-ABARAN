@@ -87,6 +87,11 @@ class TestPerfil(unittest.TestCase):
         self.assertFalse(p.valido)
         with self.assertRaises(medir.CondicionInvalida):
             self._resolver("7W", raro, estricto=True)
+        # el diagnóstico nombra el perfil más cercano y lo que falla respecto a él
+        campos = [c["campo"] for c in p.comprobaciones]
+        self.assertIn("perfil_base", campos)
+        self.assertTrue(any(c.startswith("[") and "gpu" in c for c in campos), campos)
+        self.assertIn("más cercano", p.comprobaciones[0]["efectivo"])
 
     def _sin_sudo(self, e):
         e["nvpmodel_id"] = None
@@ -606,6 +611,14 @@ class TestEsquemas(unittest.TestCase):
     def test_n_iter_de_solo_throughput(self):
         r = medir.ResultadoMedicion(ctx=ctx(), modo="throughput", n_iter_thr=700)
         self.assertEqual(r.fila_mediciones("x")["n_iter"], 700)
+
+    def test_temp_ambiente_desde_el_entorno(self):
+        p = perfil_falso()
+        with mock.patch.object(medir, "resolver_perfil", return_value=p), \
+                mock.patch.object(medir, "comprobar_condiciones", return_value=([], [])), \
+                mock.patch.dict(os.environ, {"TFG_TEMP_AMBIENTE": "23,5"}):
+            medir.iniciar_sesion()
+        self.assertEqual(medir.fila_sesion()["temp_ambiente_c"], 23.5)
 
     def test_iniciar_sesion(self):
         p = perfil_falso()

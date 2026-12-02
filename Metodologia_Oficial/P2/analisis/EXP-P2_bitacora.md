@@ -128,6 +128,19 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - Pruebas en el entorno de Claude: 24 (`test_csv`), incluida la escritura de 6 procesos x 60 filas (360 filas íntegras, 1 cabecera) y el CLI `probar-csv`. [P] Repetir en la Jetson (sistema de ficheros real).
 - Pendiente P-8: falta el atajo para MEDIR un entrenamiento completo (Ventana + Etapas + `lat_*` por paso). Se define antes de la validación g, que lo necesita.
 
+### Resultados de 3e en la Jetson (2026-12-02 13:14)
+- [V] `test_csv`: 24 pruebas OK. `probar-csv` (6 procesos x 100 filas): 600 filas leídas de 600, 600 `run_id` únicos, 1 cabecera, todos los procesos con código 0. El CSV resultante (601 líneas) tiene las filas de los 6 procesos entremezcladas y ninguna cortada.
+- [V] Tiempo de la prueba: 5,49 s en la Jetson frente a 1,1 s en el entorno de Claude. [I] Cada escritura relee el fichero entero bajo el bloqueo (O(n^2)) y hace `fsync` en la microSD. Con miles de filas sigue siendo del orden de milisegundos por fila: irrelevante frente a medidas de decenas de segundos.
+- [V] `estado.txt` (placa tal como la dejó `restore.sh`, con escritorio): `perfil base: None`, `sudo: True`, condiciones inválidas = `escritorio_activo`, temperatura máx. 44,25 °C. La salida solo decía "ninguno cuadra": poco útil para diagnosticar.
+- Mejora (4a): cuando ningún perfil cuadra, `estado` nombra el perfil MÁS CERCANO y lista sus fallos con el prefijo `[PERFIL]`.
+
+## Paso 4a · Entorno sin escritorio y primera medida válida (`medir.py`, `P2-4a-v1`)
+- Nuevo: `P2/scripts/p2_lanzar.sh` (lanzador genérico; será la plantilla de P3-P8): comprueba que no hay escritorio, pide la temperatura ambiente, aplica el perfil (`set_profile.sh`), espera 60 s (como el reposo de P1), exige `medir.py estado` VÁLIDO y ejecuta el comando con `TFG_PERFIL` y `TFG_TEMP_AMBIENTE`. Imprime el siguiente comando.
+- `iniciar_sesion` lee `TFG_TEMP_AMBIENTE` (cierra P-4: la temperatura ambiente se pregunta en cada sesión; hace falta un termómetro, si no se deja vacía).
+- `demo-inferencia` ahora llama a `iniciar_sesion`, mide con verificación y puede escribir en CSV propios (`--csv`, `--csv-sesion`, `--repeticion`). Es la primera prueba real de `escribir_medicion`/`escribir_sesion` y `registrar_medicion` en la placa.
+- Sistema: `set-default multi-user.target` + reinicio; 7W por `set_profile.sh`. Deshacer: `graphical.target` + reinicio y `restore.sh`.
+- Objetivo del paso: ver con relojes fijos (a) un `estado` VÁLIDO, (b) una medida OK/AVISO con energía neta positiva y (c) el coste de medir (N=1 frente a N=10) sin el DVFS que contaminó el resultado de 3c.
+
 ## Cuestiones metodológicas abiertas
 - M1. Energía en modo latencia inflada por las pausas de sincronización → resuelta por D11.
 - M2. `run_id` duplicado → D12.
@@ -146,12 +159,13 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 3b medir_inferencia | **hecho** (Jetson: 16/16 OK) | `P2-3b-v1` |
 | 3c Etapas | **hecho** (Jetson: 13/13 OK; hallazgo D20) | `P2-3c-v1` |
 | 3d Perfil, energía, memoria, estado | **hecho** (Jetson: 49/49 OK, sudoers OK; falta `estado.txt`) | `P2-3d-v1` |
-| 3e CSV | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3e-v1` |
+| 3e CSV | **hecho** (Jetson: 24/24 OK, concurrencia 600/600) | `P2-3e-v1` |
+| 4a Entorno sin escritorio, primera medida válida | entregado; pendiente | `P2-4a-v1` |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
 ## Pendientes
 - P-2. Resultado de `cat .gitignore` del paso 0 (¿excluye `*.engine`, `*.plan` y datos regenerables? ¿se suben los logs crudos de tegrastats?).
-- P-4. Temperatura ambiente en cada sesión: ¿hay termómetro?
+- P-4. Temperatura ambiente: el lanzador la pregunta en cada sesión (ENTER = vacía). ¿Hay termómetro? Sin él, el dato queda vacío.
 - P-5. Línea `RESULTADO` del `restore.sh` del paso 0.
 - P-7. D9 (sudoers): se instala en el paso 3d con `p2_sudoers_instalar.sh`. Cambia: un fichero nuevo `/etc/sudoers.d/tfg-medicion`. Se deshace con `sudo rm /etc/sudoers.d/tfg-medicion`.

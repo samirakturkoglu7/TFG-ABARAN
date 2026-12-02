@@ -1,0 +1,65 @@
+EXP-P2 · Paso 4a · Entorno de medida SIN escritorio y primera medida VÁLIDA (medir.py P2-4a-v1)
+MODIFICA EL SISTEMA:
+  - arranque en modo texto:  sudo systemctl set-default multi-user.target  (+ reinicio)
+        Deshacer:            sudo systemctl set-default graphical.target   (+ reinicio)
+  - perfil 7W con relojes y ventilador fijos (lo hace P1/perfiles/set_profile.sh)
+        Deshacer:            bash P1/perfiles/restore.sh
+Hasta el final de la validación (pasos 4b-4d) la placa se queda sin escritorio. Los comandos de la parte B2 se
+escriben en la consola de texto de la Jetson: ten esta conversación abierta en otro dispositivo.
+Duración: ~12 minutos.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+# 1) Traer lo último (incluye los resultados del paso 3e)
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/medicion/tests" "$M/P2/comandos" "$M/P2/analisis" "$M/P2/scripts"
+# 2) Mover lo descargado. medir.py, test_ventana.py y la bitácora SUSTITUYEN a los anteriores: si salen con "(1)", renómbralos antes
+[ -f "$DESC/medir.py" ]                              && mv -v "$DESC/medir.py"                              "$M/medicion/"
+[ -f "$DESC/test_ventana.py" ]                       && mv -v "$DESC/test_ventana.py"                       "$M/medicion/tests/"
+[ -f "$DESC/p2_lanzar.sh" ]                          && mv -v "$DESC/p2_lanzar.sh"                          "$M/P2/scripts/"
+[ -f "$DESC/P2_paso4a_entorno_sin_escritorio.txt" ]  && mv -v "$DESC/P2_paso4a_entorno_sin_escritorio.txt"  "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]                    && mv -v "$DESC/EXP-P2_bitacora.md"                    "$M/P2/analisis/"
+# 3) Comprobar la versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-4a-v1"' "$M/medicion/medir.py" && echo "OK P2-4a-v1" || echo "FALLO: PARA"
+# 4) Pruebas en el PC. Esperado: todas terminan en "OK"
+cd "$M/medicion" && for t in ventana csv inferencia etapas parser; do python3 tests/test_$t.py 2>&1 | tail -n 3; done
+# 5) Subir
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 4a: lanzador sin escritorio y estado con diagnostico" && git push
+
+########## B1) EN LA JETSON, CON ESCRITORIO (terminal normal) ##########
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && grep -q 'VERSION = "P2-4a-v1"' medicion/medir.py && ls -l P2/scripts/p2_lanzar.sh && echo "OK P2-4a-v1" || echo "FALLO: PARA"
+# Rápido, solo lee: esperado "perfil base: None" y, debajo, los [MAL] del perfil más cercano (ahora sí los nombra)
+python3 medicion/medir.py estado 2>&1 | tee P2/resultados/paso3d/estado_con_diagnostico.txt | head -n 25
+# Arranque en modo texto y reinicio (el escritorio no vuelve a salir hasta que hagas graphical.target)
+sudo systemctl set-default multi-user.target
+sudo reboot
+
+########## B2) EN LA JETSON, CONSOLA DE TEXTO (tras reiniciar; entra con tu usuario) ##########
+
+# 1) Ir al repo. Esperado: "OK P2-4a-v1"
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && grep -q 'VERSION = "P2-4a-v1"' medicion/medir.py && echo "OK P2-4a-v1" || echo "FALLO: PARA"
+mkdir -p P2/resultados/paso4a
+# Temperatura ambiente de la sala en °C (pon la tuya; si no tienes termómetro, deja la línea con comillas vacías: export TFG_TEMP_AMBIENTE="")
+export TFG_TEMP_AMBIENTE=22
+
+# 2) Aplicar 7W y hacer la PRIMERA MEDIDA VÁLIDA (batch 8). Pide la contraseña (set_profile).
+#    Tarda ~3 min (perfil + 60 s de estabilización + enfriamiento + ~25 s de medida).
+#    Esperado al final: "ESTADO: OK" (o "AVISO:..."), "RESULTADO: OK" y un run_id escrito en el CSV de prueba.
+bash P2/scripts/p2_lanzar.sh 7W --siguiente "bash P2/scripts/p2_lanzar.sh 7W --ya-aplicado -- python3 medicion/medir.py demo-etapas --sync-cada 1 --protocolo" -- python3 medicion/medir.py demo-inferencia --batch 8 --csv P2/resultados/paso4a/mediciones_prueba.csv --csv-sesion P2/resultados/paso4a/sesiones_prueba.csv 2>&1 | tee P2/resultados/paso4a/lanzador_7W_inferencia.txt
+
+# 3) Coste de medir con relojes FIJOS: entrenamiento de juguete con N=1 y con N=10 (~1 min cada uno)
+bash P2/scripts/p2_lanzar.sh 7W --ya-aplicado -- python3 medicion/medir.py demo-etapas --sync-cada 1 --protocolo 2>&1 | tee P2/resultados/paso4a/etapas_n1_7W.txt
+bash P2/scripts/p2_lanzar.sh 7W --ya-aplicado -- python3 medicion/medir.py demo-etapas --sync-cada 10 --protocolo 2>&1 | tee P2/resultados/paso4a/etapas_n10_7W.txt
+
+# 4) Subir los resultados (necesita red en la consola)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/paso4a Metodologia_Oficial/P2/resultados/paso3d && git commit -m "EXP-P2 paso 4a: primera medida valida en 7W sin escritorio" && git push
+
+# 5) NO restaures todavía: la validación sigue en 7W. Cuando hayas terminado de subir, ADJÚNTAME en la conversación:
+#    P2/resultados/paso3d/estado_con_diagnostico.txt   P2/resultados/paso4a/lanzador_7W_inferencia.txt
+#    P2/resultados/paso4a/etapas_n1_7W.txt   P2/resultados/paso4a/etapas_n10_7W.txt   P2/resultados/paso4a/mediciones_prueba.csv
+#    (si el push falla en consola, copia los ficheros a otro equipo con scp/USB o dime lo que sale en pantalla)

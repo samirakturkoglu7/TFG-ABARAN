@@ -3,7 +3,7 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3e-v1"):
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4a-v1"):
   3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
        integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
        TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-3e-v1"
+VERSION = "P2-4a-v1"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -603,9 +603,13 @@ def resolver_perfil(estricto=True, base=None, leer_estado_fn=None, ruta_perfiles
         else:
             elegido = None
     if elegido is None:
-        p = Perfil(None, "desconocido", {}, {}, efectivo,
-                   [{"campo": "perfil_base", "esperado": "alguno de perfiles.json", "efectivo": "ninguno cuadra", "ok": False}],
-                   False, None, sudo, avisos)
+        # para poder diagnosticar: qué falla respecto al perfil MÁS CERCANO (el que tiene menos fallos)
+        fallos = {n: [x for x in comprobar(n) if not x["ok"]] for n in datos["perfiles"]}
+        cercano = min(fallos, key=lambda n: len(fallos[n]))
+        comps_ = [{"campo": "perfil_base", "esperado": "alguno de perfiles.json",
+                   "efectivo": f"ninguno cuadra; el más cercano es {cercano} ({len(fallos[cercano])} fallos)", "ok": False}]
+        comps_ += [dict(x, campo=f"[{cercano}] {x['campo']}") for x in fallos[cercano]]
+        p = Perfil(None, "desconocido", {}, {}, efectivo, comps_, False, None, sudo, avisos)
         if estricto:
             raise CondicionInvalida(["perfil_no_valido_ini"], "ningún perfil de perfiles.json cuadra con el estado efectivo")
         return p
@@ -1162,6 +1166,8 @@ def iniciar_sesion(temp_ambiente_c=None, notas="", aplicar_gpu_frac=True, estric
     Imprime los avisos. Con estricto=True un perfil o unas condiciones inválidos paran con CondicionInvalida."""
     import platform
     import socket
+    if temp_ambiente_c is None and os.environ.get("TFG_TEMP_AMBIENTE"):
+        temp_ambiente_c = float(os.environ["TFG_TEMP_AMBIENTE"].replace(",", "."))   # lo pone el lanzador
     perfil = resolver_perfil(estricto=estricto)
     invalidas, avisos = comprobar_condiciones(perfil)
     if invalidas and estricto:
@@ -1609,12 +1615,26 @@ def _cmd_demo_inferencia(args) -> int:
 
     # 2) La medida
     ctx = ContextoMedida(fase="infer", modelo=f"demo_mlp_d{args.d}x{args.capas}", tamano_bc=None, kd=None,
-                         runtime="pytorch", precision="fp32", batch=args.batch, repeticion=1, seed=args.seed)
+                         runtime="pytorch", precision="fp32", batch=args.batch, repeticion=args.repeticion, seed=args.seed)
+    if not args.sin_verificar:
+        try:
+            p = iniciar_sesion(notas=f"demo-inferencia batch={args.batch}")
+        except CondicionInvalida as e:
+            print(f"  NO SE MIDE: {e}")
+            return 1
+        if args.csv_sesion:
+            escribir_sesion(fila_sesion(), args.csv_sesion)
     r = medir_inferencia(infer, ctx, modo=args.modo, min_iter=args.min_iter, min_seg=args.min_seg,
                          enfriar=not args.sin_enfriar, umbral_c=args.umbral,
                          verificar_perfil=not args.sin_verificar, ruta_log=args.log)
     _imprimir_resultado(r, args.batch)
-    return 0
+    if args.csv:
+        try:
+            print(f"  run_id: {registrar_medicion(r, ruta_mediciones=args.csv)} -> {args.csv}")
+        except CsvError as e:
+            print(f"  NO SE ESCRIBE EN EL CSV: {e}")
+            return 1
+    return 0 if r.estado.startswith(("OK", "AVISO")) or args.sin_verificar else 1
 
 
 def _imprimir_resultado(r, batch):
@@ -1797,6 +1817,9 @@ def main(argv=None) -> int:
     d.add_argument("--seed", type=int, default=123)
     d.add_argument("--sin-verificar", action="store_true", help="no comprobar el perfil (resultado INVALIDA)")
     d.add_argument("--sin-enfriar", action="store_true", help="no esperar a que la placa se enfríe")
+    d.add_argument("--repeticion", type=int, default=1)
+    d.add_argument("--csv", default=None, help="añadir la medida a este mediciones.csv (propio, no el compartido)")
+    d.add_argument("--csv-sesion", default=None, help="añadir la sesión a este sesiones.csv")
     d.add_argument("--umbral", type=float, default=50.0, help="°C: temperatura de salida del enfriamiento")
     d.add_argument("--log", default=None, help="guardar el log crudo de tegrastats en esta ruta")
     sub.add_parser("estado", help="perfil detectado y comprobaciones (solo lee)")
