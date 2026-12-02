@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-4d-v1")
+EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-5b-v1")
 
 Validación del instrumento de medida (medir.py). Pruebas del enunciado a-g más d2 (respuesta a escalón del
 sensor) y h (reposo frente a P1). Se ejecutan POR BLOQUES de grupo de TPC (un solo cambio de grupo):
@@ -29,7 +29,7 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-VERSION_VALIDAR = "P2-4d-v1"
+VERSION_VALIDAR = "P2-5b-v1"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import medir  # noqa: E402
 
@@ -916,6 +916,35 @@ def _tabla_md(t):
     return out + [""]
 
 
+def _valores_por_defecto(resultados):
+    """Sección con los valores por defecto de medir.py y los números (de los JSON) que los justifican."""
+    r = {(x["id"], x["perfil"]): x for x in resultados}
+    L = ["## Valores por defecto fijados por la validación", "", "| parámetro | valor | evidencia (de los resultados) |", "|---|---|---|"]
+    d2 = r.get(("d2", "7W"))
+    if d2:
+        dd = d2["datos"]
+        pre = dd.get("error_preroll_pct", {})
+        e0, e15, e3 = pre.get("0.0"), pre.get("1.5"), pre.get("3.0")
+        L.append(f"| `min_calent_s` | 3,0 s | retardo del sensor tau50 = {f(dd['tau50_tegrastats_mediana_s'])} s; error de energía de una ventana "
+                 f"que empieza al encender la carga {f(e0, 2)} %, tras 1,5 s de carga {f(e15, 2)} %, tras 3 s {f(e3, 2)} % |")
+        L.append(f"| `desfase_s` | 0 | el mejor desfase ({f(dd['desfase_recomendado_s'], 2)} s) solo reduce el error de {f(dd['error_sin_desfase_pct'], 2)} % "
+                 f"a {f(dd['error_con_desfase_pct'], 2)} %: no corrige; lo corrige el calentamiento |")
+    e2 = r.get(("e2", "7W"))
+    if e2:
+        c, dv = e2["datos"]["coste_pct"], e2["datos"]["desviacion_cuadre_pct"]
+        L.append(f"| `Etapas(sync_cada)` | 1 | N=1: coste {f(c['1'], 1)} % y suma de etapas {f(dv['1'], 1)} % del total; N=20: coste {f(c['20'], 1)} % "
+                 f"pero suma {f(dv['20'], 1)} % (sesgada). El coste de N=1 no contamina porque el tiempo y la energía reales se miden en otra pasada (D20) |")
+    hs = [r[k] for k in (("h", "7W"), ("h", "MAXN")) if k in r]
+    if hs:
+        txt = "; ".join(f"{x['perfil']}: {f(x['datos']['p_a_w'], 3)} W frente a {f(x['datos']['p_p1_w'], 3)} W de P1 ({f(x['datos']['dif_pct'], 2)} %)" for x in hs)
+        L.append(f"| reposo de referencia | el propio (`reposo_medir.csv`) | {txt} |")
+    e1 = r.get(("e1", "7W"))
+    if e1:
+        L.append(f"| muestreador + vigilante | activos por defecto | efecto observador en la latencia: {f(e1['datos']['aumento_p50_pct'], 3)} % (p50) en 7W; "
+                 "no medido en MAXN |")
+    return L + [""]
+
+
 def generar_informe(dir_sal=None):
     d = Path(dir_sal or DIR_SAL)
     js = sorted(d.glob("*_*.json"))
@@ -942,13 +971,14 @@ def generar_informe(dir_sal=None):
         v = r["veredicto"]
         if r["id"] == "b" and cb:
             v = cb["veredicto"] + " (7W frente a MAXN)"
-        L.append(f"| {r['id']} · {r['titulo']} | {r['perfil']} | **{v}** | {r['criterio']} |")
+        L.append(f"| {r['id']} · {r['titulo']} | {r['perfil']} | **{v}** | {r['criterio'].replace('|', '/')} |")
     L.append("")
     if cb:
         L += _tabla_md({"titulo": "b) Comparación 7W frente a MAXN", "columnas": ["magnitud", "7W", "MAXN", "razón 7W/MAXN"],
                         "filas": [["latencia p50 (ms)", f(cb["lat_7w"]), f(cb["lat_maxn"]), f(cb["razon_lat"])],
                                   ["potencia media (W)", f(cb["p_7w"]), f(cb["p_maxn"]), f(cb["razon_p"])],
                                   ["energía por muestra (mJ)", f(cb["e_7w"]), f(cb["e_maxn"]), f(cb["e_7w"] / cb["e_maxn"])]]})
+    L += _valores_por_defecto(resultados)
     for r in resultados:
         L += [f"## {r['id']}) {r['titulo']} — {r['perfil']}", "", f"- Criterio: {r['criterio']}", f"- Veredicto: **{r['veredicto']}**",
               f"- Fecha: {r['timestamp']} · medir.py {r['medir']}", ""]

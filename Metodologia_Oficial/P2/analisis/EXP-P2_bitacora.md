@@ -163,8 +163,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 4a Entorno sin escritorio, primera medida válida | **hecho** (estado VÁLIDO, medida OK) | `P2-4a-v1` |
 | 4b/4b-bis Validación bloque 7W | ejecutado: d2, d, c, e1, e2, f, g PASAN; h FALLA (explicada) | `P2-4b-v2` |
 | 4c Reposo propio + medir_entrenamiento | **hecho** (h FALLA_EXPLICADA, g2/c/f PASAN) | `P2-4c-v1` |
-| 4d Bloque MAXN (a, b, h) | entregado; pendiente de ejecutar | `P2-4c-v1` |
-| 4e restore + escritorio | pendiente | |
+| 4d Bloque MAXN (a, b, h) | **hecho** (a PASA, b PASA, h FALLA_EXPLICADA) | `P2-4c-v1` |
+| 4e Restore | **hecho** (estado RESTAURADO VÁLIDO: modo 7W original, ventilador auto) | - |
+| 5 README + validacion_p2.md | entregado; pendiente de ejecutar en el PC | `P2-5b-v1` |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -224,3 +225,18 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - [V] Con el reposo propio la energía neta de b sube a 39,42 mJ/muestra (antes 38,28): +1,1 mJ, como se esperaba por los 81 mW menos de reposo. c: neta 10 s frente a 30 s -2,17 % (sin cambio: el reposo propio desplaza ambas por igual); total -0,67 %.
 - [V] f PASA (1,042 / 1,016). b (7W): p50 16,141 ms, 8,02 W.
 - [P] 4d: en MAXN h puede no cumplir la regla FALLA_EXPLICADA (el desfase con P1 podría ser distinto); se diagnosticaría con los datos.
+
+## Resultados 4d [V] (Jetson, MAXN, sin escritorio, 15:59-16:07)
+- [V] Cambio a MAXN con reinicio y `estado` VÁLIDO (6 cores 1728 MHz, GPU 1020 MHz, EMC 3199, mask 240, 4 TPC).
+- [V] h MAXN FALLA_EXPLICADA: A1 7,347 / A2 7,334 / B 7,422 W; P1 7,4539 W. A frente a P1 -1,52 %, B frente a P1 -0,43 %. Mismo patrón que 7W (-1,44 % / -0,22 %): [I] el reposo de P1 incluía ~80-110 mW de actividad extra. Reposo propio MAXN = 7,3406 W.
+- [V] a PASA: 5 repeticiones, CV de la latencia 0,195 % (3,307-3,320 ms); throughput 0,17 %, potencia 0,16 %, energía por muestra 0,12 %. La latencia sube +0,4 % mientras Tmax pasa de 50,6 a 57,0 °C; la energía neta se mantiene en 48,75-48,94 mJ/muestra.
+- [V] b PASA: p50 16,141 ms (7W) frente a 3,320 ms (MAXN), x4,86; potencia 8,02 W frente a 22,29 W, x0,36; energía por muestra 128,97 frente a 73,20 mJ (7W cuesta x1,76 más energía por muestra en esta carga).
+- [I] x4,86 ~ razón de cómputo GPU x TPC = (1020/408) x (4/2) = 5,0: carga limitada por cálculo.
+- [P] Efecto observador en MAXN: se mide en 4e (e1 y e3 con iteraciones muy cortas).
+
+## Cierre de la fase de medidas (2026-12-02 16:19)
+- [V] `restore.sh`: RESTAURADO VÁLIDO (nvpmodel 3 = 7W, 4 cores, tj-thermal enabled, nvfancontrol active). El estado original de P1 era 7W: no hizo falta reinicio extra.
+- Decisión D35: se cancelan e3 y las medidas MAXN de e1/f/g2 (la validación del enunciado ya estaba completa). Limitación declarada: efecto observador medido solo en 7W (+0,005 %). `validar_p2.py` conserva e3 por si se quiere usar.
+- D36: `validacion_p2.md` incluye una sección "Valores por defecto" calculada desde los JSON (min_calent_s, desfase_s, sync_cada, reposo propio, observador).
+- Resumen de las 7+2 validaciones: a PASA (MAXN), b PASA, c PASA, d PASA, e1 PASA, e2 PASA (default N=1 por D31), f PASA, g PASA, d2 PASA (criterio corregido), h FALLA_EXPLICADA en 7W y MAXN. Extra g2 PASA.
+- Pendiente: informe final (solo si el alumno lo pide), P-2 (.gitignore), P-4 (termómetro), P-5 (RESULTADO de restore.sh de P1).
