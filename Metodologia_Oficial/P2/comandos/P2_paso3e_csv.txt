@@ -1,0 +1,48 @@
+EXP-P2 · Paso 3e · Escritura de CSV (medir.py P2-3e-v1) y repetición de `estado`
+No modifica el sistema. Las pruebas usan sus propios CSV (nunca resultados/mediciones.csv).
+Duración en la Jetson: ~2 minutos.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+# 1) Traer lo último (incluye los resultados del paso 3d)
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/medicion/tests" "$M/P2/comandos" "$M/P2/analisis"
+# 2) Mover lo descargado. medir.py y la bitácora SUSTITUYEN a los anteriores: si en Descargas salen con "(1)", renómbralos antes
+[ -f "$DESC/medir.py" ]             && mv -v "$DESC/medir.py"             "$M/medicion/"
+[ -f "$DESC/test_csv.py" ]          && mv -v "$DESC/test_csv.py"          "$M/medicion/tests/"
+[ -f "$DESC/P2_paso3e_csv.txt" ]    && mv -v "$DESC/P2_paso3e_csv.txt"    "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]   && mv -v "$DESC/EXP-P2_bitacora.md"   "$M/P2/analisis/"
+# 3) Comprobar la versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-3e-v1"' "$M/medicion/medir.py" && echo "OK P2-3e-v1" || echo "FALLO: PARA"
+# 4) Pruebas en el PC. Esperado: todas terminan en "OK" (test_csv: "Ran 24 tests")
+cd "$M/medicion" && for t in csv ventana inferencia etapas parser; do python3 tests/test_$t.py 2>&1 | tail -n 3; done
+# 5) Subir
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 3e: escritura de CSV" && git push
+
+########## B) EN LA JETSON ##########
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# Comprobar que ha llegado la versión correcta. Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && ls -l medicion/medir.py medicion/tests/test_csv.py && grep -q 'VERSION = "P2-3e-v1"' medicion/medir.py && echo "OK P2-3e-v1" || echo "FALLO: PARA"
+mkdir -p P2/resultados/paso3e P2/resultados/paso3d
+cd medicion
+
+# 1) Pruebas de CSV (~2 s). Esperado: "Ran 24 tests ... OK"
+python3 tests/test_csv.py -v 2>&1 | tee ../P2/resultados/paso3e/test_csv_jetson.txt | tail -n 6
+
+# 2) Escritura concurrente real: 6 procesos x 100 filas en el mismo CSV. Esperado: "RESULTADO: OK"
+python3 medir.py probar-csv 2>&1 | tee ../P2/resultados/paso3e/probar_csv.txt
+
+# 3) REPETIR el estado que faltó en el paso 3d (solo lee). Esperado: lista de [OK]/[MAL] y "perfil base:"
+python3 medir.py estado 2>&1 | tee ../P2/resultados/paso3d/estado.txt
+ls -l ../P2/resultados/paso3d/estado.txt
+
+# 4) Subir los resultados
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/paso3e Metodologia_Oficial/P2/resultados/paso3d && git commit -m "EXP-P2 paso 3e: resultados en la Jetson" && git push
+
+# 5) ADJÚNTAME en la conversación (3 ficheros):
+#    P2/resultados/paso3e/test_csv_jetson.txt   P2/resultados/paso3e/probar_csv.txt   P2/resultados/paso3d/estado.txt

@@ -108,6 +108,26 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - Fallo propio cazado antes de entregar: si `Ventana.__enter__` fallaba por una excepción que no era `CondicionInvalida`, `medir_inferencia` devolvía `estado = OK` con todo vacío (fallo silencioso). Lo detectaron las pruebas de 3b. Ahora devuelve `ABORTADA:<tipo>`.
 - Sudoers (P-7): `P2/scripts/p2_sudoers_instalar.sh` (`instalar` / `comprobar` / `quitar`). Cambia un único fichero, `/etc/sudoers.d/tfg-medicion`. `comprobar` hace `sudo -k` antes para que la caché de contraseña no falsee las pruebas negativas.
 
+### Resultados de 3d en la Jetson (2026-12-02 13:05)
+- [V] sudoers: instalado; `comprobar` -> `RESULTADO: OK`. Las 4 lecturas funcionan sin contraseña y `cat /etc/shadow`, `nvpmodel -m 0`, `jetson_clocks` y `true` siguen pidiéndola. `emc/rate` = 665 600 000 Hz y `mrq_rate_locked` = 0 con la placa en el estado de `restore.sh`.
+- [I] El EMC a 665,6 MHz sin `jetson_clocks` es el escalado dinámico en reposo (`mrq_rate_locked = 0`), no necesariamente un tope de NANO_EMU. Lo aclarará `estado.txt` (campo `emc.cap_hz`).
+- [V] `test_ventana`: 49 pruebas OK en la Jetson, incluida la real. `resolver_perfil` con sudo real: `perfil detectado: None, valido=False, sudo=True` (esperado: la placa no está en ningún perfil de P1). Zonas térmicas: máx. 44,4 °C.
+- [V] Demo inferencia, batch 8 (d 2048, 8 capas, relojes sin fijar, escritorio activo): latencia media 10,103 ms, p50 10,004, p95 10,025, p99 14,752, máx 16,051 (982 it en 10,0 s). Throughput 798,5 muestras/s frente a 791,9 por 1000·batch/lat_media: coherentes (+0,8 %). Energía: ventana 10,2 s, cobertura 1,000, E = 75,70 J, P media = 7,401 W, 9,268 mJ por muestra. RAM pico 2494 MB (2486 antes de la ventana), CUDA máx. 136,3 MB, RSS del proceso 710,8 MB. Sin throttling, sin huecos del sensor. Estado `INVALIDA:perfil_no_verificado` (esperado).
+- [V] Aclara el hallazgo de 3b (throughput más lento que la latencia con batch 8): aquí no ocurre, así que era variabilidad del estado de la placa con relojes sin fijar, no un fallo del método. [I]
+- [V] Protocolo D20 (entrenamiento de juguete, batch 32): N=1 suma de etapas 10,216 s frente a 10,392 s (-1,69 %, exacto); pasada sin cronometrar 5,367 s -> coste de medir con N=1 = x1,94 (+93,6 %). Con N=10 en 3c el total era 6,06 s (+13 % sobre la pasada libre). Energía de la pasada libre: 27,09 J, P media 5,048 W.
+- [V] Consecuencia de D20: el desglose con N=1 reparte un tiempo serializado (17,0 ms por paso) que casi duplica el real (8,9 ms por paso). Los porcentajes por etapa describen la ejecución instrumentada, no la natural. [P] La validación e) con relojes fijos separa pérdida de solapamiento y DVFS.
+- [V] El pico de RAM incluye al propio proceso (RSS 710-850 MB con solo 7-136 MB en CUDA): el contexto CUDA de PyTorch pesa ~0,7 GB. `ram_pico_mb` es memoria del sistema, no del modelo; para el modelo, `cuda_max_alloc_mb`.
+- [E] Avisos de interpretación: con escritorio la RAM base es ~2,5 GB, no ~475 MB; las medidas válidas se hacen sin escritorio.
+- Pendiente: `estado.txt` no llegó (el fichero no existe en `P2/resultados/paso3d/`). Se repite en el paso 3e.
+- Ajuste (D24): `MIN_VENTANA_ENERGIA_S` pasa de 5 a 10 s, como exige el enunciado (energía >= 10 s). Una ventana más corta es `INVALIDA:ventana_corta`.
+
+## Paso 3e · Escritura de los CSV (`medir.py`, `P2-3e-v1`)
+- Contenido: `generar_run_id`, `escribir_medicion`, `escribir_etapas`, `escribir_sesion`, `registrar_medicion` (atajo de los lanzadores), `CsvError`, `RUTA_RESULTADOS` (= `Metodologia_Oficial/resultados/`), CLI `probar-csv` (N procesos escribiendo a la vez) y `escritor-csv` (interno).
+- Garantías: `flock` exclusivo sobre el propio fichero; cabecera creada dentro del bloqueo; una sola `write()` + `fsync`; cabecera ajena, clave desconocida, fichero truncado (sin salto de línea final), `estado` fuera de vocabulario o `fase` distinta de train/infer -> `CsvError` sin tocar nada; `None`/NaN/inf -> celda vacía; floats con `repr` (ida y vuelta exacta).
+- D12 aplicado: un `run_id` con fila OK/AVISO no se puede repetir; tras INVALIDA o ABORTADA sí. `etapas.csv`: un `(run_id, etapa)` repetido es error, por eso `registrar_medicion` solo escribe etapas de medidas OK/AVISO.
+- Pruebas en el entorno de Claude: 24 (`test_csv`), incluida la escritura de 6 procesos x 60 filas (360 filas íntegras, 1 cabecera) y el CLI `probar-csv`. [P] Repetir en la Jetson (sistema de ficheros real).
+- Pendiente P-8: falta el atajo para MEDIR un entrenamiento completo (Ventana + Etapas + `lat_*` por paso). Se define antes de la validación g, que lo necesita.
+
 ## Cuestiones metodológicas abiertas
 - M1. Energía en modo latencia inflada por las pausas de sincronización → resuelta por D11.
 - M2. `run_id` duplicado → D12.
@@ -125,8 +145,8 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 3a Sampler + parser | **hecho** (Jetson: 25/25 OK) | `P2-3a-v1` |
 | 3b medir_inferencia | **hecho** (Jetson: 16/16 OK) | `P2-3b-v1` |
 | 3c Etapas | **hecho** (Jetson: 13/13 OK; hallazgo D20) | `P2-3c-v1` |
-| 3d Perfil, energía, memoria, estado | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3d-v1` |
-| 3e CSV | pendiente | |
+| 3d Perfil, energía, memoria, estado | **hecho** (Jetson: 49/49 OK, sudoers OK; falta `estado.txt`) | `P2-3d-v1` |
+| 3e CSV | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3e-v1` |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 

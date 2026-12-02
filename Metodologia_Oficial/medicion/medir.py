@@ -3,7 +3,7 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3d-v1"):
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3e-v1"):
   3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
        integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
        TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
@@ -22,6 +22,8 @@ import atexit
 import _thread
 import glob
 import gzip
+import hashlib
+import io
 import json
 import math
 import os
@@ -36,7 +38,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-3d-v1"
+VERSION = "P2-3e-v1"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -432,7 +434,7 @@ RUTA_CPU = "/sys/devices/system/cpu"
 T_AVISO_C = 85.0            # por encima: bandera throttling (el SoC empieza a limitar por temperatura)
 T_PARADA_C = 95.0           # por encima: parada de seguridad
 FRAC_THROTTLING = 0.98      # frecuencia actual < 98 % de la esperada: bandera throttling
-MIN_VENTANA_ENERGIA_S = 5.0     # ventana de energía más corta que esto: INVALIDA (resolución de 40 mW)
+MIN_VENTANA_ENERGIA_S = 10.0    # el enunciado exige >= 10 s de ventana de energía; menos: INVALIDA
 COBERTURA_MIN = 0.95            # cobertura de la integral por debajo de esto: AVISO huecos_tegrastats
 DESFASE_S_DEFECTO = 0.0         # D19: se fija tras la validación d2 (retardo del sensor)
 
@@ -1407,6 +1409,140 @@ def medir_etapas(fase, sync_cada=10) -> Etapas:
 
 
 # =============================================================================
+# 6b. Escritura de los CSV compartidos (paso 3e)
+# =============================================================================
+RUTA_RESULTADOS = RAIZ / "resultados"            # Metodologia_Oficial/resultados/ (compartido)
+_RE_ESTADO = re.compile(r"^(OK|AVISO:.+|INVALIDA:.+|ABORTADA:.+)$")
+
+
+class CsvError(RuntimeError):
+    """El CSV no se escribe: esquema distinto, clave desconocida, duplicado o fichero dañado."""
+
+
+def generar_run_id(perfil, fase, modelo, tamano_bc, kd, runtime, precision, batch, repeticion) -> str:
+    """Identificador determinista de una medida (D12). `perfil` es la cadena completa
+    ('7W|cores=2|...'), o un Perfil. Mismos campos -> mismo run_id; cualquier cambio -> otro.
+        <fase>_<modelo>_<runtime>_<precision>_b<batch>_r<rep>_<sha1 de TODOS los campos [:8]>"""
+    cadena = getattr(perfil, "cadena", perfil)
+    campos = [cadena, fase, modelo, tamano_bc, kd, runtime, precision, batch, repeticion]
+    h = hashlib.sha1(json.dumps(campos, ensure_ascii=False, default=str).encode()).hexdigest()[:8]
+    limpio = re.sub(r"[^A-Za-z0-9._-]+", "-", str(modelo))
+    return f"{fase}_{limpio}_{runtime}_{precision}_b{batch}_r{repeticion}_{h}"
+
+
+def _celda(v) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, bool):
+        return str(int(v))
+    if isinstance(v, float):
+        return "" if (math.isnan(v) or math.isinf(v)) else repr(v)      # repr: ida y vuelta sin pérdida
+    return str(v)
+
+
+def _leer_fd(fd) -> bytes:
+    partes, pos = [], 0
+    while True:
+        b = os.pread(fd, 1 << 20, pos)
+        if not b:
+            return b"".join(partes)
+        partes.append(b)
+        pos += len(b)
+
+
+def _escribir_csv(filas, ruta, columnas, validar=None):
+    """Añade filas a un CSV con el esquema EXACTO `columnas`.
+    flock exclusivo sobre el propio fichero (dos procesos no se pisan); la cabecera se crea DENTRO del
+    bloqueo; una sola write() con todas las filas + fsync; cabecera distinta, clave desconocida o fichero
+    truncado -> CsvError sin tocar nada. None/NaN -> celda vacía."""
+    import fcntl
+    filas = list(filas)
+    for f in filas:
+        raras = set(f) - set(columnas)
+        if raras:
+            raise CsvError(f"claves desconocidas {sorted(raras)}; el esquema es {columnas}")
+    buf = io.StringIO()
+    w = __import__("csv").writer(buf, lineterminator="\n")
+    for f in filas:
+        w.writerow([_celda(f.get(c)) for c in columnas])
+    datos = buf.getvalue().encode("utf-8")
+    cab = (",".join(columnas) + "\n").encode("utf-8")
+    ruta = Path(ruta)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(ruta), os.O_RDWR | os.O_CREAT | os.O_APPEND, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        if os.fstat(fd).st_size == 0:
+            existentes, datos = [], cab + datos
+        else:
+            cont = _leer_fd(fd)
+            if cont.split(b"\n", 1)[0].decode("utf-8", "replace").rstrip("\r") != ",".join(columnas):
+                raise CsvError(f"{ruta}: la cabecera no coincide con el esquema. No se escribe nada.")
+            if not cont.endswith(b"\n"):
+                raise CsvError(f"{ruta}: no acaba en salto de línea (escritura anterior truncada). No se escribe nada.")
+            existentes = list(__import__("csv").DictReader(io.StringIO(cont.decode("utf-8"))))
+        if validar is not None:
+            validar(filas, existentes)
+        mv, escrito = memoryview(datos), 0
+        while escrito < len(datos):
+            escrito += os.write(fd, mv[escrito:])
+        os.fsync(fd)
+    finally:
+        os.close(fd)                                 # cerrar el descriptor libera el flock
+
+
+def escribir_medicion(fila: dict, ruta=None, duplicados="error") -> None:
+    """Añade una fila a mediciones.csv (por defecto Metodologia_Oficial/resultados/mediciones.csv).
+    D12: si ya hay una fila OK/AVISO con ese run_id es un error (duplicados="error"); tras INVALIDA o
+    ABORTADA se puede repetir. `ruta`: las validaciones usan su propio CSV."""
+    def validar(nuevas, existentes):
+        for f in nuevas:
+            if not f.get("run_id"):
+                raise CsvError("falta run_id")
+            if not _RE_ESTADO.match(str(f.get("estado") or "")):
+                raise CsvError(f"estado '{f.get('estado')}' fuera del vocabulario (OK, AVISO:, INVALIDA:, ABORTADA:)")
+            if f.get("fase") not in ("train", "infer"):
+                raise CsvError(f"fase debe ser 'train' o 'infer', no '{f.get('fase')}'")
+            if duplicados == "error":
+                previas = [e for e in existentes if e["run_id"] == f["run_id"] and e["estado"].startswith(("OK", "AVISO"))]
+                if previas:
+                    raise CsvError(f"run_id duplicado {f['run_id']}: ya existe una medida {previas[0]['estado']}")
+    _escribir_csv([fila], ruta or RUTA_RESULTADOS / "mediciones.csv", COLUMNAS_MEDICIONES, validar)
+
+
+def escribir_etapas(filas: list, ruta=None) -> None:
+    """Añade filas a etapas.csv. Un (run_id, etapa) repetido es un error: solo se escriben las etapas
+    de medidas OK/AVISO (registrar_medicion lo hace así)."""
+    def validar(nuevas, existentes):
+        vistos = {(e["run_id"], e["etapa"]) for e in existentes}
+        for f in nuevas:
+            if not f.get("run_id") or not f.get("etapa"):
+                raise CsvError("falta run_id o etapa")
+            k = (f["run_id"], f["etapa"])
+            if k in vistos:
+                raise CsvError(f"etapa duplicada {k}")
+            vistos.add(k)
+    _escribir_csv(filas, ruta or RUTA_RESULTADOS / "etapas.csv", COLUMNAS_ETAPAS, validar)
+
+
+def escribir_sesion(fila: dict, ruta=None) -> None:
+    """Añade una fila a sesiones.csv (D13)."""
+    _escribir_csv([fila], ruta or RUTA_RESULTADOS / "sesiones.csv", COLUMNAS_SESIONES)
+
+
+def registrar_medicion(r, etapas=None, ruta_mediciones=None, ruta_etapas=None) -> str:
+    """Atajo de los lanzadores: run_id a partir del contexto y el perfil, fila en mediciones.csv y, si la
+    medida es OK/AVISO y se da `etapas` (un Etapas), su desglose en etapas.csv. Devuelve el run_id."""
+    c = r.ctx
+    run_id = generar_run_id(r.perfil.cadena if r.perfil is not None else "sin_perfil", c.fase, c.modelo,
+                            c.tamano_bc, c.kd, c.runtime, c.precision, c.batch, c.repeticion)
+    escribir_medicion(r.fila_mediciones(run_id), ruta_mediciones)
+    if etapas is not None and r.estado.startswith(("OK", "AVISO")):
+        escribir_etapas(etapas.filas_etapas(run_id), ruta_etapas)
+    return run_id
+
+
+# =============================================================================
 # 7. CLI
 # =============================================================================
 def _cmd_probar_sampler(args) -> int:
@@ -1509,6 +1645,42 @@ def _imprimir_resultado(r, batch):
     print(f"  TEMPERATURA: inicio {r.temp_ini_c} °C (espera {r.espera_enfriamiento_s}) | máx {r.temp_max_c} °C | "
           f"throttling={r.throttling} {r.motivos_throttling or ''} | huecos del sensor: {r.n_huecos}")
     print(f"  avisos: {r.avisos or 'ninguno'}")
+
+
+def _cmd_escritor_csv(args) -> int:
+    """Subproceso de probar-csv: escribe `filas` filas en el CSV de prueba."""
+    for i in range(args.filas):
+        f = {c: None for c in COLUMNAS_MEDICIONES}
+        f.update({"run_id": f"prueba_p{args.id}_f{i}", "fase": "infer", "estado": "OK", "modelo": "x",
+                  "batch": i, "lat_media_ms": 1.5 + i / 7.0, "error": ""})
+        escribir_medicion(f, args.ruta)
+    return 0
+
+
+def _cmd_probar_csv(args) -> int:
+    """Prueba de escritura concurrente: N procesos escriben a la vez en el mismo CSV."""
+    import csv as _csv
+    ruta = Path(args.ruta)
+    if ruta.exists():
+        ruta.unlink()
+    t0 = time.monotonic()
+    ps = [subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "escritor-csv", "--ruta", str(ruta),
+                            "--id", str(k), "--filas", str(args.filas)]) for k in range(args.procesos)]
+    codigos = [p.wait() for p in ps]
+    dur = time.monotonic() - t0
+    texto = ruta.read_text()
+    lineas = texto.splitlines()
+    filas = list(_csv.DictReader(io.StringIO(texto)))
+    ids = [f["run_id"] for f in filas]
+    esperado = args.procesos * args.filas
+    ok = (all(c == 0 for c in codigos) and len(filas) == esperado and len(set(ids)) == esperado
+          and lineas.count(",".join(COLUMNAS_MEDICIONES)) == 1
+          and all(len(f) == len(COLUMNAS_MEDICIONES) and None not in f.values() for f in filas))
+    print(f"medir.py {VERSION} · probar-csv · {args.procesos} procesos x {args.filas} filas en {dur:.2f} s")
+    print(f"  códigos de salida: {codigos} | filas leídas {len(filas)} de {esperado} | run_id únicos {len(set(ids))} | "
+          f"cabeceras {lineas.count(','.join(COLUMNAS_MEDICIONES))}")
+    print(f"  RESULTADO: {'OK' if ok else 'FALLO'}")
+    return 0 if ok else 1
 
 
 def _cmd_estado(args) -> int:
@@ -1628,6 +1800,14 @@ def main(argv=None) -> int:
     d.add_argument("--umbral", type=float, default=50.0, help="°C: temperatura de salida del enfriamiento")
     d.add_argument("--log", default=None, help="guardar el log crudo de tegrastats en esta ruta")
     sub.add_parser("estado", help="perfil detectado y comprobaciones (solo lee)")
+    pc = sub.add_parser("probar-csv", help="prueba de escritura concurrente en un CSV propio")
+    pc.add_argument("--ruta", default=str(RAIZ / "P2" / "resultados" / "paso3e" / "prueba_concurrente.csv"))
+    pc.add_argument("--procesos", type=int, default=6)
+    pc.add_argument("--filas", type=int, default=100)
+    ec = sub.add_parser("escritor-csv", help="(interno de probar-csv)")
+    ec.add_argument("--ruta", required=True)
+    ec.add_argument("--id", type=int, required=True)
+    ec.add_argument("--filas", type=int, required=True)
     en = sub.add_parser("enfriar", help="espera a que la temperatura baje del umbral")
     en.add_argument("--umbral", type=float, default=50.0)
     en.add_argument("--timeout", type=float, default=600.0)
@@ -1654,6 +1834,10 @@ def main(argv=None) -> int:
         return _cmd_demo_etapas(a)
     if a.cmd == "estado":
         return _cmd_estado(a)
+    if a.cmd == "probar-csv":
+        return _cmd_probar_csv(a)
+    if a.cmd == "escritor-csv":
+        return _cmd_escritor_csv(a)
     if a.cmd == "enfriar":
         return _cmd_enfriar(a)
     return 2
