@@ -3,7 +3,7 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4a-v1"):
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4b-v1"):
   3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
        integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
        TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-4a-v1"
+VERSION = "P2-4b-v1"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -1536,13 +1536,13 @@ def escribir_sesion(fila: dict, ruta=None) -> None:
     _escribir_csv([fila], ruta or RUTA_RESULTADOS / "sesiones.csv", COLUMNAS_SESIONES)
 
 
-def registrar_medicion(r, etapas=None, ruta_mediciones=None, ruta_etapas=None) -> str:
+def registrar_medicion(r, etapas=None, ruta_mediciones=None, ruta_etapas=None, duplicados="error") -> str:
     """Atajo de los lanzadores: run_id a partir del contexto y el perfil, fila en mediciones.csv y, si la
     medida es OK/AVISO y se da `etapas` (un Etapas), su desglose en etapas.csv. Devuelve el run_id."""
     c = r.ctx
     run_id = generar_run_id(r.perfil.cadena if r.perfil is not None else "sin_perfil", c.fase, c.modelo,
                             c.tamano_bc, c.kd, c.runtime, c.precision, c.batch, c.repeticion)
-    escribir_medicion(r.fila_mediciones(run_id), ruta_mediciones)
+    escribir_medicion(r.fila_mediciones(run_id), ruta_mediciones, duplicados=duplicados)
     if etapas is not None and r.estado.startswith(("OK", "AVISO")):
         escribir_etapas(etapas.filas_etapas(run_id), ruta_etapas)
     return run_id
@@ -1723,15 +1723,17 @@ def _cmd_enfriar(args) -> int:
     return 0 if e["ok"] else 1
 
 
-def _cmd_demo_etapas(args) -> int:
-    """Bucle de entrenamiento de juguete (Conv1d pequeña, datos aleatorios) medido con Etapas."""
+def crear_bucle_juguete(batch=32, epocas=2, pasos=300, seed=123):
+    """Bucle de entrenamiento de juguete (Conv1d pequeña, datos aleatorios) para las demos y la validación.
+    Devuelve bucle(et): `et` es un Etapas, o None para ejecutarlo sin cronometrar."""
+    import contextlib
     torch = _exigir_cuda()
     nn = torch.nn
-    torch.manual_seed(args.seed)
+    torch.manual_seed(seed)
     modelo = nn.Sequential(nn.Conv1d(2, 16, 9, padding=4), nn.ReLU(), nn.Conv1d(16, 2, 9, padding=4)).cuda()
     opt = torch.optim.Adam(modelo.parameters(), lr=1e-3)
     crit = nn.MSELoss()
-    B = args.batch
+    B = batch
     for _ in range(20):                   # calentamiento (fuera de la medida)
         x = torch.randn(B, 2, 1024, device="cuda")
         opt.zero_grad(set_to_none=True)
@@ -1739,14 +1741,11 @@ def _cmd_demo_etapas(args) -> int:
         opt.step()
     torch.cuda.synchronize()
 
-    import contextlib
-
     def bucle(et):
-        """Las épocas y pasos de juguete. et=None: sin cronometrar (pasada de tiempo real)."""
         nada = contextlib.nullcontext()
         e = (lambda n: et.etapa(n)) if et is not None else (lambda n: nada)
-        for _ in range(args.epocas):
-            for _ in range(args.pasos):
+        for _ in range(epocas):
+            for _ in range(pasos):
                 with e("carga_datos"):
                     x = torch.randn(B, 2, 1024).cuda()           # datos aleatorios generados en CPU
                     y = torch.randn(B, 2, 1024).cuda()
@@ -1761,6 +1760,14 @@ def _cmd_demo_etapas(args) -> int:
                 with torch.no_grad():
                     for _ in range(20):
                         crit(modelo(x), y)
+    return bucle
+
+
+def _cmd_demo_etapas(args) -> int:
+    """Bucle de entrenamiento de juguete medido con Etapas (ver crear_bucle_juguete)."""
+    torch = _exigir_cuda()
+    B = args.batch
+    bucle = crear_bucle_juguete(B, args.epocas, args.pasos, args.seed)
 
     print(f"medir.py {VERSION} · demo-etapas · sync_cada={args.sync_cada} · {args.epocas} épocas x {args.pasos} pasos, batch {B}")
     with Etapas("train", sync_cada=args.sync_cada) as et:

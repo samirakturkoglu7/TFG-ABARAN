@@ -1,0 +1,47 @@
+EXP-P2 · Paso 4b · Validación, BLOQUE 7W (medir.py P2-4b-v1, validar_p2.py P2-4b-v1)
+NO MODIFICA EL SISTEMA (ya estás en 7W sin escritorio desde 4a). Solo escribe en P2/resultados/validacion_p2/.
+Pruebas del bloque: h (reposo), d2 (retardo del sensor), d (tegrastats frente a sysfs), b (parte 7W), c (10 s frente a 30 s),
+e1 (muestreador), e2 (barrido de N), f (latencia/throughput), g (etapas). Duración: ~25-30 minutos, sin tocar la placa.
+NO restaures todavía: el bloque MAXN (paso 4c) exige reiniciar con otro grupo de TPC y se hace después.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/medicion/tests" "$M/P2/comandos" "$M/P2/analisis" "$M/P2/resultados/validacion_p2"
+# medir.py y la bitácora SUSTITUYEN a los anteriores: si salen con "(1)", renómbralos antes
+[ -f "$DESC/medir.py" ]                       && mv -v "$DESC/medir.py"                       "$M/medicion/"
+[ -f "$DESC/validar_p2.py" ]                  && mv -v "$DESC/validar_p2.py"                  "$M/medicion/"
+[ -f "$DESC/test_validar.py" ]                && mv -v "$DESC/test_validar.py"                "$M/medicion/tests/"
+[ -f "$DESC/P2_paso4b_bloque_7W.txt" ]        && mv -v "$DESC/P2_paso4b_bloque_7W.txt"        "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]             && mv -v "$DESC/EXP-P2_bitacora.md"             "$M/P2/analisis/"
+# Comprobar versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-4b-v1"' "$M/medicion/medir.py" && grep -q 'VERSION_VALIDAR = "P2-4b-v1"' "$M/medicion/validar_p2.py" && echo "OK P2-4b-v1" || echo "FALLO: PARA"
+# Pruebas en el PC. Esperado: todas terminan en "OK"
+cd "$M/medicion" && for t in validar etapas inferencia csv parser; do python3 tests/test_$t.py 2>&1 | tail -n 3; done
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 4b: validar_p2.py (bloque 7W)" && git push
+
+########## B) EN LA JETSON, CONSOLA DE TEXTO (sigues en 7W; entra si se cerró la sesión) ##########
+
+# 1) Traer el código y comprobar versión. Esperado: "OK P2-4b-v1". Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+cd Metodologia_Oficial && grep -q 'VERSION = "P2-4b-v1"' medicion/medir.py && ls medicion/validar_p2.py && echo "OK P2-4b-v1" || echo "FALLO: PARA"
+mkdir -p P2/resultados/validacion_p2
+# Temperatura ambiente de la sala en °C (la tuya; sin termómetro: export TFG_TEMP_AMBIENTE="")
+export TFG_TEMP_AMBIENTE=22
+
+# 2) Prueba rápida de 1 minuto (solo h) para ver que todo funciona antes de lanzar los 30 min.
+#    Esperado: "VEREDICTO h: PASA" y diferencia con P1 dentro de +-1 %. Si dice ERROR, no sigas: sube el .txt.
+bash P2/scripts/p2_lanzar.sh 7W --ya-aplicado -- python3 medicion/validar_p2.py bloque 7W --pruebas h 2>&1 | tee P2/resultados/validacion_p2/consola_h_7W.txt
+
+# 3) Bloque 7W completo (h se repite y sobrescribe al anterior). ~25-30 min. No toques la consola.
+#    Al final imprime un RESUMEN con PASA/FALLA por prueba. Un FALLA no es un desastre: se diagnostica con los datos.
+bash P2/scripts/p2_lanzar.sh 7W --ya-aplicado -- python3 medicion/validar_p2.py bloque 7W 2>&1 | tee P2/resultados/validacion_p2/consola_bloque_7W.txt
+
+# 4) Subir resultados (necesita red en la consola)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/validacion_p2 && git commit -m "EXP-P2 paso 4b: resultados bloque 7W" && git push
+
+ADJUNTA: P2/resultados/validacion_p2/consola_h_7W.txt (tras el punto 2) y, tras el punto 3, consola_bloque_7W.txt
+junto a los *.json de esa carpeta (d2_7W.json, d_7W.json, e2_7W.json como mínimo) y mediciones_validacion.csv.

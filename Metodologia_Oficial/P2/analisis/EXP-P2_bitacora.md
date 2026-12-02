@@ -160,7 +160,8 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 3c Etapas | **hecho** (Jetson: 13/13 OK; hallazgo D20) | `P2-3c-v1` |
 | 3d Perfil, energía, memoria, estado | **hecho** (Jetson: 49/49 OK, sudoers OK; falta `estado.txt`) | `P2-3d-v1` |
 | 3e CSV | **hecho** (Jetson: 24/24 OK, concurrencia 600/600) | `P2-3e-v1` |
-| 4a Entorno sin escritorio, primera medida válida | entregado; pendiente | `P2-4a-v1` |
+| 4a Entorno sin escritorio, primera medida válida | **hecho** (estado VÁLIDO, medida OK) | `P2-4a-v1` |
+| 4b Validación bloque 7W | entregado; pendiente de ejecutar | `P2-4b-v1` |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -169,3 +170,18 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - P-4. Temperatura ambiente: el lanzador la pregunta en cada sesión (ENTER = vacía). ¿Hay termómetro? Sin él, el dato queda vacío.
 - P-5. Línea `RESULTADO` del `restore.sh` del paso 0.
 - P-7. D9 (sudoers): se instala en el paso 3d con `p2_sudoers_instalar.sh`. Cambia: un fichero nuevo `/etc/sudoers.d/tfg-medicion`. Se deshace con `sudo rm /etc/sudoers.d/tfg-medicion`.
+
+## Resultados 4a [V] (Jetson, 7W, sin escritorio)
+- [V] `estado` VÁLIDO en 7W. Primera medida OK: std de latencia 0,008 ms (CV 0,08 %), energía neta 4,81 mJ/muestra (batch 8).
+- [V] Coste de medir el entrenamiento de juguete: N=1 x1,55; N=10 +6,8 %. La extrapolación del total con N=10 sale +38 % (D20).
+- [V] Con N=10 la media de `forward` sale -11 % respecto a N=1.
+- [I] Con relojes fijos la dispersión cae ~80x respecto a 3b: la validación a) (CV < 5 %) debería pasar con holgura.
+- [V] `ventana_corta` en un entrenamiento de 5 s: comportamiento esperado (D24, mínimo 10 s).
+
+## 4b (diseño)
+- D25. `validar_p2.py` por bloques de grupo de TPC; salidas solo en `P2/resultados/validacion_p2/` (CSV propios, un JSON por prueba); `validacion_p2.md` generado solo desde esos JSON.
+- D26. Carga sintética: matmul fp32 1024x1024 (2 por llamada); latencia/throughput con MLP de 16 capas batch 1 y 32.
+- D27. d2: 5 pulsos de carga de 4 s con reposos de 4 s; retardo al 50 % por tegrastats y por sysfs (lectura cada 5 ms); `desfase_s` recomendado = el que minimiza el error de la energía neta de un pulso. No se cambia `DESFASE_S_DEFECTO` hasta ver el dato.
+- D28. e2 elige el menor N con coste < 5 % sobre la pasada sin cronometrar; orden aleatorio por repetición para que la deriva térmica no se confunda con N.
+- D29. `medir.py` gana `crear_bucle_juguete()` (refactor de `demo-etapas`, mismo comportamiento) y `registrar_medicion(..., duplicados=)`.
+- Pendiente P-8: atajo para medir un entrenamiento completo (Ventana + Etapas) antes de dar g por cerrada para P3-P8.
