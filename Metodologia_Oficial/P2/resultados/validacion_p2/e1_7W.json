@@ -1,0 +1,99 @@
+{
+  "id": "e1",
+  "perfil": "7W",
+  "titulo": "Efecto observador del muestreador: latencia con y sin TegrastatsSampler activo",
+  "criterio": "Aumento de la latencia (p50 y media) con muestreador + vigilante < 5 %",
+  "veredicto": "PASA",
+  "tablas": [
+    {
+      "titulo": "Latencia por repetición (ms)",
+      "columnas": [
+        "rep",
+        "sin muestreador p50",
+        "sin media",
+        "con muestreador p50",
+        "con media"
+      ],
+      "filas": [
+        [
+          "1",
+          "16.140",
+          "16.141",
+          "16.140",
+          "16.141"
+        ],
+        [
+          "2",
+          "16.142",
+          "16.142",
+          "16.141",
+          "16.141"
+        ],
+        [
+          "3",
+          "16.140",
+          "16.141",
+          "16.143",
+          "16.143"
+        ],
+        [
+          "4",
+          "16.140",
+          "16.140",
+          "16.140",
+          "16.140"
+        ],
+        [
+          "5",
+          "16.140",
+          "16.141",
+          "16.143",
+          "16.144"
+        ],
+        [
+          "6",
+          "16.140",
+          "16.141",
+          "16.141",
+          "16.141"
+        ]
+      ]
+    },
+    {
+      "titulo": "Efecto observador",
+      "columnas": [
+        "magnitud",
+        "sin",
+        "con",
+        "aumento %"
+      ],
+      "filas": [
+        [
+          "p50 (ms)",
+          "16.140",
+          "16.141",
+          "0.005"
+        ],
+        [
+          "media (ms)",
+          "16.141",
+          "16.142",
+          "0.005"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "'Con muestreador' = configuración por defecto de medir.py: tegrastats cada 100 ms + Vigilante (frecuencias, temperatura) cada 0,5 s. Se alternan sin/con (6 pares) para que la deriva térmica no se confunda con el efecto."
+  ],
+  "datos": {
+    "aumento_p50_pct": 0.004789907224300727,
+    "aumento_media_pct": 0.0050970037806852275,
+    "cv_sin_pct": 0.0034963167932347363,
+    "cv_con_pct": 0.0076952219813262645
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T14:04:25+01:00",
+  "duracion_s": 147.11605611999994
+}

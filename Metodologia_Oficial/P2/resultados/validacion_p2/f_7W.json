@@ -1,0 +1,71 @@
+{
+  "id": "f",
+  "perfil": "7W",
+  "titulo": "Modo latencia frente a modo throughput con batch 1 y batch 32",
+  "criterio": "El throughput medido sin sincronizar por iteración no es peor que 1000·batch/latencia_media (tolerancia 5 %)",
+  "veredicto": "PASA",
+  "tablas": [
+    {
+      "titulo": "Latencia y throughput",
+      "columnas": [
+        "batch",
+        "lat media ms",
+        "p50 ms",
+        "p99 ms",
+        "throughput muestras/s",
+        "1000·batch/lat media",
+        "razón thr/implícito",
+        "sobrecoste perf_counter ms",
+        "P media W",
+        "E/muestra mJ"
+      ],
+      "filas": [
+        [
+          "1",
+          "2.406",
+          "2.404",
+          "2.429",
+          "432.946",
+          "415.709",
+          "1.041",
+          "0.059",
+          "11.014",
+          "25.440"
+        ],
+        [
+          "32",
+          "6.153",
+          "6.152",
+          "6.192",
+          "5285.065",
+          "5200.736",
+          "1.016",
+          "0.067",
+          "9.082",
+          "1.718"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "Modo latencia: se sincroniza y se cronometra CADA iteración (eventos CUDA): mide el tiempo de una inferencia aislada, con el coste de lanzar y esperar. Modo throughput: la CPU encola iteraciones sin esperar y solo sincroniza al final del bloque: mide el ritmo sostenido, con el solapamiento CPU-GPU. Con batch pequeño domina el coste de lanzamiento y la diferencia se nota más; con batch grande la GPU está siempre ocupada y ambos coinciden."
+  ],
+  "datos": {
+    "b1": {
+      "lat_media_ms": 2.4055298253140673,
+      "thr": 432.9464793252348,
+      "implicito": 415.70883448490997,
+      "razon": 1.0414656687815724
+    },
+    "b32": {
+      "lat_media_ms": 6.152974766091516,
+      "thr": 5285.065062259364,
+      "implicito": 5200.736426931098,
+      "razon": 1.0162147489135547
+    }
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T14:08:55+01:00",
+  "duracion_s": 47.57147114400004
+}

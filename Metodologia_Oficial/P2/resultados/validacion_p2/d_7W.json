@@ -1,0 +1,131 @@
+{
+  "id": "d",
+  "perfil": "7W",
+  "titulo": "Contraste del sensor: VDD_IN de tegrastats frente a lectura directa del INA3221",
+  "criterio": "Diferencia de la potencia media en la misma ventana <= 2 % en VDD_IN, en reposo y en carga",
+  "veredicto": "PASA",
+  "tablas": [
+    {
+      "titulo": "Potencia media por raíl (mW) en la misma ventana de 15 s",
+      "columnas": [
+        "estado",
+        "raíl",
+        "tegrastats",
+        "sysfs (V x I)",
+        "diferencia mW",
+        "diferencia %"
+      ],
+      "filas": [
+        [
+          "reposo",
+          "VDD_IN",
+          "5647.039",
+          "5646.810",
+          "0.230",
+          "0.004"
+        ],
+        [
+          "reposo",
+          "VDD_CPU_GPU_CV",
+          "439.256",
+          "439.701",
+          "-0.445",
+          "-0.101"
+        ],
+        [
+          "reposo",
+          "VDD_SOC",
+          "3044.186",
+          "3044.311",
+          "-0.125",
+          "-0.004"
+        ],
+        [
+          "carga",
+          "VDD_IN",
+          "7942.895",
+          "7942.902",
+          "-0.007",
+          "-0.000"
+        ],
+        [
+          "carga",
+          "VDD_CPU_GPU_CV",
+          "2094.442",
+          "2094.709",
+          "-0.267",
+          "-0.013"
+        ],
+        [
+          "carga",
+          "VDD_SOC",
+          "3362.398",
+          "3363.057",
+          "-0.659",
+          "-0.020"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "tegrastats y el nodo sysfs leen el MISMO sensor (INA3221): esta prueba valida la cadena de lectura y la alineación temporal, no la exactitud absoluta (no hay medidor externo).",
+    "VDD_IN: potencia que entra al módulo (excluye el ventilador). VDD_CPU_GPU_CV: raíl de CPU, GPU y CV. VDD_SOC: raíl del SoC (incluye el controlador de memoria). La diferencia VDD_IN - (CPU_GPU_CV + SOC) es el 'resto' del módulo (memoria, pérdidas del regulador, E/S): en P1 fue ~2,1-2,2 W en reposo. [I] Descripción de los raíles según la documentación de NVIDIA, no medida aquí."
+  ],
+  "datos": {
+    "peor_dif_vdd_in_pct": 0.004065759901407793,
+    "filas": [
+      [
+        "reposo",
+        "VDD_IN",
+        5647.039140547017,
+        5646.809554828428,
+        0.22958571858907817,
+        0.004065759901407793
+      ],
+      [
+        "reposo",
+        "VDD_CPU_GPU_CV",
+        439.25561161375833,
+        439.70089390194994,
+        -0.4452822881916063,
+        -0.10126936159718178
+      ],
+      [
+        "reposo",
+        "VDD_SOC",
+        3044.186408068409,
+        3044.3114341967857,
+        -0.12502612837670313,
+        -0.004106877074805264
+      ],
+      [
+        "carga",
+        "VDD_IN",
+        7942.895127508647,
+        7942.902241434906,
+        -0.007113926258170977,
+        -8.95633112675176e-05
+      ],
+      [
+        "carga",
+        "VDD_CPU_GPU_CV",
+        2094.4421364942714,
+        2094.708885583284,
+        -0.26674908901259187,
+        -0.0127344229476696
+      ],
+      [
+        "carga",
+        "VDD_SOC",
+        3362.397711539333,
+        3363.057190989324,
+        -0.6594794499910677,
+        -0.019609522304824854
+      ]
+    ]
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T14:00:54+01:00",
+  "duracion_s": 36.324174957000196
+}

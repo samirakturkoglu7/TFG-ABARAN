@@ -1,0 +1,208 @@
+{
+  "id": "d2",
+  "perfil": "7W",
+  "titulo": "Respuesta del sensor a un escalón de carga (retardo y ritmo de actualización)",
+  "criterio": "Informativa: mide el retardo tau del sensor y propone `desfase_s`. PASA si se obtienen >= 4 escalones válidos y con el desfase propuesto el error de la energía neta de un pulso es <= 2 %",
+  "veredicto": "FALLA",
+  "tablas": [
+    {
+      "titulo": "Retardo al 50 % del escalón (s) y tamaño del escalón",
+      "columnas": [
+        "pulso",
+        "tegrastats subida",
+        "tegrastats bajada",
+        "sysfs subida",
+        "sysfs bajada",
+        "escalón mW",
+        "duración carga s"
+      ],
+      "filas": [
+        [
+          "1",
+          "0.412",
+          "0.299",
+          "0.405",
+          "0.297",
+          "2336.000",
+          "4.004"
+        ],
+        [
+          "2",
+          "0.298",
+          "0.299",
+          "0.293",
+          "0.296",
+          "2336.000",
+          "4.027"
+        ],
+        [
+          "3",
+          "0.290",
+          "0.291",
+          "0.285",
+          "0.292",
+          "2377.000",
+          "4.026"
+        ],
+        [
+          "4",
+          "0.302",
+          "0.291",
+          "0.294",
+          "0.289",
+          "2336.000",
+          "4.025"
+        ],
+        [
+          "5",
+          "0.301",
+          "0.297",
+          "0.285",
+          "0.296",
+          "2336.000",
+          "4.025"
+        ]
+      ]
+    },
+    {
+      "titulo": "Error de la energía neta de un pulso frente a la referencia (mediana de los pulsos)",
+      "columnas": [
+        "desfase_s",
+        "error %"
+      ],
+      "filas": [
+        [
+          "0.000",
+          "-10.225"
+        ],
+        [
+          "0.050",
+          "-9.103"
+        ],
+        [
+          "0.100",
+          "-8.230"
+        ],
+        [
+          "0.150",
+          "-7.583"
+        ],
+        [
+          "0.200",
+          "-7.157"
+        ],
+        [
+          "0.250",
+          "-6.916"
+        ],
+        [
+          "0.300",
+          "-6.847"
+        ],
+        [
+          "0.350",
+          "-6.928"
+        ],
+        [
+          "0.400",
+          "-7.142"
+        ],
+        [
+          "0.450",
+          "-7.475"
+        ],
+        [
+          "0.500",
+          "-7.919"
+        ],
+        [
+          "0.550",
+          "-8.455"
+        ],
+        [
+          "0.600",
+          "-9.072"
+        ],
+        [
+          "0.650",
+          "-9.761"
+        ],
+        [
+          "0.700",
+          "-10.511"
+        ],
+        [
+          "0.750",
+          "-11.320"
+        ],
+        [
+          "0.800",
+          "-12.181"
+        ]
+      ]
+    },
+    {
+      "titulo": "Resumen",
+      "columnas": [
+        "magnitud",
+        "valor"
+      ],
+      "filas": [
+        [
+          "tau50 tegrastats, mediana (s)",
+          "0.299"
+        ],
+        [
+          "tau50 sysfs, mediana (s)",
+          "0.293"
+        ],
+        [
+          "escalones válidos (de 10)",
+          "10"
+        ],
+        [
+          "desfase recomendado (s)",
+          "0.300"
+        ],
+        [
+          "error de energía neta sin desfase (%)",
+          "-10.225"
+        ],
+        [
+          "error con el desfase recomendado (%)",
+          "-6.847"
+        ],
+        [
+          "intervalo entre cambios del valor en sysfs, mediana (ms)",
+          "18.845"
+        ],
+        [
+          "lecturas sysfs en la prueba",
+          "4628"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "El retardo mezcla el promediado interno del INA3221 (samples=512, update_interval=1) y el retraso de lectura de tegrastats. Con carga estable antes y después de la ventana el retardo no sesga la energía; sí la sesga cuando la carga empieza o acaba en el borde de la ventana (entrenamientos completos): error ~ retardo / duración."
+  ],
+  "datos": {
+    "tau50_tegrastats_mediana_s": 0.29854660771570707,
+    "tau50_sysfs_mediana_s": 0.2934322877322302,
+    "n_escalones_validos": 10,
+    "desfase_recomendado_s": 0.3,
+    "error_sin_desfase_pct": -10.225263615625712,
+    "error_con_desfase_pct": -6.847189370763074,
+    "intervalo_cambio_sysfs_ms": {
+      "mediana": 18.84500799997113,
+      "p10": 9.421240600204328,
+      "p90": 77.65188599996691,
+      "n": 523
+    },
+    "lecturas_sysfs": 4628
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T14:00:06+01:00",
+  "duracion_s": 47.49284060000036
+}

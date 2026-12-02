@@ -1,0 +1,67 @@
+{
+  "id": "h",
+  "perfil": "7W",
+  "titulo": "Reposo medido con medir.py frente al reposo de P1",
+  "criterio": "|P_reposo(medir.py) - P_reposo(P1)| <= 1 % de P1 (ventana de 60 s, sin carga)",
+  "veredicto": "FALLA",
+  "tablas": [
+    {
+      "titulo": "Reposo",
+      "columnas": [
+        "magnitud",
+        "valor"
+      ],
+      "filas": [
+        [
+          "P reposo medir.py (W)",
+          "5.569"
+        ],
+        [
+          "P reposo P1 (W)",
+          "5.650"
+        ],
+        [
+          "diferencia (%)",
+          "-1.433"
+        ],
+        [
+          "desv. típica de VDD_IN (mW)",
+          "5.977"
+        ],
+        [
+          "muestras",
+          "570"
+        ],
+        [
+          "RAM pico (MB)",
+          "985.000"
+        ],
+        [
+          "Tmax (°C)",
+          "38.062"
+        ],
+        [
+          "estado",
+          "OK"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo y dentro de un proceso Python con PyTorch importado. Si la diferencia supera el 1 %, esa es la lista de sospechosos."
+  ],
+  "datos": {
+    "p_medir_w": 5.568912011696347,
+    "p_p1_w": 5.6499,
+    "dif_pct": -1.433441092827353,
+    "std_mw": 5.976758447347504,
+    "n_muestras": 570,
+    "ram_pico_mb": 985.0,
+    "temp_max_c": 38.062,
+    "estado": "OK"
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T13:58:53+01:00",
+  "duracion_s": 73.322592902
+}

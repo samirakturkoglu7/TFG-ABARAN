@@ -1,0 +1,118 @@
+{
+  "id": "g",
+  "perfil": "7W",
+  "titulo": "Etapas: la suma de etapas cuadra con el tiempo total",
+  "criterio": "Con sync_cada = 1, |suma de etapas - total| <= 5 % del total, en las 3 repeticiones",
+  "veredicto": "PASA",
+  "tablas": [
+    {
+      "titulo": "Cuadre por repetición",
+      "columnas": [
+        "rep",
+        "suma de etapas s",
+        "total s",
+        "desviación %"
+      ],
+      "filas": [
+        [
+          "1",
+          "7.421",
+          "7.557",
+          "-1.797"
+        ],
+        [
+          "2",
+          "7.456",
+          "7.591",
+          "-1.779"
+        ],
+        [
+          "3",
+          "7.447",
+          "7.582",
+          "-1.780"
+        ]
+      ]
+    },
+    {
+      "titulo": "Desglose de la repetición 1",
+      "columnas": [
+        "etapa",
+        "n",
+        "media ms",
+        "p50 ms",
+        "p95 ms",
+        "total s",
+        "% del total"
+      ],
+      "filas": [
+        [
+          "carga_datos",
+          "600",
+          "4.185",
+          "4.183",
+          "4.214",
+          "2.511",
+          "33.233"
+        ],
+        [
+          "forward",
+          "600",
+          "2.589",
+          "2.638",
+          "2.659",
+          "1.553",
+          "20.557"
+        ],
+        [
+          "backward",
+          "600",
+          "4.287",
+          "4.283",
+          "4.335",
+          "2.572",
+          "34.043"
+        ],
+        [
+          "optim_step",
+          "600",
+          "1.177",
+          "1.171",
+          "1.218",
+          "0.706",
+          "9.343"
+        ],
+        [
+          "validacion",
+          "2",
+          "38.823",
+          "38.823",
+          "38.831",
+          "0.078",
+          "1.028"
+        ],
+        [
+          "total_extremo_a_extremo",
+          "1",
+          "7556.659",
+          "7556.659",
+          "7556.659",
+          "7.557",
+          "100.000"
+        ]
+      ]
+    }
+  ],
+  "notas": [],
+  "datos": {
+    "desviaciones_pct": [
+      -1.7973637323397988,
+      -1.7790185650427721,
+      -1.780477749024543
+    ]
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T14:09:43+01:00",
+  "duracion_s": 23.194644604999667
+}

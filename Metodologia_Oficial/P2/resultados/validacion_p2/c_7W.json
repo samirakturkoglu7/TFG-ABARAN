@@ -1,0 +1,121 @@
+{
+  "id": "c",
+  "perfil": "7W",
+  "titulo": "Coherencia de la energía: dos duraciones de ventana",
+  "criterio": "Energía por muestra de 10 s y de 30 s coincide (+-5 %) y la energía neta es positiva en todas las medidas",
+  "veredicto": "PASA",
+  "tablas": [
+    {
+      "titulo": "Medidas",
+      "columnas": [
+        "ventana",
+        "rep",
+        "duración s",
+        "iteraciones",
+        "P media W",
+        "E/muestra mJ",
+        "E neta/muestra mJ",
+        "Tmax °C"
+      ],
+      "filas": [
+        [
+          "10 s",
+          "1",
+          "10.502",
+          "653",
+          "7.986",
+          "128.433",
+          "37.569",
+          "39.812"
+        ],
+        [
+          "10 s",
+          "2",
+          "10.486",
+          "652",
+          "7.994",
+          "128.558",
+          "37.695",
+          "40.281"
+        ],
+        [
+          "10 s",
+          "3",
+          "10.485",
+          "652",
+          "7.993",
+          "128.536",
+          "37.675",
+          "40.500"
+        ],
+        [
+          "30 s",
+          "1",
+          "31.420",
+          "1954",
+          "8.046",
+          "129.386",
+          "38.536",
+          "40.218"
+        ],
+        [
+          "30 s",
+          "2",
+          "31.437",
+          "1955",
+          "8.063",
+          "129.649",
+          "38.798",
+          "40.500"
+        ],
+        [
+          "30 s",
+          "3",
+          "31.420",
+          "1954",
+          "8.064",
+          "129.667",
+          "38.816",
+          "40.656"
+        ]
+      ]
+    },
+    {
+      "titulo": "Comparación (medias de 3 repeticiones)",
+      "columnas": [
+        "magnitud",
+        "10 s",
+        "30 s",
+        "diferencia %"
+      ],
+      "filas": [
+        [
+          "E total por muestra (mJ)",
+          "128.509",
+          "129.567",
+          "-0.817"
+        ],
+        [
+          "E neta por muestra (mJ)",
+          "37.646",
+          "38.717",
+          "-2.765"
+        ]
+      ]
+    }
+  ],
+  "notas": [],
+  "datos": {
+    "e10_mj": 128.50882816660337,
+    "e30_mj": 129.56744614593188,
+    "dif_total_pct": -0.8170400905611719,
+    "dif_neta_pct": -2.7650588631309647,
+    "neta_positiva": true,
+    "cv_10_pct": 0.051740290370201655,
+    "cv_30_pct": 0.12116145025200843
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T14:01:55+01:00",
+  "duracion_s": 150.16770444199983
+}

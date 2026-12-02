@@ -1,0 +1,173 @@
+{
+  "id": "e2",
+  "perfil": "7W",
+  "titulo": "Efecto observador de la sincronización por etapa: N = 1, 2, 5, 10, 20, 50",
+  "criterio": "Se elige el menor N cuyo coste sobre el tiempo real (pasada sin cronometrar) sea < 5 %",
+  "veredicto": "PASA",
+  "tablas": [
+    {
+      "titulo": "Tiempo total del entrenamiento de juguete (mediana de 3 repeticiones; sin cronometrar: 4.880 s)",
+      "columnas": [
+        "N",
+        "total con etapas s",
+        "coste sobre el real %",
+        "desviación de la suma de etapas %"
+      ],
+      "filas": [
+        [
+          "1",
+          "7.488",
+          "53.450",
+          "-1.808"
+        ],
+        [
+          "2",
+          "6.893",
+          "41.254",
+          "6.989"
+        ],
+        [
+          "5",
+          "5.611",
+          "14.979",
+          "28.083"
+        ],
+        [
+          "10",
+          "5.282",
+          "8.242",
+          "36.788"
+        ],
+        [
+          "20",
+          "5.061",
+          "3.710",
+          "41.790"
+        ],
+        [
+          "50",
+          "4.949",
+          "1.416",
+          "45.144"
+        ]
+      ]
+    },
+    {
+      "titulo": "Sesgo de la media por etapa respecto a N = 1 (%)",
+      "columnas": [
+        "etapa",
+        "N=2",
+        "N=5",
+        "N=10",
+        "N=20",
+        "N=50"
+      ],
+      "filas": [
+        [
+          "carga_datos",
+          "0.349",
+          "0.139",
+          "0.189",
+          "0.213",
+          "0.353"
+        ],
+        [
+          "forward",
+          "-0.235",
+          "-12.487",
+          "-9.949",
+          "-12.400",
+          "-12.718"
+        ],
+        [
+          "backward",
+          "0.006",
+          "-0.025",
+          "-0.009",
+          "-0.113",
+          "-0.123"
+        ],
+        [
+          "optim_step",
+          "0.548",
+          "0.664",
+          "0.921",
+          "-0.179",
+          "0.661"
+        ],
+        [
+          "validacion",
+          "0.065",
+          "0.022",
+          "0.076",
+          "0.084",
+          "0.032"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "Protocolo D20: el desglose por etapa se hace con N = 1 (suma de etapas = total medido) y el tiempo real se mide en una pasada aparte sin cronometrar. N > 1 reduce el coste de instrumentar pero la suma de etapas extrapolada queda sesgada al alza. Estos resultados son del modelo de juguete (pasos de ~9 ms); con pasos más largos el coste de sincronizar pesa menos."
+  ],
+  "datos": {
+    "libre_s": 4.879720464999991,
+    "totales_s": {
+      "0": [
+        4.879720464999991,
+        4.8775964329997805,
+        4.919531937000102
+      ],
+      "1": [
+        7.48256339100044,
+        7.487925722999989,
+        7.51992012799974
+      ],
+      "2": [
+        6.892794121999941,
+        6.9830969579998055,
+        6.882951638999657
+      ],
+      "5": [
+        5.604134060999968,
+        5.6445662050000465,
+        5.610636146000161
+      ],
+      "10": [
+        5.2819285079999645,
+        5.302054874000078,
+        5.239632197999981
+      ],
+      "20": [
+        5.056911836999916,
+        5.060769487000016,
+        5.103100407000056
+      ],
+      "50": [
+        4.9991618439999,
+        4.948810150999634,
+        4.9476417930000025
+      ]
+    },
+    "N_recomendado": 20,
+    "coste_pct": {
+      "1": 53.44989076131439,
+      "2": 41.253872459269104,
+      "5": 14.978638351165685,
+      "10": 8.242440235764082,
+      "20": 3.7102334713352336,
+      "50": 1.4158533566664744
+    },
+    "desviacion_cuadre_pct": {
+      "1": -1.8080221280502535,
+      "2": 6.988820585319436,
+      "5": 28.082981501530092,
+      "10": 36.78762192764621,
+      "20": 41.78955914445395,
+      "50": 45.143788344476796
+    }
+  },
+  "version": "P2-4b-v1",
+  "medir": "P2-4b-v1",
+  "timestamp": "2026-12-02T14:06:52+01:00",
+  "duracion_s": 123.00789910799995
+}
