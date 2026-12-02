@@ -3,13 +3,15 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3a-v1"):
-  - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
-  - integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
-  - TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
-  - CLI mínima               : `python3 medir.py version` y `python3 medir.py probar-sampler`.
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3b-v1"):
+  3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
+       integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
+       TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
+  3b - ContextoMedida, ResultadoMedicion y medir_inferencia (modos latencia, throughput y ambos).
+  CLI: `version`, `probar-sampler`, `demo-inferencia`.
 
-Todo lo de esta parte usa solo la librería estándar: se puede probar en un PC sin GPU.
+Parser, trapecio y sampler usan solo la librería estándar (se prueban en un PC sin GPU).
+torch se importa la primera vez que hace falta (medir_inferencia).
 Las rutas se calculan respecto a este fichero (nunca rutas absolutas fijas).
 """
 from __future__ import annotations
@@ -17,9 +19,11 @@ from __future__ import annotations
 import argparse
 import atexit
 import gzip
+import math
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import threading
@@ -28,7 +32,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-3a-v1"
+VERSION = "P2-3b-v1"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -399,7 +403,194 @@ class TegrastatsSampler:
 
 
 # =============================================================================
-# 5. CLI mínima de esta parte
+# 5. Medición de inferencia: latencia y throughput
+# =============================================================================
+_TORCH = None
+
+
+def _torch():
+    """Importa torch la primera vez que se necesita (el parser debe funcionar sin torch)."""
+    global _TORCH
+    if _TORCH is None:
+        import torch
+        _TORCH = torch
+    return _TORCH
+
+
+def _exigir_cuda():
+    torch = _torch()
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA no disponible: medir_inferencia necesita la GPU")
+    return torch
+
+
+@dataclass
+class ContextoMedida:
+    """Metadatos de una medición (van a las columnas de mediciones.csv)."""
+    fase: str                          # "train" | "infer"
+    modelo: str
+    tamano_bc: int | None
+    kd: int | None
+    runtime: str                       # "pytorch" | "tensorrt"
+    precision: str                     # "fp32" | "fp16" | "int8"
+    batch: int
+    repeticion: int
+    seed: int
+    engine_mb: float | None = None
+    cuda_extra_mb: float = 0.0         # memoria de GPU que PyTorch no ve (contexto de TensorRT)
+
+
+@dataclass
+class ResultadoMedicion:
+    """Resultado de medir_inferencia. Los campos de energía, memoria y estado se añaden en 3d."""
+    ctx: ContextoMedida
+    modo: str
+    calentamiento: int = 0
+    # --- pasada de latencia (eventos CUDA, sincronizando cada iteración)
+    n_iter: int | None = None
+    dur_lat_s: float | None = None
+    t_lat: tuple | None = None                 # (t0, t1) con time.monotonic(): ventana de esa pasada
+    lat_media_ms: float | None = None
+    lat_std_ms: float | None = None            # desviación típica muestral (ddof = 1)
+    lat_p50_ms: float | None = None
+    lat_p95_ms: float | None = None
+    lat_p99_ms: float | None = None
+    lat_min_ms: float | None = None
+    lat_max_ms: float | None = None
+    lat_wall_p50_ms: float | None = None       # control: perf_counter alrededor de cada iteración
+    lat_wall_p99_ms: float | None = None
+    sobrecoste_wall_ms: float | None = None    # mediana(wall) - mediana(eventos)
+    lat_ms: list | None = None                 # latencias crudas (solo con guardar_lat=True)
+    # --- pasada de throughput (sincroniza solo al final de cada bloque)
+    n_iter_thr: int | None = None
+    dur_thr_s: float | None = None
+    t_thr: tuple | None = None
+    throughput_mps: float | None = None        # muestras por segundo = n_iter_thr x batch / dur_thr_s
+    # --- banderas: "iter_insuficientes_lat", "ventana_corta_lat", "iter_insuficientes_thr", "ventana_corta_thr"
+    avisos: list = field(default_factory=list)
+
+
+def _estadisticas(xs) -> dict:
+    n = len(xs)
+    return {
+        "media": sum(xs) / n,
+        "std": statistics.stdev(xs) if n > 1 else 0.0,
+        "p50": _percentil(xs, 50), "p95": _percentil(xs, 95), "p99": _percentil(xs, 99),
+        "min": min(xs), "max": max(xs),
+    }
+
+
+def _pasada_latencia(infer_fn, min_iter, min_seg, max_seg) -> dict:
+    """Cronometra CADA iteración con eventos CUDA y sincroniza al acabarla.
+    Sigue hasta cumplir a la vez min_iter iteraciones y min_seg segundos (o hasta max_seg)."""
+    torch = _exigir_cuda()
+    e0 = torch.cuda.Event(enable_timing=True)
+    e1 = torch.cuda.Event(enable_timing=True)
+    lat, wall = [], []
+    torch.cuda.synchronize()
+    t0 = time.monotonic()
+    while True:
+        w0 = time.perf_counter()
+        e0.record()
+        infer_fn()
+        e1.record()
+        e1.synchronize()                  # espera a que la GPU llegue al evento final
+        w1 = time.perf_counter()
+        lat.append(e0.elapsed_time(e1))   # ms entre los dos eventos (reloj de la GPU)
+        wall.append((w1 - w0) * 1000.0)   # ms medidos por la CPU: solo como control
+        dur = time.monotonic() - t0
+        if len(lat) >= min_iter and dur >= min_seg:
+            break
+        if dur >= max_seg:
+            break
+    t1 = time.monotonic()
+    return {"lat": lat, "wall": wall, "t0": t0, "t1": t1, "n": len(lat), "dur": t1 - t0,
+            "completa": len(lat) >= min_iter and (t1 - t0) >= min_seg}
+
+
+def _pasada_throughput(infer_fn, min_iter, min_seg, max_seg) -> dict:
+    """Lanza iteraciones seguidas y sincroniza solo al final de cada bloque.
+    Un piloto de 20 iteraciones estima el tiempo por iteración para dimensionar el bloque."""
+    torch = _exigir_cuda()
+    torch.cuda.synchronize()
+    p0 = time.perf_counter()
+    for _ in range(20):
+        infer_fn()
+    torch.cuda.synchronize()
+    t_iter = max((time.perf_counter() - p0) / 20.0, 1e-9)
+    n_bloque = max(min_iter, math.ceil(1.05 * min_seg / t_iter))
+    n_bloque = min(n_bloque, max(1, int(max_seg / t_iter)))
+    n_tot = 0
+    t0 = time.monotonic()
+    while True:
+        for _ in range(n_bloque):
+            infer_fn()
+        torch.cuda.synchronize()
+        n_tot += n_bloque
+        dur = time.monotonic() - t0
+        if (n_tot >= min_iter and dur >= min_seg) or dur >= max_seg:
+            break
+        # otro bloque con lo que falta, usando la velocidad ya medida
+        t_it = dur / n_tot
+        falta = max(min_iter - n_tot, math.ceil(1.05 * (min_seg - dur) / t_it) if dur < min_seg else 0)
+        cabe = max(1, int((max_seg - dur) / t_it))        # sin pasarse del tope de tiempo
+        n_bloque = min(max(1, falta), cabe)
+    t1 = time.monotonic()
+    return {"n": n_tot, "t0": t0, "t1": t1, "dur": t1 - t0,
+            "completa": n_tot >= min_iter and (t1 - t0) >= min_seg}
+
+
+def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_iter=500, min_seg=10.0,
+                     max_seg=600.0, guardar_lat=False) -> ResultadoMedicion:
+    """Mide una inferencia.
+
+    infer_fn(): sin argumentos; ejecuta UNA inferencia de un batch ya preparado, en el stream
+                actual de CUDA (para TensorRT: torch.cuda.current_stream().cuda_stream).
+    ctx       : ContextoMedida (el batch se usa para el throughput).
+    modo      : "latencia" | "throughput" | "ambos" (por defecto: dos pasadas, ver D11).
+    Primero `calentamiento` iteraciones sin medir; después cada pasada sigue hasta cumplir a la vez
+    min_iter iteraciones y min_seg segundos (o hasta max_seg: entonces se avisa).
+    En esta versión (3b) no hay energía, memoria ni comprobación del perfil: llegan en 3d."""
+    if modo not in ("latencia", "throughput", "ambos"):
+        raise ValueError("modo debe ser 'latencia', 'throughput' o 'ambos'")
+    torch = _exigir_cuda()
+    r = ResultadoMedicion(ctx=ctx, modo=modo, calentamiento=calentamiento)
+
+    for _ in range(calentamiento):        # calentamiento: no se mide
+        infer_fn()
+    torch.cuda.synchronize()
+
+    if modo in ("latencia", "ambos"):
+        p = _pasada_latencia(infer_fn, min_iter, min_seg, max_seg)
+        est = _estadisticas(p["lat"])
+        est_w = _estadisticas(p["wall"])
+        r.n_iter, r.dur_lat_s, r.t_lat = p["n"], p["dur"], (p["t0"], p["t1"])
+        r.lat_media_ms, r.lat_std_ms = est["media"], est["std"]
+        r.lat_p50_ms, r.lat_p95_ms, r.lat_p99_ms = est["p50"], est["p95"], est["p99"]
+        r.lat_min_ms, r.lat_max_ms = est["min"], est["max"]
+        r.lat_wall_p50_ms, r.lat_wall_p99_ms = est_w["p50"], est_w["p99"]
+        r.sobrecoste_wall_ms = est_w["p50"] - est["p50"]
+        if guardar_lat:
+            r.lat_ms = p["lat"]
+        if p["n"] < min_iter:
+            r.avisos.append("iter_insuficientes_lat")
+        if p["dur"] < min_seg:
+            r.avisos.append("ventana_corta_lat")
+        torch.cuda.synchronize()
+
+    if modo in ("throughput", "ambos"):
+        p = _pasada_throughput(infer_fn, min_iter, min_seg, max_seg)
+        r.n_iter_thr, r.dur_thr_s, r.t_thr = p["n"], p["dur"], (p["t0"], p["t1"])
+        r.throughput_mps = p["n"] * ctx.batch / p["dur"]
+        if p["n"] < min_iter:
+            r.avisos.append("iter_insuficientes_thr")
+        if p["dur"] < min_seg:
+            r.avisos.append("ventana_corta_thr")
+    return r
+
+
+# =============================================================================
+# 6. CLI
 # =============================================================================
 def _cmd_probar_sampler(args) -> int:
     ruta_log = args.log or (RAIZ / "P2" / "resultados" / "paso3a" /
@@ -430,6 +621,56 @@ def _cmd_probar_sampler(args) -> int:
     return 0 if len(releido) == res['n_muestras'] else 1
 
 
+def _cmd_demo_inferencia(args) -> int:
+    """Demo didáctica: una red de `capas` multiplicaciones (batch x d) @ (d x d)."""
+    torch = _exigir_cuda()
+    torch.manual_seed(args.seed)
+    x = torch.randn(args.batch, args.d, device="cuda")
+    pesos = [torch.randn(args.d, args.d, device="cuda") / math.sqrt(args.d) for _ in range(args.capas)]
+
+    def infer():
+        with torch.no_grad():
+            y = x
+            for w in pesos:
+                y = y @ w
+
+    print(f"medir.py {VERSION} · demo-inferencia · batch={args.batch} d={args.d} capas={args.capas}")
+    print("  AVISO: demo. No es una medida válida: no se comprueba el perfil ni las condiciones (llega en 3d).")
+
+    # 1) Por qué hay que sincronizar: 20 inferencias sin y con sincronización
+    for _ in range(10):
+        infer()
+    torch.cuda.synchronize()
+    ev0, ev1 = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+    t0 = time.perf_counter()
+    ev0.record()
+    for _ in range(20):
+        infer()
+    ev1.record()
+    t_sin = (time.perf_counter() - t0) * 1000
+    torch.cuda.synchronize()
+    t_con = (time.perf_counter() - t0) * 1000
+    print(f"  20 inferencias -> perf_counter SIN sync: {t_sin:.2f} ms | CON sync: {t_con:.2f} ms | "
+          f"eventos CUDA: {ev0.elapsed_time(ev1):.2f} ms")
+
+    # 2) La medida
+    ctx = ContextoMedida(fase="infer", modelo=f"demo_mlp_d{args.d}x{args.capas}", tamano_bc=None, kd=None,
+                         runtime="pytorch", precision="fp32", batch=args.batch, repeticion=1, seed=args.seed)
+    r = medir_inferencia(infer, ctx, modo=args.modo, min_iter=args.min_iter, min_seg=args.min_seg)
+    if r.lat_media_ms is not None:
+        print(f"  LATENCIA ({r.n_iter} iteraciones en {r.dur_lat_s:.1f} s): media {r.lat_media_ms:.3f} ms  "
+              f"std {r.lat_std_ms:.3f}  p50 {r.lat_p50_ms:.3f}  p95 {r.lat_p95_ms:.3f}  "
+              f"p99 {r.lat_p99_ms:.3f}  máx {r.lat_max_ms:.3f}")
+        print(f"    control con perf_counter: p50 {r.lat_wall_p50_ms:.3f} ms  p99 {r.lat_wall_p99_ms:.3f} ms  "
+              f"(sobrecoste p50 = {r.sobrecoste_wall_ms:+.3f} ms)")
+    if r.throughput_mps is not None:
+        por_lat = f" | 1000·batch/lat_media = {1000 * args.batch / r.lat_media_ms:.1f}" if r.lat_media_ms else ""
+        print(f"  THROUGHPUT ({r.n_iter_thr} iteraciones en {r.dur_thr_s:.1f} s): "
+              f"{r.throughput_mps:.1f} muestras/s{por_lat}")
+    print(f"  avisos: {r.avisos or 'ninguno'}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=f"medir.py {VERSION}")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -438,12 +679,22 @@ def main(argv=None) -> int:
     p.add_argument("--segundos", type=float, default=5.0)
     p.add_argument("--sudo", action="store_true", help="lanzar tegrastats con sudo (necesita sudo en caché)")
     p.add_argument("--log", default=None, help="ruta del log (por defecto, P2/resultados/paso3a/)")
+    d = sub.add_parser("demo-inferencia", help="demo de medir_inferencia con una red de matmul (necesita GPU)")
+    d.add_argument("--batch", type=int, default=1)
+    d.add_argument("--d", type=int, default=2048)
+    d.add_argument("--capas", type=int, default=8)
+    d.add_argument("--modo", default="ambos", choices=["latencia", "throughput", "ambos"])
+    d.add_argument("--min-iter", type=int, default=500)
+    d.add_argument("--min-seg", type=float, default=10.0)
+    d.add_argument("--seed", type=int, default=123)
     a = ap.parse_args(argv)
     if a.cmd == "version":
         print(VERSION)
         return 0
     if a.cmd == "probar-sampler":
         return _cmd_probar_sampler(a)
+    if a.cmd == "demo-inferencia":
+        return _cmd_demo_inferencia(a)
     return 2
 
 

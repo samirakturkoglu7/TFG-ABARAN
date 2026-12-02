@@ -60,6 +60,16 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - Pruebas en el entorno de desarrollo de Claude (NO en tu placa): 25 pruebas, 24 OK y 1 saltada (la que usa el tegrastats real). Usaron tus 4 logs reales y un tegrastats falso en bash. [P] Ejecutarlas en PC y Jetson.
 - Decisiones de implementación: una marca `monotonic` por lectura (una línea por lectura, H3); `p_media_acum_mw` se guarda pero no se usa; `integrar_trapecio` exige muestras a ambos lados de la ventana y devuelve una cobertura que avisa de huecos; si ya hay otro tegrastats en marcha, el sampler no arranca (dos a la vez falsean la medida).
 - Esperado en la Jetson sin sudo: ~9,4 muestras/s, intervalo mediana ~106 ms, sin huecos.
+- [V] Resultado en la Jetson (2026-12-02 11:27, con escritorio): 25/25 pruebas OK (10,9 s) incluida la del tegrastats real. `probar-sampler` 12 s: 113 muestras, 9,39 muestras/s, intervalo mediana 106,5 ms, p95 107,5, máx 108,6, 0 huecos; VDD_IN media aritmética 3496,2 mW frente a ponderada por tiempo 3491,8 mW; 38,165 J en 10,93 s; log releído = 113 muestras. Coincide con el paso 1 (9,37/s, 106,5 ms).
+
+## Paso 3b · medir_inferencia (`medir.py`, `P2-3b-v1`)
+- Contenido: `ContextoMedida`, `ResultadoMedicion` (sin energía/memoria todavía), `medir_inferencia(modo="ambos")`, CLI `demo-inferencia`.
+- Pasada de latencia: por iteración, `e0.record(); infer_fn(); e1.record(); e1.synchronize()`; `lat_*` de los eventos; control con `perf_counter` (`sobrecoste_wall_ms` = mediana wall - mediana eventos). Sigue hasta ≥ `min_iter` y ≥ `min_seg` (o `max_seg` = 600 s por defecto, con aviso).
+- Pasada de throughput: piloto de 20 iteraciones para dimensionar el bloque; sincroniza solo al final de cada bloque; throughput = n x batch / duración.
+- `std` = desviación típica muestral (ddof = 1); percentiles con interpolación lineal (igual que numpy).
+- Error encontrado por las pruebas y corregido antes de entregar: con `max_seg`, el primer bloque de throughput respetaba el tope pero los siguientes no (una medida podía durar 25 s en lugar de 0,6 s). Ahora cada bloque se limita a lo que queda hasta `max_seg`.
+- Pruebas en el entorno de desarrollo de Claude con un torch falso (lógica de los bucles): 16 pruebas, 13 OK y 3 saltadas (las de GPU real). [P] Ejecutar las 3 de GPU en la Jetson.
+- Limitación conocida: con la GPU a relojes sin fijar y escritorio activo, estas medidas son de prueba, no válidas para el TFG. La comprobación del perfil llega en 3d.
 
 ## Cuestiones metodológicas abiertas
 - M1. Energía en modo latencia inflada por las pausas de sincronización → resuelta por D11.
@@ -75,8 +85,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 0 Preparación | hecho | falta `cat .gitignore` |
 | 1 Entorno | **hecho** | |
 | 2 Diseño API | **hecho** (decisiones delegadas) | |
-| 3a Sampler + parser | código y tests entregados; pendiente de ejecutar en PC y Jetson | `P2-3a-v1` |
-| 3b-3e Implementación | pendiente | |
+| 3a Sampler + parser | **hecho** (Jetson: 25/25 OK) | `P2-3a-v1` |
+| 3b medir_inferencia | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3b-v1` |
+| 3c-3e Implementación | pendiente | |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
