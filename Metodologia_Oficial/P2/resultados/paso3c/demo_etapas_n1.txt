@@ -1,0 +1,11 @@
+medir.py P2-3c-v1 · demo-etapas · sync_cada=1 · 2 épocas x 300 pasos, batch 32
+  AVISO: demo. No es una medida válida: no se comprueba el perfil ni las condiciones (llega en 3d).
+  etapa                      llamadas n medidas  media ms   p50 ms   p95 ms  total s  % total
+  carga_datos                     600       600     5.527    5.528    5.614    3.316     32.0
+  forward                         600       600     3.676    3.651    3.705    2.205     21.3
+  backward                        600       600     6.004    5.954    6.333    3.602     34.7
+  optim_step                      600       600     1.598    1.574    1.729    0.959      9.2
+  validacion                        2         2    53.266   53.266   53.445    0.107      1.0
+  total_extremo_a_extremo           1         1 10367.122 10367.122 10367.122   10.367    100.0
+  suma de etapas 10.189 s frente a tiempo de principio a fin 10.367 s -> desviación -1.72 %  (exacto)
+  avisos: ninguno

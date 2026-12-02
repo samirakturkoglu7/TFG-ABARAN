@@ -1,0 +1,21 @@
+test_la_etapa_mide_el_tiempo_real_de_la_gpu (__main__.TestGPU) ... ok
+test_argumentos_invalidos (__main__.TestLogicaSinGPU) ... ok
+test_cuando_se_sincroniza (__main__.TestLogicaSinGPU) ... ok
+test_esquema_exacto_y_fila_total (__main__.TestLogicaSinGPU) ... ok
+test_etapa_no_canonica_avisa (__main__.TestLogicaSinGPU) ... ok
+test_excepcion_no_corrompe (__main__.TestLogicaSinGPU) ... ok
+test_extrapolacion_con_n_mayor_que_1 (__main__.TestLogicaSinGPU) ... ok
+test_medir_etapas_atajo (__main__.TestLogicaSinGPU) ... ok
+test_n_igual_1_mide_todo (__main__.TestLogicaSinGPU) ... ok
+test_no_se_pueden_anidar (__main__.TestLogicaSinGPU) ... ok
+test_percentiles_ordenados (__main__.TestLogicaSinGPU) ... ok
+test_resumen_exige_context_manager (__main__.TestLogicaSinGPU) ... ok
+test_total_exacto_con_n_1 (__main__.TestLogicaSinGPU) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.415s
+
+OK
+test_etapas.py P2-3c-v1 · medir.py P2-3c-v1
+
+   5 matmul 2048: eventos 323.35 ms | etapa (sync_cada=1) 320.88 ms
