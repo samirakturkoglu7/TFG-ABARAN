@@ -1,0 +1,108 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil 7W  · 2026-12-02 15:36:19 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): medir.py P2-4c-v1 · estado
+  perfil base: 7W | cadena: 7W | válido: True | sudo: True | p_reposo: 5.6499 W | cpu_cores: 4
+    [OK ] nvpmodel_id                                   esperado=3 efectivo=3
+    [OK ] cpus_online                                   esperado=0-3 efectivo=0-3
+    [OK ] cpu0.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] gpu.max_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.cur_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=2133000000 efectivo=2133000000
+    [OK ] tpc_pg_mask                                   esperado=252 efectivo=252
+    [OK ] tpc_activos                                   esperado=2 efectivo=2
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 37.281 °C
+--- Ejecutando: python3 medicion/validar_p2.py bloque 7W --pruebas h,g2,b,c,f (TFG_PERFIL=7W)
+validar_p2.py P2-4c-v1 · medir.py P2-4c-v1 · bloque 7W: h g2 b c f
+
+--- Prueba h · prueba_h · 15:37:22
+  [Reposo (referencia P1: 5.6499 W)]
+   ventana | P media W | dif. con P1 % | desv. VDD_IN mW | muestras | T media °C | T max °C | RAM pico MB
+   A1 | 5.569 | -1.435 | 5.747 | 570 | 37.405 | 37.750 | 989.000
+   B_con_lector_sysfs | 5.637 | -0.224 | 18.533 | 564 | 37.459 | 37.812 | 1002.000
+   A2 | 5.568 | -1.450 | 0.000 | 570 | 37.445 | 37.781 | 1007.000
+  [Resumen]
+   magnitud | valor
+   P reposo A (media A1, A2) W | 5.568
+   diferencia con P1 % | -1.442
+   A2 - A1 (mW): deriva | -0.843
+   B - A (mW): coste del hilo lector sysfs | 68.842
+  nota: P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d).
+  nota: FALLA_EXPLICADA: sin hilos extra el reposo es 1.44 % menor que el de P1 y estable (A1 y A2 coinciden), y con un hilo que lee sysfs cada 5 ms queda a -0.22 % de P1 [I]: el reposo de P1 se midió con más actividad de CPU. VDD_IN se cuantiza en pasos de ~40 mW (desv. 0 en A1): la diferencia son ~2 pasos. CORRECCIÓN: se registra el reposo propio en P2/resultados/reposo_medir.csv y medir.py lo usa (en lugar del de P1) como referencia de la energía neta (D33).
+  nota: Reposo propio registrado para 7W: 5.5684 W (reposo_medir.csv).
+  VEREDICTO h: FALLA_EXPLICADA  (219 s) -> h_7W.json
+
+--- Prueba g2 · prueba_g2 · 15:41:01
+  [Medida del entrenamiento (pasada sin cronometrar)]
+   muestras | duración s | throughput muestras/s | tiempo medio por paso ms | P media W | E/muestra mJ | E neta/muestra mJ | RAM pico MB | CUDA max alloc MB | Tmax °C | estado
+   57600 | 14.669 | 3926.630 | 8.149 | 7.264 | 1.850 | 0.432 | 1272.000 | 6.780 | 38.750 | OK
+  [Pasada de desglose (N = 1)]
+   etapa | n | media ms | total s | % del total
+   carga_datos | 1800 | 4.197 | 7.554 | 32.991
+   forward | 1800 | 2.646 | 4.762 | 20.796
+   backward | 1800 | 4.344 | 7.820 | 34.150
+   optim_step | 1800 | 1.178 | 2.121 | 9.264
+   validacion | 6 | 38.730 | 0.232 | 1.015
+   total_extremo_a_extremo | 1 | 22898.048 | 22.898 | 100.000
+  [Cuadre y coste de medir]
+   magnitud | valor
+   suma de etapas s | 22.490
+   total de la pasada con etapas s | 22.898
+   desviación suma/total % | -1.784
+   pasada sin cronometrar s | 14.669
+   coste de medir con N=1 % | 56.097
+  VEREDICTO g2: PASA  (46 s) -> g2_7W.json
+
+--- Prueba b · prueba_b · 15:41:47
+  [Carga sintética en 7W]
+   rep | n_iter | lat media ms | p50 ms | p95 ms | p99 ms | thr muestras/s | P media W | E/muestra mJ | E neta/muestra mJ | Tmax °C | estado
+   1 | 617 | 16.142 | 16.141 | 16.148 | 16.163 | 62.186 | 8.020 | 128.968 | 39.424 | 39.500 | OK
+  nota: El veredicto se calcula con los resultados de los dos perfiles (ver comparación en el informe).
+  VEREDICTO b: PENDIENTE  (27 s) -> b_7W.json
+
+--- Prueba c · prueba_c · 15:42:14
+  [Medidas]
+   ventana | rep | duración s | iteraciones | P media W | E/muestra mJ | E neta/muestra mJ | Tmax °C
+   10 s | 1 | 10.501 | 653 | 8.021 | 128.980 | 39.434 | 39.718
+   10 s | 2 | 10.501 | 653 | 8.024 | 129.038 | 39.492 | 40.250
+   10 s | 3 | 10.501 | 653 | 8.024 | 129.032 | 39.486 | 40.500
+   30 s | 1 | 31.483 | 1958 | 8.077 | 129.871 | 40.336 | 40.250
+   30 s | 2 | 31.483 | 1958 | 8.078 | 129.891 | 40.355 | 40.531
+   30 s | 3 | 31.483 | 1958 | 8.078 | 129.889 | 40.353 | 40.562
+  [Comparación (medias de 3 repeticiones)]
+   magnitud | 10 s | 30 s | diferencia %
+   E total por muestra (mJ) | 129.017 | 129.884 | -0.668
+   E neta por muestra (mJ) | 39.471 | 40.348 | -2.174
+  VEREDICTO c: PASA  (164 s) -> c_7W.json
+
+--- Prueba f · prueba_f · 15:44:58
+  [Latencia y throughput]
+   batch | lat media ms | p50 ms | p99 ms | throughput muestras/s | 1000·batch/lat media | razón thr/implícito | sobrecoste perf_counter ms | P media W | E/muestra mJ
+   1 | 2.406 | 2.405 | 2.428 | 432.939 | 415.622 | 1.042 | 0.059 | 11.016 | 25.445
+   32 | 6.147 | 6.147 | 6.164 | 5287.553 | 5205.403 | 1.016 | 0.063 | 9.085 | 1.718
+  nota: Modo latencia: se sincroniza y se cronometra CADA iteración (eventos CUDA): mide el tiempo de una inferencia aislada, con el coste de lanzar y esperar. Modo throughput: la CPU encola iteraciones sin esperar y solo sincroniza al final del bloque: mide el ritmo sostenido, con el solapamiento CPU-GPU. Con batch pequeño domina el coste de lanzamiento y la diferencia se nota más; con batch grande la GPU está siempre ocupada y ambos coinciden.
+  VEREDICTO f: PASA  (53 s) -> f_7W.json
+
+=== RESUMEN del bloque 7W
+  h   FALLA_EXPLICADA
+  g2  PASA
+  b   PENDIENTE
+  c   PASA
+  f   PASA
+RESULTADO: OK
+--- Comando terminado con código 0
+RESULTADO: OK

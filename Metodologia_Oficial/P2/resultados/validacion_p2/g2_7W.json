@@ -1,0 +1,136 @@
+{
+  "id": "g2",
+  "perfil": "7W",
+  "titulo": "medir_entrenamiento: desglose por etapa + tiempo, energía y memoria reales",
+  "criterio": "Estado OK/AVISO sin `sin_precalentamiento`, energía neta > 0, suma de etapas dentro de +-5 % del total (N=1) y throughput = muestras / tiempo de la pasada",
+  "veredicto": "PASA",
+  "tablas": [
+    {
+      "titulo": "Medida del entrenamiento (pasada sin cronometrar)",
+      "columnas": [
+        "muestras",
+        "duración s",
+        "throughput muestras/s",
+        "tiempo medio por paso ms",
+        "P media W",
+        "E/muestra mJ",
+        "E neta/muestra mJ",
+        "RAM pico MB",
+        "CUDA max alloc MB",
+        "Tmax °C",
+        "estado"
+      ],
+      "filas": [
+        [
+          "57600",
+          "14.669",
+          "3926.630",
+          "8.149",
+          "7.264",
+          "1.850",
+          "0.432",
+          "1272.000",
+          "6.780",
+          "38.750",
+          "OK"
+        ]
+      ]
+    },
+    {
+      "titulo": "Pasada de desglose (N = 1)",
+      "columnas": [
+        "etapa",
+        "n",
+        "media ms",
+        "total s",
+        "% del total"
+      ],
+      "filas": [
+        [
+          "carga_datos",
+          "1800",
+          "4.197",
+          "7.554",
+          "32.991"
+        ],
+        [
+          "forward",
+          "1800",
+          "2.646",
+          "4.762",
+          "20.796"
+        ],
+        [
+          "backward",
+          "1800",
+          "4.344",
+          "7.820",
+          "34.150"
+        ],
+        [
+          "optim_step",
+          "1800",
+          "1.178",
+          "2.121",
+          "9.264"
+        ],
+        [
+          "validacion",
+          "6",
+          "38.730",
+          "0.232",
+          "1.015"
+        ],
+        [
+          "total_extremo_a_extremo",
+          "1",
+          "22898.048",
+          "22.898",
+          "100.000"
+        ]
+      ]
+    },
+    {
+      "titulo": "Cuadre y coste de medir",
+      "columnas": [
+        "magnitud",
+        "valor"
+      ],
+      "filas": [
+        [
+          "suma de etapas s",
+          "22.490"
+        ],
+        [
+          "total de la pasada con etapas s",
+          "22.898"
+        ],
+        [
+          "desviación suma/total %",
+          "-1.784"
+        ],
+        [
+          "pasada sin cronometrar s",
+          "14.669"
+        ],
+        [
+          "coste de medir con N=1 %",
+          "56.097"
+        ]
+      ]
+    }
+  ],
+  "notas": [],
+  "datos": {
+    "estado": "OK",
+    "desviacion_pct": -1.7836569298659308,
+    "coste_n1_pct": 56.09749986329127,
+    "dur_s": 14.669067708999137,
+    "e_neta_mj": 0.43185706810535823,
+    "avisos": []
+  },
+  "version": "P2-4c-v1",
+  "medir": "P2-4c-v1",
+  "timestamp": "2026-12-02T15:41:01+01:00",
+  "duracion_s": 45.98928341700048
+}

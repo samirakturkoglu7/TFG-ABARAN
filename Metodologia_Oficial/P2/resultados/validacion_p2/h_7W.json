@@ -3,7 +3,7 @@
   "perfil": "7W",
   "titulo": "Reposo medido con medir.py frente al reposo de P1",
   "criterio": "|P_reposo(medir.py, sin hilos extra) - P_reposo(P1)| <= 1 % de P1 (media de dos ventanas de 60 s, sin carga)",
-  "veredicto": "FALLA",
+  "veredicto": "FALLA_EXPLICADA",
   "tablas": [
     {
       "titulo": "Reposo (referencia P1: 5.6499 W)",
@@ -20,33 +20,33 @@
       "filas": [
         [
           "A1",
-          "5.568",
-          "-1.450",
-          "0.000",
+          "5.569",
+          "-1.435",
+          "5.747",
           "570",
-          "37.318",
-          "37.656",
-          "991.000"
+          "37.405",
+          "37.750",
+          "989.000"
         ],
         [
           "B_con_lector_sysfs",
-          "5.633",
-          "-0.301",
-          "20.032",
+          "5.637",
+          "-0.224",
+          "18.533",
           "564",
-          "37.392",
-          "37.687",
-          "992.000"
+          "37.459",
+          "37.812",
+          "1002.000"
         ],
         [
           "A2",
           "5.568",
-          "-1.448",
-          "1.675",
+          "-1.450",
+          "0.000",
           "570",
-          "37.416",
-          "37.812",
-          "997.000"
+          "37.445",
+          "37.781",
+          "1007.000"
         ]
       ]
     },
@@ -63,63 +63,67 @@
         ],
         [
           "diferencia con P1 %",
-          "-1.449"
+          "-1.442"
         ],
         [
           "A2 - A1 (mW): deriva",
-          "0.070"
+          "-0.843"
         ],
         [
           "B - A (mW): coste del hilo lector sysfs",
-          "64.879"
+          "68.842"
         ]
       ]
     }
   ],
   "notas": [
-    "P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d)."
+    "P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d).",
+    "FALLA_EXPLICADA: sin hilos extra el reposo es 1.44 % menor que el de P1 y estable (A1 y A2 coinciden), y con un hilo que lee sysfs cada 5 ms queda a -0.22 % de P1 [I]: el reposo de P1 se midió con más actividad de CPU. VDD_IN se cuantiza en pasos de ~40 mW (desv. 0 en A1): la diferencia son ~2 pasos. CORRECCIÓN: se registra el reposo propio en P2/resultados/reposo_medir.csv y medir.py lo usa (en lugar del de P1) como referencia de la energía neta (D33).",
+    "Reposo propio registrado para 7W: 5.5684 W (reposo_medir.csv)."
   ],
   "datos": {
     "p_p1_w": 5.6499,
-    "p_a_w": 5.568035101525446,
-    "dif_pct": -1.448961901530183,
-    "dif_A1_A2_mw": 0.07020305089167067,
-    "dif_B_menos_A_mw": 64.87938536288418,
+    "p_a_w": 5.568421408548881,
+    "dif_pct": -1.4421244880638404,
+    "dif_A1_A2_mw": -0.8428170977623495,
+    "dif_B_menos_A_mw": 68.84179940781543,
     "ventanas": [
       {
         "etiqueta": "A1",
-        "p_w": 5.568,
-        "std_mw": 0.0,
+        "p_w": 5.568842817097762,
+        "std_mw": 5.747436117271453,
         "n": 570,
-        "temp_media_c": 37.317931578947594,
-        "temp_max_c": 37.656,
-        "ram_pico_mb": 991.0,
+        "temp_media_c": 37.40495263157915,
+        "temp_max_c": 37.75,
+        "ram_pico_mb": 989.0,
         "estado": "OK"
       },
       {
         "etiqueta": "B_con_lector_sysfs",
-        "p_w": 5.63291448688833,
-        "std_mw": 20.03241479308814,
+        "p_w": 5.637263207956696,
+        "std_mw": 18.533420028069237,
         "n": 564,
-        "temp_media_c": 37.39236702127679,
-        "temp_max_c": 37.687,
-        "ram_pico_mb": 992.0,
+        "temp_media_c": 37.459320921986034,
+        "temp_max_c": 37.812,
+        "ram_pico_mb": 1002.0,
         "estado": "OK"
       },
       {
         "etiqueta": "A2",
-        "p_w": 5.568070203050891,
-        "std_mw": 1.675415633166782,
+        "p_w": 5.568,
+        "std_mw": 0.0,
         "n": 570,
-        "temp_media_c": 37.41605789473707,
-        "temp_max_c": 37.812,
-        "ram_pico_mb": 997.0,
+        "temp_media_c": 37.44500877193004,
+        "temp_max_c": 37.781,
+        "ram_pico_mb": 1007.0,
         "estado": "OK"
       }
-    ]
+    ],
+    "dif_B_con_p1_pct": -0.22366399481943894,
+    "reposo_propio_registrado_w": 5.568421408548881
   },
-  "version": "P2-4b-v2",
-  "medir": "P2-4b-v2",
-  "timestamp": "2026-12-02T15:13:51+01:00",
-  "duracion_s": 219.15916193700014
+  "version": "P2-4c-v1",
+  "medir": "P2-4c-v1",
+  "timestamp": "2026-12-02T15:37:22+01:00",
+  "duracion_s": 219.1524739509996
 }
