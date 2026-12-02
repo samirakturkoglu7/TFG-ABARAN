@@ -1,0 +1,13 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-02 15:54:50 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): [0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+NVPM WARN: Golden image context is already created
+NVPM WARN: Reboot required for changing to this power mode: 2
+NVPM WARN: DO YOU WANT TO REBOOT NOW? enter YES/yes to confirm:
+NVPM ERROR: optMask is 1, no request for power mode
+
+AVISO: este cambio de modo requiere REINICIAR la placa (el modo NO se ha cambiado).
+  1) sudo nvpmodel -m 2     -> escribe YES: la placa se reinicia sola y arranca en ese modo
+  2) tras reiniciar: bash perfiles/set_profile.sh MAXN
+
+REINICIO NECESARIO (cambio de grupo de TPC). Sigue las instrucciones de arriba y, después de reiniciar, repite este mismo comando.

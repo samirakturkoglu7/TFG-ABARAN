@@ -1,0 +1,58 @@
+{
+  "id": "b",
+  "perfil": "MAXN",
+  "titulo": "Sensibilidad: 7W debe ser más lento y consumir menos potencia que MAXN",
+  "criterio": "La misma carga en 7W: latencia mayor y potencia media menor que en MAXN",
+  "veredicto": "PENDIENTE",
+  "tablas": [
+    {
+      "titulo": "Carga sintética en MAXN",
+      "columnas": [
+        "rep",
+        "n_iter",
+        "lat media ms",
+        "p50 ms",
+        "p95 ms",
+        "p99 ms",
+        "thr muestras/s",
+        "P media W",
+        "E/muestra mJ",
+        "E neta/muestra mJ",
+        "Tmax °C",
+        "estado"
+      ],
+      "filas": [
+        [
+          "1",
+          "2974",
+          "3.320",
+          "3.320",
+          "3.323",
+          "3.327",
+          "304.480",
+          "22.289",
+          "73.203",
+          "49.094",
+          "57.343",
+          "OK"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "El veredicto se calcula con los resultados de los dos perfiles (ver comparación en el informe)."
+  ],
+  "datos": {
+    "lat_media_ms": 3.3203309015211198,
+    "lat_p50_ms": 3.3202240467071533,
+    "throughput_mps": 304.48028825062136,
+    "p_media_w": 22.288783604042983,
+    "energia_muestra_mj": 73.20271447489179,
+    "energia_neta_muestra_mj": 49.09411932682798,
+    "estado": "OK"
+  },
+  "version": "P2-4c-v1",
+  "medir": "P2-4c-v1",
+  "timestamp": "2026-12-02T16:07:11+01:00",
+  "duracion_s": 36.398469426999895
+}

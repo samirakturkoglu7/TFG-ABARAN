@@ -1,0 +1,130 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-02 15:59:37 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): [0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-02T15:59:49+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5311
+  Temperaturas (°C): {'cpu-thermal': 45.97, 'gpu-thermal': 47.22, 'soc0-thermal': 44.59, 'soc1-thermal': 44.09, 'soc2-thermal': 45.62, 'tj-thermal': 47.22}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.4539 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 43.093 °C
+--- Ejecutando: python3 medicion/validar_p2.py bloque MAXN (TFG_PERFIL=MAXN)
+validar_p2.py P2-4c-v1 · medir.py P2-4c-v1 · bloque MAXN: h a b
+
+--- Prueba h · prueba_h · 16:01:00
+  [Reposo (referencia P1: 7.4539 W)]
+   ventana | P media W | dif. con P1 % | desv. VDD_IN mW | muestras | T media °C | T max °C | RAM pico MB
+   A1 | 7.347 | -1.438 | 23.113 | 573 | 41.539 | 42.718 | 828.000
+   B_con_lector_sysfs | 7.422 | -0.428 | 7.831 | 566 | 40.760 | 41.312 | 838.000
+   A2 | 7.334 | -1.602 | 16.155 | 574 | 40.453 | 40.875 | 840.000
+  [Resumen]
+   magnitud | valor
+   P reposo A (media A1, A2) W | 7.341
+   diferencia con P1 % | -1.520
+   A2 - A1 (mW): deriva | -12.235
+   B - A (mW): coste del hilo lector sysfs | 81.421
+  nota: P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d).
+  nota: FALLA_EXPLICADA: sin hilos extra el reposo es 1.52 % menor que el de P1 y estable (A1 y A2 coinciden), y con un hilo que lee sysfs cada 5 ms queda a -0.43 % de P1 [I]: el reposo de P1 se midió con más actividad de CPU. VDD_IN se cuantiza en pasos de ~40 mW (desv. 0 en A1): la diferencia son ~2 pasos. CORRECCIÓN: se registra el reposo propio en P2/resultados/reposo_medir.csv y medir.py lo usa (en lugar del de P1) como referencia de la energía neta (D33).
+  nota: Reposo propio registrado para MAXN: 7.3406 W (reposo_medir.csv).
+  VEREDICTO h: FALLA_EXPLICADA  (218 s) -> h_MAXN.json
+
+--- Prueba a · prueba_a · 16:04:38
+  [5 repeticiones en MAXN]
+   rep | n_iter | lat media ms | p50 ms | p95 ms | p99 ms | thr muestras/s | P media W | E/muestra mJ | E neta/muestra mJ | Tmax °C | estado
+   1 | 2986 | 3.307 | 3.307 | 3.310 | 3.316 | 305.688 | 22.297 | 72.941 | 48.928 | 50.593 | OK
+   2 | 2985 | 3.307 | 3.307 | 3.310 | 3.316 | 304.772 | 22.198 | 72.835 | 48.749 | 54.093 | OK
+   3 | 2976 | 3.318 | 3.318 | 3.321 | 3.323 | 304.572 | 22.226 | 72.975 | 48.874 | 56.125 | OK
+   4 | 2972 | 3.320 | 3.320 | 3.323 | 3.334 | 304.514 | 22.239 | 73.032 | 48.926 | 56.875 | OK
+   5 | 2976 | 3.319 | 3.319 | 3.321 | 3.323 | 304.404 | 22.239 | 73.057 | 48.942 | 57.031 | OK
+  [Coeficiente de variación entre repeticiones (%)]
+   magnitud | CV %
+   lat_media | 0.195
+   lat_p50 | 0.195
+   throughput | 0.170
+   p_media | 0.163
+   energia_muestra | 0.120
+  VEREDICTO a: PASA  (153 s) -> a_MAXN.json
+
+--- Prueba b · prueba_b · 16:07:11
+  [Carga sintética en MAXN]
+   rep | n_iter | lat media ms | p50 ms | p95 ms | p99 ms | thr muestras/s | P media W | E/muestra mJ | E neta/muestra mJ | Tmax °C | estado
+   1 | 2974 | 3.320 | 3.320 | 3.323 | 3.327 | 304.480 | 22.289 | 73.203 | 49.094 | 57.343 | OK
+  nota: El veredicto se calcula con los resultados de los dos perfiles (ver comparación en el informe).
+  VEREDICTO b: PENDIENTE  (36 s) -> b_MAXN.json
+
+=== RESUMEN del bloque MAXN
+  h   FALLA_EXPLICADA
+  a   PASA
+  b   PENDIENTE
+  b (7W frente a MAXN): PASA · latencia p50 16.141 frente a 3.320 ms (x4.86) · potencia 8.020 frente a 22.289 W (x0.36)
+RESULTADO: OK
+--- Comando terminado con código 0
+RESULTADO: OK

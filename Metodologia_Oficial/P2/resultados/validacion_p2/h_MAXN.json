@@ -1,0 +1,129 @@
+{
+  "id": "h",
+  "perfil": "MAXN",
+  "titulo": "Reposo medido con medir.py frente al reposo de P1",
+  "criterio": "|P_reposo(medir.py, sin hilos extra) - P_reposo(P1)| <= 1 % de P1 (media de dos ventanas de 60 s, sin carga)",
+  "veredicto": "FALLA_EXPLICADA",
+  "tablas": [
+    {
+      "titulo": "Reposo (referencia P1: 7.4539 W)",
+      "columnas": [
+        "ventana",
+        "P media W",
+        "dif. con P1 %",
+        "desv. VDD_IN mW",
+        "muestras",
+        "T media °C",
+        "T max °C",
+        "RAM pico MB"
+      ],
+      "filas": [
+        [
+          "A1",
+          "7.347",
+          "-1.438",
+          "23.113",
+          "573",
+          "41.539",
+          "42.718",
+          "828.000"
+        ],
+        [
+          "B_con_lector_sysfs",
+          "7.422",
+          "-0.428",
+          "7.831",
+          "566",
+          "40.760",
+          "41.312",
+          "838.000"
+        ],
+        [
+          "A2",
+          "7.334",
+          "-1.602",
+          "16.155",
+          "574",
+          "40.453",
+          "40.875",
+          "840.000"
+        ]
+      ]
+    },
+    {
+      "titulo": "Resumen",
+      "columnas": [
+        "magnitud",
+        "valor"
+      ],
+      "filas": [
+        [
+          "P reposo A (media A1, A2) W",
+          "7.341"
+        ],
+        [
+          "diferencia con P1 %",
+          "-1.520"
+        ],
+        [
+          "A2 - A1 (mW): deriva",
+          "-12.235"
+        ],
+        [
+          "B - A (mW): coste del hilo lector sysfs",
+          "81.421"
+        ]
+      ]
+    }
+  ],
+  "notas": [
+    "P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d).",
+    "FALLA_EXPLICADA: sin hilos extra el reposo es 1.52 % menor que el de P1 y estable (A1 y A2 coinciden), y con un hilo que lee sysfs cada 5 ms queda a -0.43 % de P1 [I]: el reposo de P1 se midió con más actividad de CPU. VDD_IN se cuantiza en pasos de ~40 mW (desv. 0 en A1): la diferencia son ~2 pasos. CORRECCIÓN: se registra el reposo propio en P2/resultados/reposo_medir.csv y medir.py lo usa (en lugar del de P1) como referencia de la energía neta (D33).",
+    "Reposo propio registrado para MAXN: 7.3406 W (reposo_medir.csv)."
+  ],
+  "datos": {
+    "p_p1_w": 7.4539,
+    "p_a_w": 7.34059168564179,
+    "dif_pct": -1.5201212031045446,
+    "dif_A1_A2_mw": -12.235032920203004,
+    "dif_B_menos_A_mw": 81.42058355907889,
+    "ventanas": [
+      {
+        "etiqueta": "A1",
+        "p_w": 7.346709202101891,
+        "std_mw": 23.113325074921388,
+        "n": 573,
+        "temp_media_c": 41.53850785340337,
+        "temp_max_c": 42.718,
+        "ram_pico_mb": 828.0,
+        "estado": "OK"
+      },
+      {
+        "etiqueta": "B_con_lector_sysfs",
+        "p_w": 7.422012269200869,
+        "std_mw": 7.830724194378466,
+        "n": 566,
+        "temp_media_c": 40.76038515901083,
+        "temp_max_c": 41.312,
+        "ram_pico_mb": 838.0,
+        "estado": "OK"
+      },
+      {
+        "etiqueta": "A2",
+        "p_w": 7.334474169181688,
+        "std_mw": 16.155310928060082,
+        "n": 574,
+        "temp_media_c": 40.45329442508731,
+        "temp_max_c": 40.875,
+        "ram_pico_mb": 840.0,
+        "estado": "OK"
+      }
+    ],
+    "dif_B_con_p1_pct": -0.42779928358484504,
+    "reposo_propio_registrado_w": 7.34059168564179
+  },
+  "version": "P2-4c-v1",
+  "medir": "P2-4c-v1",
+  "timestamp": "2026-12-02T16:01:00+01:00",
+  "duracion_s": 218.35422855299998
+}
