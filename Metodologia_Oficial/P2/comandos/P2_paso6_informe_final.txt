@@ -10,7 +10,7 @@ cd "$REPO" && git pull --rebase --autostash
 [ -f "$DESC/P2_paso6_informe_final.txt" ] && mv -v "$DESC/P2_paso6_informe_final.txt" "$M/P2/comandos/"
 [ -f "$DESC/EXP-P2_bitacora.md" ] && mv -v "$DESC/EXP-P2_bitacora.md" "$M/P2/analisis/"
 # 3) Comprobar versión. Si sale FALLO, PARA
-grep -q 'VERSION_INFORME = "P2-6-v1"' "$M/P2/analisis/generar_informe_p2.py" && echo "OK P2-6-v1" || echo "FALLO: PARA"
+grep -q 'VERSION_INFORME = "P2-6-v2"' "$M/P2/analisis/generar_informe_p2.py" && echo "OK P2-6-v2" || echo "FALLO: PARA"
 # 4) Generar el informe. Si dice "Faltan resultados...", pégame esa línea y no sigas
 python3 "$M/P2/analisis/generar_informe_p2.py"
 wc -l "$M/P2/analisis/EXP-P2_informe.md"

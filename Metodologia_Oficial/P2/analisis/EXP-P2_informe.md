@@ -2,7 +2,7 @@
 
 TFG de la EHU: *Optimización de Modelos de IA en NVIDIA Jetson Orin Nano*.
 
-Informe generado por `generar_informe_p2.py` P2-6-v1 el 2026-12-02 16:37, solo a partir de los ficheros de `P2/resultados/`. Convención: **[V]** verificado con datos de este experimento, **[E]** estimación, **[I]** inferencia no comprobada.
+Informe generado por `generar_informe_p2.py` P2-6-v2 el 2026-12-02 16:40, solo a partir de los ficheros de `P2/resultados/`. Convención: **[V]** verificado con datos de este experimento, **[E]** estimación, **[I]** inferencia no comprobada.
 
 ## 1. Objetivo
 
@@ -19,7 +19,7 @@ Criterios de aceptación: las 7 validaciones del enunciado (a-g) pasan o su fall
 - **Condiciones de medida** (obligatorias para toda medida válida): sin escritorio gráfico (`multi-user.target`), relojes fijados con `jetson_clocks`, ventilador fijo al máximo, perfil verificado antes y después de cada medida, temperatura de partida de 50 °C o menos.
 - **Perfiles usados en la validación**: 7W (4 CPU a 960 MHz, GPU 408 MHz, 2 TPC) y MAXN (6 CPU a 1728 MHz, GPU 1020 MHz, 4 TPC). Cambiar entre ellos exige reiniciar (distinto grupo de TPC), por eso la validación se hizo en dos bloques.
 
-- **Versión de software en las sesiones**: kernel 5.15.148-tegra, L4T # R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: gener, torch 2.5.0a0+872d972e41.nv24.08, TensorRT 10.3.0.
+- **Versión de software en las sesiones**: kernel 5.15.148-tegra, torch 2.5.0a0+872d972e41.nv24.08, TensorRT 10.3.0 (L4T según el paso 1).
 - **Sesiones**: 5 (git: 2f577fe, 3e25ac9, 64057f1, f374913).
 
 **La temperatura ambiente no se registró en ninguna sesión de validación** (ver limitaciones).
@@ -201,7 +201,7 @@ Veredicto: **FALLA_EXPLICADA** en ambos perfiles (supera el ±1 %, pero la difer
 
 **1. ¿Por qué confías en una energía medida con la propia placa y sin medidor externo?**
 
-Porque la comprobación que sí es posible la superó: dos lecturas independientes del mismo INA3221 (tegrastats y sysfs) difieren 0,004 % en VDD_IN y, en el peor raíl, 0,10 %. Eso valida la cadena de medida; la exactitud absoluta del sensor no está validada y lo declaro. Para comparar modelos entre sí, que es lo que necesita el TFG, importa la coherencia y la repetibilidad.
+Porque la comprobación que sí es posible la superó: dos rutas de lectura distintas del mismo INA3221 (tegrastats y sysfs) difieren 0,004 % en VDD_IN y, en el peor raíl, 0,10 %. Eso valida la cadena de medida; la exactitud absoluta del sensor no está validada y lo declaro. Para comparar modelos entre sí, que es lo que necesita el TFG, importa la coherencia y la repetibilidad.
 
 **2. ¿Qué es la energía neta y por qué resta un reposo?**
 

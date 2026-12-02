@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-EXP-P2 · P2/analisis/generar_informe_p2.py   (VERSION_INFORME = "P2-6-v1")
+EXP-P2 · P2/analisis/generar_informe_p2.py   (VERSION_INFORME = "P2-6-v2")
 
 Genera P2/analisis/EXP-P2_informe.md SOLO a partir de las salidas de la validación
 (P2/resultados/validacion_p2/*.json, sesiones_validacion.csv, mediciones_validacion.csv y P2/resultados/reposo_medir.csv).
@@ -19,7 +19,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-VERSION_INFORME = "P2-6-v1"
+VERSION_INFORME = "P2-6-v2"
 RAIZ = Path(__file__).resolve().parents[2]            # .../Metodologia_Oficial
 OBLIGATORIOS = [("a", "MAXN"), ("b", "7W"), ("b", "MAXN"), ("c", "7W"), ("d", "7W"), ("d2", "7W"), ("e1", "7W"),
                 ("e2", "7W"), ("f", "7W"), ("g", "7W"), ("g2", "7W"), ("h", "7W"), ("h", "MAXN")]
@@ -101,7 +101,7 @@ def s_entorno(R, sesiones, reposo):
          "(distinto grupo de TPC), por eso la validación se hizo en dos bloques.", ""]
     if sesiones:
         s0 = sesiones[0]
-        L += [f"- **Versión de software en las sesiones**: kernel {s0['kernel']}, L4T {s0['l4t'] or '-'}, torch {s0['torch']}, TensorRT {s0['tensorrt'] or '-'}.",
+        L += [f"- **Versión de software en las sesiones**: kernel {s0['kernel']}, torch {s0['torch']}, TensorRT {s0['tensorrt'] or '-'} (L4T según el paso 1).",
               f"- **Sesiones**: {len(sesiones)} (git: {', '.join(sorted({s['git_commit'] for s in sesiones}))}).", ""]
         sin_temp = not any(s["temp_ambiente_c"] for s in sesiones)
         if sin_temp:
@@ -262,7 +262,7 @@ def s_tribunal(R, cb):
     a = R[("a", "MAXN")]["datos"]["cv_pct"]["lat_media"]
     Q = [
         ("¿Por qué confías en una energía medida con la propia placa y sin medidor externo?",
-         f"Porque la comprobación que sí es posible la superó: dos lecturas independientes del mismo INA3221 (tegrastats y sysfs) difieren {pct(R[('d', '7W')]['datos']['peor_dif_vdd_in_pct'], 3)} en VDD_IN y, en el peor raíl, {pct(max(abs(x[5]) for x in R[('d', '7W')]['datos']['filas']), 2)}. "
+         f"Porque la comprobación que sí es posible la superó: dos rutas de lectura distintas del mismo INA3221 (tegrastats y sysfs) difieren {pct(R[('d', '7W')]['datos']['peor_dif_vdd_in_pct'], 3)} en VDD_IN y, en el peor raíl, {pct(max(abs(x[5]) for x in R[('d', '7W')]['datos']['filas']), 2)}. "
          "Eso valida la cadena de medida; la exactitud absoluta del sensor no está validada y lo declaro. Para comparar modelos entre sí, que es lo que necesita el TFG, importa la coherencia y la repetibilidad."),
         ("¿Qué es la energía neta y por qué resta un reposo?",
          "Es la energía bruta de la ventana menos la potencia de reposo por la duración, por muestra. Aísla lo que cuesta ejecutar el modelo frente a tener la placa encendida. Resto el reposo medido "
