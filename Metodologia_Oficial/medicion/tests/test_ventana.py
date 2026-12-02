@@ -50,6 +50,7 @@ class TestPerfil(unittest.TestCase):
         if mutar:
             mutar(e)
         kw.setdefault("env", {})
+        kw.setdefault("ruta_reposo_propio", "/no/existe/reposo.csv")
         return medir.resolver_perfil(estricto=kw.pop("estricto", False), leer_estado_fn=lambda: e, **kw)
 
     def test_detecta_cada_perfil(self):

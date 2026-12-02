@@ -1,0 +1,42 @@
+EXP-P2 · Paso 4c · Reposo propio (D33), medir_entrenamiento (P-8) y repetición de b, c, f en 7W (medir.py P2-4c-v1)
+NO MODIFICA EL SISTEMA (sigues en 7W sin escritorio). Escribe P2/resultados/reposo_medir.csv (reposo medido con medir.py)
+y los resultados de validación. Duración en la Jetson: ~14 minutos. NO reinicies a MAXN todavía: primero compruebo estos resultados,
+porque cada cambio de grupo de TPC cuesta un reinicio.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/medicion/tests" "$M/P2/comandos" "$M/P2/analisis"
+# Estos ficheros SUSTITUYEN a los anteriores: si salen con "(1)", renómbralos antes
+[ -f "$DESC/medir.py" ]               && mv -v "$DESC/medir.py"               "$M/medicion/"
+[ -f "$DESC/validar_p2.py" ]          && mv -v "$DESC/validar_p2.py"          "$M/medicion/"
+[ -f "$DESC/test_entrenamiento.py" ]  && mv -v "$DESC/test_entrenamiento.py"  "$M/medicion/tests/"
+[ -f "$DESC/test_ventana.py" ]        && mv -v "$DESC/test_ventana.py"        "$M/medicion/tests/"
+[ -f "$DESC/P2_paso4c_reposo_propio_y_entrenamiento.txt" ] && mv -v "$DESC/P2_paso4c_reposo_propio_y_entrenamiento.txt" "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]     && mv -v "$DESC/EXP-P2_bitacora.md"     "$M/P2/analisis/"
+# Comprobar versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-4c-v1"' "$M/medicion/medir.py" && grep -q 'VERSION_VALIDAR = "P2-4c-v1"' "$M/medicion/validar_p2.py" && echo "OK P2-4c-v1" || echo "FALLO: PARA"
+# Pruebas en el PC. Esperado: todas terminan en "OK" (ventana tarda ~25 s)
+cd "$M/medicion" && for t in entrenamiento validar inferencia etapas ventana csv; do python3 tests/test_$t.py 2>&1 | tail -n 3; done
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 4c: reposo propio y medir_entrenamiento" && git push
+
+########## B) EN LA JETSON, CONSOLA DE TEXTO (sigues en 7W) ##########
+
+# 1) Traer código y comprobar versión. Esperado: "OK P2-4c-v1". Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+cd Metodologia_Oficial && grep -q 'VERSION = "P2-4c-v1"' medicion/medir.py && echo "OK P2-4c-v1" || echo "FALLO: PARA"
+export TFG_TEMP_AMBIENTE=22
+
+# 2) Tests que necesitan la Jetson (rápidos). Esperado: "OK"
+python3 medicion/tests/test_entrenamiento.py 2>&1 | tail -n 3
+
+# 3) Repetir h (escribe el reposo propio), g2 (medir_entrenamiento), b, c y f, en este orden (~14 min)
+bash P2/scripts/p2_lanzar.sh 7W --ya-aplicado -- python3 medicion/validar_p2.py bloque 7W --pruebas h,g2,b,c,f 2>&1 | tee P2/resultados/validacion_p2/consola_bloque_7W_4c.txt
+
+# 4) Subir (necesita red)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados && git commit -m "EXP-P2 paso 4c: resultados 7W" && git push
+
+ADJUNTA: consola_bloque_7W_4c.txt, h_7W.json, g2_7W.json, c_7W.json y P2/resultados/reposo_medir.csv.

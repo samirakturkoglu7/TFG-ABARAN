@@ -3,7 +3,7 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4b-v2"):
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4c-v1"):
   3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
        integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
        TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-4b-v2"
+VERSION = "P2-4c-v1"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -427,6 +427,8 @@ class ParadaSeguridad(RuntimeError):
 RUTA_PERFILES_JSON = RAIZ / "P1" / "perfiles" / "perfiles.json"
 RUTA_ESTADO_PERFIL = RAIZ / "P1" / "perfiles" / "estado_perfil.py"
 RUTA_REPOSO_CSV = RAIZ / "P1" / "resultados" / "reposo_resumen.csv"
+# D33: reposo medido con ESTE instrumento (validación h). Si existe para el perfil, es la referencia de la energía neta.
+RUTA_REPOSO_PROPIO = RAIZ / "P2" / "resultados" / "reposo_medir.csv"
 RUTA_THERMAL = "/sys/class/thermal"
 RUTA_GPU = "/sys/class/devfreq/17000000.gpu"
 RUTA_CPU = "/sys/devices/system/cpu"
@@ -492,6 +494,7 @@ class Perfil:
     p_reposo_w: float | None      # de reposo_resumen.csv
     sudo: bool                    # ¿se pudieron leer las 4 cosas que exigen sudo?
     avisos: list = field(default_factory=list)
+    reposo_fuente: str = "P1"        # "propio" (reposo_medir.csv) o "P1" (reposo_resumen.csv)
 
     def malas(self) -> list:
         return [c["campo"] for c in self.comprobaciones if not c["ok"]]
@@ -555,8 +558,41 @@ def _p_reposo_w(base, ruta=None):
     return None
 
 
+def _p_reposo_propio(base, ruta=None):
+    """Reposo (W) de `base` medido con medir.py (validación h), o None si no existe."""
+    try:
+        import csv
+        with open(ruta or RUTA_REPOSO_PROPIO, newline="") as f:
+            for fila in csv.DictReader(f):
+                if fila["perfil"] == base:
+                    return float(fila["p_reposo_w"])
+    except Exception:
+        pass
+    return None
+
+
+def registrar_reposo_propio(base, p_w, n_muestras, ruta=None) -> None:
+    """Crea o actualiza la fila de `base` en reposo_medir.csv (escritura atómica: fichero temporal + replace)."""
+    import csv
+    ruta = Path(ruta or RUTA_REPOSO_PROPIO)
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    cols = ["perfil", "p_reposo_w", "n_muestras", "timestamp", "fuente"]
+    filas = []
+    if ruta.is_file():
+        with open(ruta, newline="") as f:
+            filas = [x for x in csv.DictReader(f) if x["perfil"] != base]
+    filas.append({"perfil": base, "p_reposo_w": f"{p_w:.6f}", "n_muestras": n_muestras,
+                  "timestamp": datetime.now().astimezone().isoformat(timespec="seconds"), "fuente": "validar_p2.py h"})
+    tmp = ruta.with_suffix(".tmp")
+    with open(tmp, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(sorted(filas, key=lambda x: x["perfil"]))
+    os.replace(tmp, ruta)
+
+
 def resolver_perfil(estricto=True, base=None, leer_estado_fn=None, ruta_perfiles=None,
-                    ruta_estado_perfil=None, ruta_reposo=None, env=None) -> Perfil:
+                    ruta_estado_perfil=None, ruta_reposo=None, env=None, ruta_reposo_propio=None) -> Perfil:
     """Averigua en qué perfil está la placa de verdad (D10) y lo valida.
 
     1) Lee el estado efectivo con estado_perfil.leer_estado() (mismo método que P1, D4).
@@ -633,8 +669,12 @@ def resolver_perfil(estricto=True, base=None, leer_estado_fn=None, ruta_perfiles
         comps.append({"campo": "restriccion.gpufrac", "esperado": restr["gpufrac"], "efectivo": f, "ok": ok})
     cadena = env.get("TFG_PERFIL", elegido) if declarado else elegido
     valido = all(x["ok"] for x in comps)
-    perfil = Perfil(elegido, cadena, restr, datos["perfiles"][elegido], efectivo, comps, valido,
-                    _p_reposo_w(elegido, ruta_reposo), sudo, avisos)
+    p_rep = _p_reposo_propio(elegido, ruta_reposo_propio)
+    fuente = "propio" if p_rep is not None else "P1"
+    if p_rep is None:
+        p_rep = _p_reposo_w(elegido, ruta_reposo)
+    perfil = Perfil(elegido, cadena, restr, datos["perfiles"][elegido], efectivo, comps, valido, p_rep, sudo, avisos)
+    perfil.reposo_fuente = fuente
     if perfil.p_reposo_w is None:
         perfil.avisos.append("sin_p_reposo")
     if estricto and not valido:
@@ -1278,6 +1318,67 @@ def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_calent_s
         if not r.estado.startswith(("ABORTADA", "INVALIDA")):
             r.estado, r.error = f"ABORTADA:{type(e).__name__}", f"{type(e).__name__}: {e}"
     return r
+
+
+def medir_entrenamiento(bucle, ctx, n_muestras, n_pasos=None, calentar_fn=None, min_calent_s=3.0, sync_cada=1,
+                        desglose=True, enfriar=True, umbral_c=50.0, desfase_s=None, verificar_perfil=True,
+                        ruta_log=None, perfil=None, colchon_s=2.0, sampler=None, **inyecciones):
+    """Mide un entrenamiento (o una parte) con el protocolo D20. Devuelve (ResultadoMedicion, Etapas | None).
+
+    bucle(et)   : ejecuta el entrenamiento a medir. `et` es un Etapas (usa `with et.etapa("forward"):`...) o None
+                  (pasada sin cronometrar). Debe hacer el mismo trabajo en las dos pasadas.
+    n_muestras  : muestras procesadas por UNA ejecución de bucle (pasos x batch x épocas); divide la energía.
+    n_pasos     : pasos de optimización de una ejecución (opcional): rellena lat_media_ms = tiempo medio por paso.
+    calentar_fn : opcional; trabajo real (p. ej. 20 pasos) que se repite hasta llevar `min_calent_s` con la GPU cargada
+                  ANTES de integrar energía (D30). Sin él, la ventana empieza con la carga recién encendida y la energía
+                  sale ~0,4 s x ΔP más baja (validación d2): aviso `sin_precalentamiento`.
+    Pasada 1 (si desglose): bucle(Etapas) fuera de la ventana de energía; da el desglose por etapa (N = sync_cada).
+    Pasada 2: bucle(None) dentro de una Ventana: tiempo real, energía, memoria, estado.
+    Necesita una duración >= 10 s (si no, estado INVALIDA:ventana_corta). No lanza por condiciones malas ni por
+    errores de la carga (estado INVALIDA/ABORTADA); ParadaSeguridad y Ctrl-C se propagan."""
+    torch = _exigir_cuda()
+    r = ResultadoMedicion(ctx=ctx, modo="entrenamiento")
+    et = None
+    try:
+        if desglose:
+            with Etapas(ctx.fase, sync_cada=sync_cada) as et:
+                bucle(et)
+    except Exception as e:
+        r.estado, r.error = f"ABORTADA:{type(e).__name__}", f"pasada de desglose: {type(e).__name__}: {e}"
+        return r, et
+    v = Ventana(ctx, r, sampler=sampler, enfriar=enfriar, umbral_c=umbral_c, desfase_s=desfase_s,
+                verificar_perfil=verificar_perfil, perfil=perfil, ruta_log=ruta_log, colchon_s=colchon_s, **inyecciones)
+    try:
+        with v:
+            if calentar_fn is not None:
+                t_cal = time.monotonic()
+                while True:
+                    calentar_fn()
+                    torch.cuda.synchronize()
+                    if time.monotonic() - t_cal >= min_calent_s:
+                        break
+            else:
+                r.avisos.append("sin_precalentamiento")
+            torch.cuda.synchronize()
+            t0 = time.monotonic()
+            bucle(None)
+            torch.cuda.synchronize()
+            t1 = time.monotonic()
+            r.dur_thr_s, r.t_thr, r.n_iter_thr = t1 - t0, (t0, t1), n_pasos
+            r.throughput_mps = n_muestras / (t1 - t0)
+            if n_pasos:
+                r.lat_media_ms = (t1 - t0) * 1000.0 / n_pasos
+            v.ventana_energia, v.n_muestras = (t0, t1), n_muestras
+    except CondicionInvalida as e:
+        r.estado = "INVALIDA:" + ";".join(e.causas)
+        r.error = e.detalle
+    except ParadaSeguridad as e:
+        e.resultado = r
+        raise
+    except Exception as e:
+        if not r.estado.startswith(("ABORTADA", "INVALIDA")):
+            r.estado, r.error = f"ABORTADA:{type(e).__name__}", f"{type(e).__name__}: {e}"
+    return r, et
 
 
 # =============================================================================

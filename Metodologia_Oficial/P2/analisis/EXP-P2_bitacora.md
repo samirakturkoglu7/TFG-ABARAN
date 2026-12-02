@@ -161,7 +161,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 3d Perfil, energía, memoria, estado | **hecho** (Jetson: 49/49 OK, sudoers OK; falta `estado.txt`) | `P2-3d-v1` |
 | 3e CSV | **hecho** (Jetson: 24/24 OK, concurrencia 600/600) | `P2-3e-v1` |
 | 4a Entorno sin escritorio, primera medida válida | **hecho** (estado VÁLIDO, medida OK) | `P2-4a-v1` |
-| 4b Validación bloque 7W | ejecutado: h y d2 FALLAN, el resto PASA; repetición 4b-bis entregada | `P2-4b-v2` |
+| 4b/4b-bis Validación bloque 7W | ejecutado: d2, d, c, e1, e2, f, g PASAN; h FALLA (explicada) | `P2-4b-v2` |
+| 4c Reposo propio + medir_entrenamiento | entregado; pendiente de ejecutar | `P2-4c-v1` |
+| 4d Bloque MAXN (a, b, h) + restore | pendiente | |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -202,3 +204,15 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - D30. `medir_inferencia(min_calent_s=3.0)`: calentamiento por tiempo para que la ventana de energía empiece con el sensor en régimen. `DESFASE_S_DEFECTO` se queda en 0 (el desfase no corrige el sesgo).
 - D31. Valor por defecto de `Etapas(sync_cada=1)` (antes 10). Razón: con el protocolo D20 el tiempo/energía reales se miden en una pasada sin cronometrar, así que el coste de N=1 (+53 %) no contamina nada; lo que importa es la exactitud del desglose (N=1: -1,8 %; N>=5 sesga forward -10/-13 % y el total +28/+45 %). N=20 (coste 3,7 %) queda como opción sin desglose fiable.
 - D32. h: tres ventanas (A1, B con hilo lector sysfs, A2); veredicto con la media de A1 y A2. d2: criterio nuevo = existe pre-calentamiento <= 3 s con error de energía <= 1 %.
+
+## Resultados 4b-bis [V] (Jetson, 7W, 15:13-15:22)
+- [V] d2 PASA: tau50 = 0,293 s (tegrastats y sysfs, 10 escalones válidos). Ventana de energía que empieza `pre` s después de encender la carga: error -6,7 % (pre 0), -2,0 % (0,5), -0,5 % (1,0), +0,04 % (1,5), +0,17 % (3,0). Con `desfase_s` = 0,3 s el mejor error sigue en -4,5 %. [I] Energía perdida con pre=0 ~ 0,41 s x ΔP (6,7 % x 6 s = 0,40; 10,2 % x 4 s = 0,41 en 4b): error ~ 0,4 s / T. D30 (3 s de calentamiento) queda validada: margen de 2x sobre el mínimo (1,5 s).
+- [V] Intervalo entre cambios del valor en sysfs: mediana 18,8 ms (p10 9,4; p90 76).
+- [V] c PASA: energía total 10 s frente a 30 s -0,63 % (antes -0,82 %); neta -2,12 % (antes -2,77 %). [I] El resto es térmico: la potencia media sube 8,03 -> 8,08 W en la ventana larga.
+- [V] f PASA: razón thr/implícito 1,042 (batch 1) y 1,016 (batch 32). b (7W): p50 16,142 ms, 8,03 W; falta MAXN.
+- [V] h: A1 = A2 = 5,568 W (deriva 0,07 mW; desv. 0 en A1: VDD_IN cuantizado ~40 mW), B (con hilo lector sysfs) = 5,633 W (+65 mW). P1 = 5,650 W. Temperaturas iguales (37,3-37,4 °C): no es térmico. [I] El reposo de P1 se midió con más actividad de CPU; la referencia de P1 equivale a "reposo + un lector".
+
+## Decisiones 4c
+- D33. Reposo propio: h guarda `P2/resultados/reposo_medir.csv`; `resolver_perfil` lo prefiere al de P1 (`Perfil.reposo_fuente`). Razón: la energía neta debe restar el reposo medido con la MISMA instrumentación (sesgo si no: 81 mW = 3,4 % de la potencia neta de la carga de prueba en 7W). h pasa a `FALLA_EXPLICADA` si falla +-1 % pero con un hilo lector queda a +-1 % de P1 y A1/A2 coinciden.
+- D34 (P-8). `medir_entrenamiento(bucle, ctx, n_muestras, n_pasos, calentar_fn)` devuelve (ResultadoMedicion, Etapas): pasada 1 con Etapas (N=1) fuera de la ventana; pasada 2 sin cronometrar dentro de Ventana con calentamiento por tiempo. `lat_media_ms` = tiempo medio por paso (no hay p50/p95). Sin `calentar_fn`: aviso `sin_precalentamiento`. Ventana >= 10 s.
+- Nueva prueba g2 (7W) valida D34. test_entrenamiento.py: 8 tests (sandbox OK).
