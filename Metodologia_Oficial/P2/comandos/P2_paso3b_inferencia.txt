@@ -40,7 +40,7 @@ python3 medir.py demo-inferencia --batch 1 2>&1 | tee ../P2/resultados/paso3b/de
 python3 medir.py demo-inferencia --batch 32 2>&1 | tee ../P2/resultados/paso3b/demo_batch32.txt
 
 # 4) Subir los resultados
-cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/paso3b && git commit -m "EXP-P2 paso 3b: resultados en la Jetson" && git push
+git cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/paso3b && git commit -m "EXP-P2 paso 3b: resultados en la Jetson" && git push
 
 # 5) ADJÚNTAME en la conversación (los 3 ficheros de Metodologia_Oficial/P2/resultados/paso3b/):
 #    test_inferencia_jetson.txt  demo_batch1.txt  demo_batch32.txt

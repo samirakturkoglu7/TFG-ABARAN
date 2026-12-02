@@ -1,0 +1,49 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil 7W  · 2026-12-02 13:38:11 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): medir.py P2-4a-v1 · estado
+  perfil base: 7W | cadena: 7W | válido: True | sudo: True | p_reposo: 5.6499 W | cpu_cores: 4
+    [OK ] nvpmodel_id                                   esperado=3 efectivo=3
+    [OK ] cpus_online                                   esperado=0-3 efectivo=0-3
+    [OK ] cpu0.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] gpu.max_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.cur_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=2133000000 efectivo=2133000000
+    [OK ] tpc_pg_mask                                   esperado=252 efectivo=252
+    [OK ] tpc_activos                                   esperado=2 efectivo=2
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 38.437 °C
+--- Ejecutando: python3 medicion/medir.py demo-etapas --sync-cada 1 --protocolo (TFG_PERFIL=7W)
+medir.py P2-4a-v1 · demo-etapas · sync_cada=1 · 2 épocas x 300 pasos, batch 32
+  etapa                      llamadas n medidas  media ms   p50 ms   p95 ms  total s  % total
+  carga_datos                     600       600     4.205    4.199    4.240    2.523     32.9
+  forward                         600       600     2.650    2.647    2.678    1.590     20.7
+  backward                        600       600     4.349    4.344    4.399    2.610     34.0
+  optim_step                      600       600     1.212    1.206    1.251    0.727      9.5
+  validacion                        2         2    38.849   38.849   38.851    0.078      1.0
+  total_extremo_a_extremo           1         1  7667.548 7667.548 7667.548    7.668    100.0
+  suma de etapas 7.527 s frente a tiempo de principio a fin 7.668 s -> desviación -1.83 %  (exacto)
+  avisos: ninguno
+  PASADA SIN CRONOMETRAR: 4.948 s. Coste de medir (con N=1): x1.55 (+55.0 %)
+  ESTADO: INVALIDA:ventana_corta
+  perfil: 7W (válido=True, sudo=True, p_reposo=5.6499 W)
+  ENERGÍA: ventana 4.9 s, cobertura 1.000, E = 35.31 J, P media = 7.136 W (reposo 5.6499 W)
+    por muestra: total 1.8389 mJ | neta 0.3830 mJ
+  MEMORIA: RAM pico 1220 MB (antes de la ventana 1220) | CUDA máx asignada 7.01416015625 MB | RSS pico del proceso 844.1875
+  TEMPERATURA: inicio 38.656 °C (espera 0.002740075000019715) | máx 39.125 °C | throttling=0  | huecos del sensor: 0
+  avisos: ninguno
+--- Comando terminado con código 0
+RESULTADO: OK
