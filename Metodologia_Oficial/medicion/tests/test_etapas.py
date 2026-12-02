@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-EXP-P2 · medicion/tests/test_etapas.py   (VERSION_TEST = "P2-3c-v1")
+EXP-P2 · medicion/tests/test_etapas.py   (VERSION_TEST = "P2-3d-v1")
 
   - TestLogicaSinGPU: torch falso que CUENTA las llamadas a synchronize(). Comprueba cuándo se
     sincroniza, qué se cronometra, la extrapolación de total_s y el esquema de etapas.csv.
@@ -15,7 +15,7 @@ import types
 import unittest
 from pathlib import Path
 
-VERSION_TEST = "P2-3c-v1"
+VERSION_TEST = "P2-3d-v1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import medir  # noqa: E402
 
@@ -82,6 +82,14 @@ class TestLogicaSinGPU(unittest.TestCase):
         self.assertEqual(fw["n"], 10)                                  # 50 llamadas / 5
         self.assertAlmostEqual(fw["total_s"], fw["media_ms"] * 50 / 1000.0, places=9)
         self.assertLess(abs(et.cuadre()["desviacion_pct"]), 5.0, et.cuadre())
+
+    def test_cuadre_solo_es_comparable_con_n_1(self):
+        """D20: con N > 1 el cuadre existe pero se marca como no comparable (sesgo medido en 3c: +37 %)."""
+        for n, esperado in ((1, True), (2, False), (10, False)):
+            with medir.Etapas("train", sync_cada=n) as et:
+                with et.etapa("forward"):
+                    pass
+            self.assertEqual(et.cuadre()["comparable"], esperado, n)
 
     def test_esquema_exacto_y_fila_total(self):
         with medir.Etapas("infer", sync_cada=1) as et:

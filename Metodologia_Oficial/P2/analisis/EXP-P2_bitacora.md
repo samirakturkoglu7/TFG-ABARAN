@@ -87,6 +87,27 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - Sin anidar etapas; una llamada con excepción no cuenta como medida; nombres no canónicos se aceptan con aviso.
 - Pruebas en el entorno de Claude con torch falso que cuenta los `synchronize()`: 13 pruebas, 12 OK y 1 saltada (GPU). [P] Ejecutar la de GPU y `demo-etapas` en la Jetson.
 
+### Resultados de 3c en la Jetson (2026-12-02 12:38)
+- [V] `test_etapas`: 13 pruebas OK, ninguna saltada. Prueba de GPU real: 5 matmul 2048, eventos 323,35 ms frente a etapa (sync_cada=1) 320,88 ms.
+- [V] Demo N=1 (2 épocas x 300 pasos, batch 32): suma de etapas 10,189 s frente a 10,367 s de principio a fin, desviación -1,72 % (exacto). Reparto: carga_datos 32,0 %, forward 21,3 %, backward 34,7 %, optim_step 9,2 %, validacion 1,0 %.
+- [V] Demo N=10: suma de etapas extrapolada 8,296 s frente a 6,059 s reales, desviación +36,93 %.
+- [V] El tiempo real de la ejecución con N=10 es 6,06 s y con N=1 es 10,37 s: instrumentar con N=1 alarga la ejecución un 71 % (en este modelo de juguete, de pasos de ~10 ms).
+- [V] Incluso las llamadas sincronizadas son más rápidas con N=10 (forward 2,73 ms) que con N=1 (3,68 ms).
+- [I] Dos causas mezcladas: (1) pérdida del solapamiento CPU-GPU al sincronizar en cada llamada; (2) DVFS: con N=1 la GPU espera a la CPU entre llamadas y sube menos de frecuencia. Con relojes sin fijar y escritorio no se pueden separar. [P] La validación e) con relojes fijos lo separa.
+- **D20 (2026-12-02).** La extrapolación de D18 está sesgada al alza con N > 1 (+37 % medido), porque las llamadas sincronizadas pierden el solapamiento y las demás no. Un fallo de mi diseño, no del código. Protocolo oficial: (1) desglose por etapa con `sync_cada = 1` (distribución exacta de la ejecución instrumentada); (2) tiempo total REAL en una pasada aparte sin instrumentar; la razón total(1) / total(2) es el coste de medir. `cuadre()` devuelve `comparable = (sync_cada == 1)` y solo se exige con N = 1 (validación g). El valor de N por defecto deja de ser "provisional 10": para el desglose, N = 1; para la validación e), se mide el coste con relojes fijos.
+
+## Paso 3d · Perfil, condiciones, enfriamiento, vigilante y ventana (`medir.py`, `P2-3d-v1`)
+- Contenido: `resolver_perfil`, `Perfil`, `comprobar_condiciones`, `esperar_enfriamiento`, `Vigilante`, `Ventana`, `iniciar_sesion`/`fila_sesion`, `ResultadoMedicion` ampliado (energía, memoria, condiciones, `estado`, `error`, `fila_mediciones`), `COLUMNAS_MEDICIONES` (36) y `COLUMNAS_SESIONES` (13). `medir_inferencia` pasa a medir todo dentro de una `Ventana`. CLI nuevos: `estado`, `enfriar`; `demo-inferencia` y `demo-etapas --protocolo` miden de verdad.
+- Reutiliza `estado_perfil.leer_estado()` y `comparar_perfil()` por ruta (D4). `leer_estado()` devuelve la tupla `(estado, texto_show)`.
+- **D21.** Condiciones malas al empezar (perfil no válido, escritorio activo): `Ventana` lanza `CondicionInvalida` ANTES de arrancar el sampler; `medir_inferencia` no lanza: devuelve el resultado con `estado = INVALIDA:...` sin ejecutar la carga, para que un lanzador en bucle registre la fila y siga. Las excepciones de la carga dan `ABORTADA:<tipo>`. `ParadaSeguridad` y Ctrl-C sí se propagan.
+- **D22 (corrige una frase del diseño).** Sin sudo, 7W sí se distingue de NANO_EMU: NANO_EMU exige `emc.cap_hz` = 665,6 MHz y esa lectura es de sysfs, sin sudo. Lo ambiguo es lo inverso: el estado de NANO_EMU sin sudo también cumple 7W (no se puede leer el EMC real). Ahí se exige `TFG_PERFIL`. Con sudo no hay ambigüedad.
+- **D23.** `git_sucio` solo mira cambios en archivos versionados de `medicion/` (los resultados cambian siempre durante una campaña). No se implementa el "contraste con el último estado_<BASE>.json" del diseño: es redundante, ambos se comparan con `perfiles.json`.
+- Umbrales (constantes en `medir.py`): throttling si frecuencia actual < 98 % de la esperada (CPU o GPU) o T > 85 °C; parada de seguridad a T > 95 °C; ventana de energía < 5 s = INVALIDA; cobertura de la integral < 95 % o hueco del sensor = AVISO. Son criterios míos [I]; la validación mostrará si dan falsos positivos.
+- `ram_pico_mb`, temperatura y throttling se calculan sobre toda la ventana (calentamiento incluido). Energía, solo sobre la pasada de throughput.
+- Pruebas en el entorno de Claude: 49 (test_ventana) + 25 + 16 + 14, todas OK (con torch, sampler y sysfs falsos; el perfil se prueba con los `estado_*.json` REALES de P1). Una prueba con hardware real (`TFG_TEST_REAL=1`) pendiente en la Jetson.
+- Fallo propio cazado antes de entregar: si `Ventana.__enter__` fallaba por una excepción que no era `CondicionInvalida`, `medir_inferencia` devolvía `estado = OK` con todo vacío (fallo silencioso). Lo detectaron las pruebas de 3b. Ahora devuelve `ABORTADA:<tipo>`.
+- Sudoers (P-7): `P2/scripts/p2_sudoers_instalar.sh` (`instalar` / `comprobar` / `quitar`). Cambia un único fichero, `/etc/sudoers.d/tfg-medicion`. `comprobar` hace `sudo -k` antes para que la caché de contraseña no falsee las pruebas negativas.
+
 ## Cuestiones metodológicas abiertas
 - M1. Energía en modo latencia inflada por las pausas de sincronización → resuelta por D11.
 - M2. `run_id` duplicado → D12.
@@ -103,8 +124,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 2 Diseño API | **hecho** (decisiones delegadas) | |
 | 3a Sampler + parser | **hecho** (Jetson: 25/25 OK) | `P2-3a-v1` |
 | 3b medir_inferencia | **hecho** (Jetson: 16/16 OK) | `P2-3b-v1` |
-| 3c Etapas | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3c-v1` |
-| 3d-3e Implementación | pendiente | |
+| 3c Etapas | **hecho** (Jetson: 13/13 OK; hallazgo D20) | `P2-3c-v1` |
+| 3d Perfil, energía, memoria, estado | código y tests entregados; pendiente de ejecutar en Jetson | `P2-3d-v1` |
+| 3e CSV | pendiente | |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -112,4 +134,4 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - P-2. Resultado de `cat .gitignore` del paso 0 (¿excluye `*.engine`, `*.plan` y datos regenerables? ¿se suben los logs crudos de tegrastats?).
 - P-4. Temperatura ambiente en cada sesión: ¿hay termómetro?
 - P-5. Línea `RESULTADO` del `restore.sh` del paso 0.
-- P-7. D9 (sudoers): se instala en el paso 3d. Cambia: un fichero nuevo `/etc/sudoers.d/tfg-medicion`. Se deshace con `sudo rm /etc/sudoers.d/tfg-medicion`.
+- P-7. D9 (sudoers): se instala en el paso 3d con `p2_sudoers_instalar.sh`. Cambia: un fichero nuevo `/etc/sudoers.d/tfg-medicion`. Se deshace con `sudo rm /etc/sudoers.d/tfg-medicion`.

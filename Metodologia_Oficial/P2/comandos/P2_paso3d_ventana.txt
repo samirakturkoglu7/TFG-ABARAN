@@ -1,0 +1,71 @@
+EXP-P2 · Paso 3d · Perfil, energía, memoria, estado y sudoers (medir.py P2-3d-v1)
+MODIFICA EL SISTEMA en un solo punto: crea /etc/sudoers.d/tfg-medicion (4 lecturas de estado sin contraseña).
+  Deshacer: sudo rm /etc/sudoers.d/tfg-medicion   (o: bash P2/scripts/p2_sudoers_instalar.sh quitar)
+Las pruebas y demos de este paso son de funcionamiento, NO medidas válidas (la placa sigue en el estado de restore.sh, con escritorio).
+Duración en la Jetson: ~5 minutos.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+# 1) Traer lo último (incluye los resultados del paso 3c que subiste desde la Jetson)
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/medicion/tests" "$M/P2/comandos" "$M/P2/analisis" "$M/P2/scripts"
+# 2) Mover lo descargado. medir.py, los tests existentes y la bitácora SUSTITUYEN a los anteriores:
+#    si en Descargas salen con "(1)", renómbralos antes
+[ -f "$DESC/medir.py" ]                   && mv -v "$DESC/medir.py"                   "$M/medicion/"
+[ -f "$DESC/test_ventana.py" ]            && mv -v "$DESC/test_ventana.py"            "$M/medicion/tests/"
+[ -f "$DESC/_falsos.py" ]                 && mv -v "$DESC/_falsos.py"                 "$M/medicion/tests/"
+[ -f "$DESC/test_inferencia.py" ]         && mv -v "$DESC/test_inferencia.py"         "$M/medicion/tests/"
+[ -f "$DESC/test_etapas.py" ]             && mv -v "$DESC/test_etapas.py"             "$M/medicion/tests/"
+[ -f "$DESC/p2_sudoers_instalar.sh" ]     && mv -v "$DESC/p2_sudoers_instalar.sh"     "$M/P2/scripts/"
+[ -f "$DESC/P2_paso3d_ventana.txt" ]      && mv -v "$DESC/P2_paso3d_ventana.txt"      "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]         && mv -v "$DESC/EXP-P2_bitacora.md"         "$M/P2/analisis/"
+# 3) Comprobar la versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-3d-v1"' "$M/medicion/medir.py" && grep -q 'VERSION_TEST = "P2-3d-v1"' "$M/medicion/tests/test_ventana.py" && echo "OK P2-3d-v1" || echo "FALLO: PARA"
+# 4) Pruebas en el PC. Esperado: todas terminan en "OK" (puede haber "skipped")
+cd "$M/medicion" && for t in ventana inferencia etapas parser; do python3 tests/test_$t.py 2>&1 | tail -n 3; done
+# 5) Subir
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 3d: perfil, energia, memoria, estado y sudoers" && git push
+
+########## B) EN LA JETSON ##########
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# Comprobar que ha llegado la versión correcta. Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && ls -l medicion/medir.py P2/scripts/p2_sudoers_instalar.sh && grep -q 'VERSION = "P2-3d-v1"' medicion/medir.py && echo "OK P2-3d-v1" || echo "FALLO: PARA"
+mkdir -p P2/resultados/paso3d
+
+# 0) SEGURIDAD (una vez): abre OTRA terminal, escribe "sudo -s" y déjala abierta hasta el final del paso.
+#    Es solo por precaución: el script valida el fichero con visudo antes de instalarlo.
+
+# 1) Instalar la regla sudoers. Pide tu contraseña. Enseña el contenido y termina con "Instalado"
+bash P2/scripts/p2_sudoers_instalar.sh instalar
+
+# 2) Comprobar que funciona y que NO abre nada más. Esperado: la última línea "RESULTADO: OK"
+bash P2/scripts/p2_sudoers_instalar.sh comprobar 2>&1 | tee P2/resultados/paso3d/sudoers_comprobar.txt
+
+# 3) Pruebas. Esperado: las 4 terminan en "OK"; la de test_ventana con una prueba real (TFG_TEST_REAL=1)
+cd medicion
+TFG_TEST_REAL=1 python3 tests/test_ventana.py -v 2>&1 | tee ../P2/resultados/paso3d/test_ventana_jetson.txt | tail -n 14
+for t in inferencia etapas parser; do TFG_TEST_REAL=1 python3 tests/test_$t.py 2>&1 | tail -n 3; done
+
+# 4) Qué perfil detecta medir.py ahora. Esperado: "NO válido" (la placa está tal como la dejó restore.sh); lo útil es la lista de [MAL]
+python3 medir.py estado 2>&1 | tee ../P2/resultados/paso3d/estado.txt
+
+# 5) Enfriamiento: espera hasta 60 s a bajar de 60 °C
+python3 medir.py enfriar --umbral 60 --timeout 60 2>&1 | tee ../P2/resultados/paso3d/enfriar.txt
+
+# 6) Medición completa de inferencia, batch 8 (~40 s): latencia + throughput + energía + memoria.
+#    --sin-verificar: el resultado saldrá INVALIDA:perfil_no_verificado (esperado, es una demo)
+python3 medir.py demo-inferencia --batch 8 --sin-verificar --sin-enfriar 2>&1 | tee ../P2/resultados/paso3d/demo_inferencia_b8.txt
+
+# 7) Protocolo D20 con entrenamiento de juguete (~30 s): desglose con N=1 + pasada sin cronometrar con energía
+python3 medir.py demo-etapas --sync-cada 1 --protocolo --sin-verificar --sin-enfriar 2>&1 | tee ../P2/resultados/paso3d/demo_etapas_protocolo.txt
+
+# 8) Subir los resultados
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/paso3d && git commit -m "EXP-P2 paso 3d: resultados en la Jetson" && git push
+
+# 9) ADJÚNTAME en la conversación (los 6 ficheros de Metodologia_Oficial/P2/resultados/paso3d/):
+#    sudoers_comprobar.txt  test_ventana_jetson.txt  estado.txt  enfriar.txt  demo_inferencia_b8.txt  demo_etapas_protocolo.txt

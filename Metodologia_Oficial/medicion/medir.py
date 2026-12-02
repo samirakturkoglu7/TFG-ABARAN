@@ -3,7 +3,7 @@
 """
 EXP-P2 · medicion/medir.py · Librería común de medida (latencia, energía y memoria).
 
-Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3c-v1"):
+Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-3d-v1"):
   3a - parsear_linea / leer_log : convierten texto de tegrastats en objetos Muestra.
        integrar_trapecio        : energía de una ventana a partir de potencia y tiempo.
        TegrastatsSampler        : lanza tegrastats en segundo plano y lo lee línea a línea.
@@ -19,7 +19,10 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import _thread
+import glob
 import gzip
+import json
 import math
 import os
 import re
@@ -33,7 +36,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-VERSION = "P2-3c-v1"
+VERSION = "P2-3d-v1"
 
 # medicion/medir.py -> parents[1] = Metodologia_Oficial
 RAIZ = Path(__file__).resolve().parents[1]
@@ -404,6 +407,366 @@ class TegrastatsSampler:
 
 
 # =============================================================================
+# 4b. Perfil, condiciones, enfriamiento y vigilante (paso 3d)
+# =============================================================================
+class CondicionInvalida(RuntimeError):
+    """Las condiciones de medida no son válidas al empezar. `.causas` son las banderas de D15."""
+
+    def __init__(self, causas, detalle=""):
+        self.causas = list(causas)
+        self.detalle = detalle
+        super().__init__("condiciones inválidas: " + ";".join(self.causas) + (f" ({detalle})" if detalle else ""))
+
+
+class ParadaSeguridad(RuntimeError):
+    """La temperatura superó T_PARADA_C: se interrumpe la medida para proteger la placa."""
+
+
+RUTA_PERFILES_JSON = RAIZ / "P1" / "perfiles" / "perfiles.json"
+RUTA_ESTADO_PERFIL = RAIZ / "P1" / "perfiles" / "estado_perfil.py"
+RUTA_REPOSO_CSV = RAIZ / "P1" / "resultados" / "reposo_resumen.csv"
+RUTA_THERMAL = "/sys/class/thermal"
+RUTA_GPU = "/sys/class/devfreq/17000000.gpu"
+RUTA_CPU = "/sys/devices/system/cpu"
+
+T_AVISO_C = 85.0            # por encima: bandera throttling (el SoC empieza a limitar por temperatura)
+T_PARADA_C = 95.0           # por encima: parada de seguridad
+FRAC_THROTTLING = 0.98      # frecuencia actual < 98 % de la esperada: bandera throttling
+MIN_VENTANA_ENERGIA_S = 5.0     # ventana de energía más corta que esto: INVALIDA (resolución de 40 mW)
+COBERTURA_MIN = 0.95            # cobertura de la integral por debajo de esto: AVISO huecos_tegrastats
+DESFASE_S_DEFECTO = 0.0         # D19: se fija tras la validación d2 (retardo del sensor)
+
+# Lecturas de estado_perfil.leer_estado() que solo funcionan con sudo (H9)
+_CAMPOS_SUDO = ("nvpmodel_id", "emc.rate_hz (real, debugfs)", "tpc_activos")
+
+
+def _importar_estado_perfil(ruta=None):
+    """Importa P1/perfiles/estado_perfil.py por su ruta (D4). Al importarlo NO se ejecuta su main()."""
+    import importlib.util
+    ruta = Path(ruta or RUTA_ESTADO_PERFIL)
+    if not ruta.is_file():
+        raise FileNotFoundError(f"no existe {ruta} (¿se ha hecho git pull de P1?)")
+    spec = importlib.util.spec_from_file_location("estado_perfil_p1", ruta)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _expandir_cpus(lista) -> list:
+    res = []
+    for trozo in (lista or "").split(","):
+        if "-" in trozo:
+            a, b = trozo.split("-")
+            res += list(range(int(a), int(b) + 1))
+        elif trozo.strip():
+            res.append(int(trozo))
+    return res
+
+
+def _leer_txt(ruta):
+    try:
+        return Path(ruta).read_text().strip()
+    except Exception:
+        return None
+
+
+def _leer_int(ruta):
+    try:
+        return int(_leer_txt(ruta))
+    except (TypeError, ValueError):
+        return None
+
+
+@dataclass
+class Perfil:
+    """Resultado de comprobar el estado efectivo de la placa contra perfiles.json."""
+    base: str | None              # "7W", "MAXN"... (None si ningún perfil cuadra y no hay TFG_PERFIL)
+    cadena: str                   # lo que va a la columna `perfil`: "7W" o "7W|cores=2|mem=2g"
+    restricciones: dict           # {"cores": 2, "mem": "2g", "gpufrac": 0.5}
+    esperado: dict                # fila de perfiles.json
+    efectivo: dict                # salida de estado_perfil.leer_estado()
+    comprobaciones: list          # [{campo, esperado, efectivo, ok}]
+    valido: bool
+    p_reposo_w: float | None      # de reposo_resumen.csv
+    sudo: bool                    # ¿se pudieron leer las 4 cosas que exigen sudo?
+    avisos: list = field(default_factory=list)
+
+    def malas(self) -> list:
+        return [c["campo"] for c in self.comprobaciones if not c["ok"]]
+
+    def cpu_cores(self) -> int | None:
+        return len(_expandir_cpus(self.esperado.get("cpus_online"))) or None
+
+
+def _parsear_tfg_perfil(texto):
+    """'7W|cores=2|mem=2g|gpufrac=0.5' -> ('7W', {'cores': 2, 'mem': '2g', 'gpufrac': 0.5})"""
+    partes = [p.strip() for p in texto.split("|") if p.strip()]
+    if not partes:
+        raise ValueError("TFG_PERFIL vacío")
+    restr = {}
+    for p in partes[1:]:
+        if "=" not in p:
+            raise ValueError(f"TFG_PERFIL: restricción mal formada '{p}' (esperado clave=valor)")
+        k, v = p.split("=", 1)
+        if k == "cores":
+            restr[k] = int(v)
+        elif k == "gpufrac":
+            restr[k] = float(v)
+        elif k == "mem":
+            restr[k] = v
+        else:
+            raise ValueError(f"TFG_PERFIL: restricción desconocida '{k}' (válidas: cores, mem, gpufrac)")
+    return partes[0], restr
+
+
+def _bytes_de(txt) -> int | None:
+    """'2g' -> 2147483648; '512m'; '1048576'; 'max' -> None."""
+    m = re.match(r"^(\d+(?:\.\d+)?)([kmg]?)$", str(txt).strip().lower())
+    if not m:
+        return None
+    mult = {"": 1, "k": 1024, "m": 1024 ** 2, "g": 1024 ** 3}[m.group(2)]
+    return int(float(m.group(1)) * mult)
+
+
+def _memory_max_cgroup() -> int | None:
+    """Límite de memoria del cgroup (v2) en el que corre este proceso. None si no hay límite o no se lee."""
+    try:
+        for linea in Path("/proc/self/cgroup").read_text().splitlines():
+            if linea.startswith("0::"):
+                ruta = Path("/sys/fs/cgroup") / linea[3:].lstrip("/") / "memory.max"
+                v = ruta.read_text().strip()
+                return None if v == "max" else int(v)
+    except Exception:
+        pass
+    return None
+
+
+def _p_reposo_w(base, ruta=None):
+    try:
+        import csv
+        with open(ruta or RUTA_REPOSO_CSV, newline="") as f:
+            for fila in csv.DictReader(f):
+                if fila["perfil"] == base:
+                    return float(fila["VDD_IN_media_mw"]) / 1000.0
+    except Exception:
+        pass
+    return None
+
+
+def resolver_perfil(estricto=True, base=None, leer_estado_fn=None, ruta_perfiles=None,
+                    ruta_estado_perfil=None, ruta_reposo=None, env=None) -> Perfil:
+    """Averigua en qué perfil está la placa de verdad (D10) y lo valida.
+
+    1) Lee el estado efectivo con estado_perfil.leer_estado() (mismo método que P1, D4).
+    2) Lo compara con CADA perfil de perfiles.json: el perfil base es el que sale todo OK.
+       Sin sudo no se pueden comprobar nvpmodel, el EMC real ni los TPC activos: se descartan esas
+       comprobaciones y, si quedan varios candidatos (7W y NANO_EMU), TFG_PERFIL desempata.
+    3) TFG_PERFIL ('7W|cores=2|mem=2g|gpufrac=0.5'): su primer campo debe coincidir con el base.
+       Las restricciones se comprueban contra lo que el proceso tiene de verdad.
+    `base`: fuerza la comparación con ese perfil (se usa para la comprobación final de la ventana).
+    estricto=True: si no es válido lanza CondicionInvalida. estricto=False: lo devuelve con valido=False."""
+    env = os.environ if env is None else env
+    mod = _importar_estado_perfil(ruta_estado_perfil)
+    datos = json.loads(Path(ruta_perfiles or RUTA_PERFILES_JSON).read_text())
+    efectivo = (leer_estado_fn or mod.leer_estado)()
+    if isinstance(efectivo, tuple):          # leer_estado() devuelve (estado, texto de jetson_clocks --show)
+        efectivo = efectivo[0]
+    sudo = efectivo.get("nvpmodel_id") is not None and efectivo.get("emc", {}).get("rate_hz") is not None
+    avisos = [] if sudo else ["sin_sudo"]
+
+    declarado, restr = (None, {})
+    if env.get("TFG_PERFIL"):
+        declarado, restr = _parsear_tfg_perfil(env["TFG_PERFIL"])
+        if declarado not in datos["perfiles"]:
+            raise ValueError(f"TFG_PERFIL: el perfil '{declarado}' no existe. Opciones: {', '.join(datos['perfiles'])}")
+
+    def comprobar(nombre):
+        c = mod.comparar_perfil(efectivo, datos["perfiles"][nombre], datos["comun"])
+        return c if sudo else [x for x in c if x["campo"] not in _CAMPOS_SUDO]
+
+    if base is not None:
+        elegido = base
+    else:
+        candidatos = [n for n in datos["perfiles"] if all(x["ok"] for x in comprobar(n))]
+        if declarado and declarado in candidatos:
+            elegido = declarado
+        elif declarado and not candidatos:
+            elegido = declarado                       # se informa de por qué no cuadra
+        elif declarado:
+            raise ValueError(f"TFG_PERFIL dice '{declarado}' pero el estado efectivo es {candidatos}")
+        elif len(candidatos) == 1:
+            elegido = candidatos[0]
+        elif len(candidatos) > 1:
+            raise ValueError(f"sin sudo no se distingue entre {candidatos}: define TFG_PERFIL")
+        else:
+            elegido = None
+    if elegido is None:
+        p = Perfil(None, "desconocido", {}, {}, efectivo,
+                   [{"campo": "perfil_base", "esperado": "alguno de perfiles.json", "efectivo": "ninguno cuadra", "ok": False}],
+                   False, None, sudo, avisos)
+        if estricto:
+            raise CondicionInvalida(["perfil_no_valido_ini"], "ningún perfil de perfiles.json cuadra con el estado efectivo")
+        return p
+
+    comps = list(comprobar(elegido))
+    # --- restricciones declaradas
+    if "cores" in restr:
+        n = len(os.sched_getaffinity(0))
+        comprobar_c = {"campo": "restriccion.cores", "esperado": restr["cores"], "efectivo": n, "ok": n == restr["cores"]}
+        comps.append(comprobar_c)
+    if "mem" in restr:
+        lim = _memory_max_cgroup()
+        esp = _bytes_de(restr["mem"])
+        if lim is None:
+            avisos.append("restriccion_no_verificada:mem")
+        else:
+            comps.append({"campo": "restriccion.mem", "esperado": esp, "efectivo": lim, "ok": lim == esp})
+    if "gpufrac" in restr:
+        f = env.get("TFG_GPU_FRAC")
+        ok = f is not None and abs(float(f) - restr["gpufrac"]) < 1e-9
+        comps.append({"campo": "restriccion.gpufrac", "esperado": restr["gpufrac"], "efectivo": f, "ok": ok})
+    cadena = env.get("TFG_PERFIL", elegido) if declarado else elegido
+    valido = all(x["ok"] for x in comps)
+    perfil = Perfil(elegido, cadena, restr, datos["perfiles"][elegido], efectivo, comps, valido,
+                    _p_reposo_w(elegido, ruta_reposo), sudo, avisos)
+    if perfil.p_reposo_w is None:
+        perfil.avisos.append("sin_p_reposo")
+    if estricto and not valido:
+        raise CondicionInvalida(["perfil_no_valido_ini"], "falla: " + ", ".join(perfil.malas()))
+    return perfil
+
+
+def comprobar_condiciones(perfil, escritorio_fn=None):
+    """Condiciones que no están en perfiles.json. Devuelve (invalidas, avisos) con las banderas de D15."""
+    invalidas, avisos = [], list(getattr(perfil, "avisos", []) or [])
+    if escritorio_fn is None:
+        def escritorio_fn():
+            r = subprocess.run(["systemctl", "is-active", "display-manager"], capture_output=True, text=True)
+            return r.stdout.strip()
+    try:
+        estado = escritorio_fn()
+    except OSError:
+        estado = ""                                  # sin systemctl (p. ej. un PC de pruebas): no se puede saber
+    if estado == "active":
+        invalidas.append("escritorio_activo")
+    if perfil is not None and not perfil.sudo and "sin_sudo" not in avisos:
+        avisos.append("sin_sudo")
+    return invalidas, avisos
+
+
+def _temp_max_zonas(ruta=RUTA_THERMAL):
+    """Máximo (°C) de las zonas térmicas legibles. None si no se lee ninguna."""
+    ts = []
+    for z in glob.glob(f"{ruta}/thermal_zone*"):
+        v = _leer_int(f"{z}/temp")
+        if v is not None and -20_000 < v < 150_000:
+            ts.append(v / 1000.0)
+    return max(ts) if ts else None
+
+
+def esperar_enfriamiento(umbral_c=50.0, timeout_s=600.0, sampler=None, intervalo_s=2.0,
+                         ruta_thermal=RUTA_THERMAL) -> dict:
+    """Espera a que la temperatura máxima de las zonas térmicas baje de umbral_c.
+    Devuelve {"temp_ini_c", "espera_s", "ok"}. Con ok=False (tiempo agotado) la medida sigue,
+    pero con la bandera temp_ini_alta."""
+    t0 = time.monotonic()
+
+    def leer():
+        t = _temp_max_zonas(ruta_thermal)
+        if t is None and sampler is not None and sampler.ultima() is not None:
+            t = sampler.ultima().temp_max_c()
+        return t
+
+    t = leer()
+    while t is not None and t > umbral_c and (time.monotonic() - t0) < timeout_s:
+        time.sleep(min(intervalo_s, max(0.0, timeout_s - (time.monotonic() - t0))))
+        t = leer()
+    return {"temp_ini_c": t, "espera_s": time.monotonic() - t0, "ok": t is not None and t <= umbral_c}
+
+
+def _rss_mb():
+    """RSS actual de este proceso (MB), de /proc/self/status."""
+    try:
+        for linea in Path("/proc/self/status").read_text().splitlines():
+            if linea.startswith("VmRSS:"):
+                return int(linea.split()[1]) / 1024.0
+    except Exception:
+        pass
+    return None
+
+
+class Vigilante:
+    """Hilo que mira cada `intervalo_s` (por defecto 0,5 s, D8):
+      - frecuencia actual de cada CPU online y de la GPU (sysfs, sin sudo) frente a la esperada
+      - temperatura (última muestra del sampler) frente a T_AVISO_C y T_PARADA_C
+      - RSS del proceso
+    Marca `throttling` si alguna lectura baja de FRAC_THROTTLING x esperado o T > T_AVISO_C.
+    Si T > T_PARADA_C llama a `parar_fn` (por defecto _thread.interrupt_main) una sola vez."""
+
+    def __init__(self, sampler=None, esperado=None, intervalo_s=0.5, parar_fn=None,
+                 ruta_cpu=RUTA_CPU, ruta_gpu=RUTA_GPU, t_aviso_c=T_AVISO_C, t_parada_c=T_PARADA_C):
+        self.sampler, self.esperado = sampler, esperado or {}
+        self.intervalo_s = intervalo_s
+        self.parar_fn = parar_fn
+        self.ruta_cpu, self.ruta_gpu = ruta_cpu, ruta_gpu
+        self.t_aviso_c, self.t_parada_c = t_aviso_c, t_parada_c
+        self.throttling = False
+        self.motivos: set = set()
+        self.parada = False
+        self.rss_pico_mb: float | None = None
+        self.temp_max_c: float | None = None
+        self.n_lecturas = 0
+        self._stop = threading.Event()
+        self._hilo = None
+
+    def start(self):
+        self._hilo = threading.Thread(target=self._bucle, name="Vigilante", daemon=True)
+        self._hilo.start()
+        return self
+
+    def stop(self):
+        self._stop.set()
+        if self._hilo is not None:
+            self._hilo.join(timeout=5.0)
+
+    def _bucle(self):
+        while not self._stop.is_set():
+            try:
+                self.paso()
+            except Exception:
+                pass                                   # el vigilante nunca debe tumbar la medida
+            self._stop.wait(self.intervalo_s)
+
+    def paso(self):
+        """Una lectura. Se llama también directamente en las pruebas."""
+        self.n_lecturas += 1
+        cpu_khz, gpu_hz = self.esperado.get("cpu_khz"), self.esperado.get("gpu_hz")
+        if cpu_khz:
+            for c in _expandir_cpus(self.esperado.get("cpus_online")):
+                cur = _leer_int(f"{self.ruta_cpu}/cpu{c}/cpufreq/scaling_cur_freq")
+                if cur is not None and cur < FRAC_THROTTLING * cpu_khz:
+                    self.motivos.add("cpu_frecuencia")
+        if gpu_hz:
+            cur = _leer_int(f"{self.ruta_gpu}/cur_freq")
+            if cur is not None and cur < FRAC_THROTTLING * gpu_hz:
+                self.motivos.add("gpu_frecuencia")
+        rss = _rss_mb()
+        if rss is not None and (self.rss_pico_mb is None or rss > self.rss_pico_mb):
+            self.rss_pico_mb = rss
+        m = self.sampler.ultima() if self.sampler is not None else None
+        t = m.temp_max_c() if m is not None else None
+        if t is not None:
+            self.temp_max_c = t if self.temp_max_c is None else max(self.temp_max_c, t)
+            if t > self.t_aviso_c:
+                self.motivos.add("temperatura")
+            if t > self.t_parada_c and not self.parada:
+                self.parada = True
+                self.motivos.add("parada_seguridad")
+                (self.parar_fn or _thread.interrupt_main)()
+        self.throttling = bool(self.motivos - {"parada_seguridad"})
+
+
+# =============================================================================
 # 5. Medición de inferencia: latencia y throughput
 # =============================================================================
 _TORCH = None
@@ -441,9 +804,19 @@ class ContextoMedida:
     cuda_extra_mb: float = 0.0         # memoria de GPU que PyTorch no ve (contexto de TensorRT)
 
 
+COLUMNAS_MEDICIONES = [
+    "run_id", "timestamp", "perfil", "fase", "nvpmodel_id", "cpu_cores", "cpu_mhz", "gpu_mhz", "emc_mhz",
+    "modelo", "tamano_bc", "kd", "runtime", "precision", "batch", "repeticion", "seed", "n_iter",
+    "lat_media_ms", "lat_std_ms", "lat_p50_ms", "lat_p95_ms", "lat_p99_ms", "throughput_mps", "p_media_w",
+    "p_reposo_w", "energia_muestra_mj", "energia_neta_muestra_mj", "ram_pico_mb", "cuda_max_alloc_mb",
+    "engine_mb", "temp_ini_c", "temp_max_c", "throttling", "estado", "error"]
+COLUMNAS_SESIONES = ["sesion_id", "timestamp", "host", "perfil", "temp_ambiente_c", "escritorio", "kernel",
+                     "l4t", "torch", "tensorrt", "git_commit", "git_sucio", "notas"]
+
+
 @dataclass
 class ResultadoMedicion:
-    """Resultado de medir_inferencia. Los campos de energía, memoria y estado se añaden en 3d."""
+    """Resultado de medir_inferencia (latencia, throughput, energía, memoria, condiciones y estado)."""
     ctx: ContextoMedida
     modo: str
     calentamiento: int = 0
@@ -469,6 +842,53 @@ class ResultadoMedicion:
     throughput_mps: float | None = None        # muestras por segundo = n_iter_thr x batch / dur_thr_s
     # --- banderas: "iter_insuficientes_lat", "ventana_corta_lat", "iter_insuficientes_thr", "ventana_corta_thr"
     avisos: list = field(default_factory=list)
+    # --- energía (3d): integral trapezoidal de VDD_IN en la ventana de la pasada de throughput
+    t_energia: tuple | None = None             # (t0, t1) monotónicos de la ventana integrada
+    energia_mj: float | None = None
+    cobertura_energia: float | None = None     # 0-1: fracción de la ventana sin huecos del sensor
+    p_media_w: float | None = None
+    p_reposo_w: float | None = None
+    energia_muestra_mj: float | None = None
+    energia_neta_muestra_mj: float | None = None
+    # --- memoria
+    ram_ini_mb: float | None = None            # RAM usada justo antes de la ventana (tegrastats)
+    ram_pico_mb: float | None = None           # máximo de RAM usada en la ventana (tegrastats, bruto)
+    cuda_max_alloc_mb: float | None = None     # pico de PyTorch + cuda_extra_mb
+    rss_pico_mb: float | None = None           # RSS del proceso (Vigilante, 2 Hz)
+    # --- condiciones
+    timestamp: str | None = None
+    temp_ini_c: float | None = None
+    temp_max_c: float | None = None
+    espera_enfriamiento_s: float | None = None
+    throttling: int = 0
+    motivos_throttling: list = field(default_factory=list)
+    n_huecos: int = 0
+    perfil: object = None                      # Perfil (None si no se verificó)
+    estado: str = "OK"                         # OK | AVISO:... | INVALIDA:... | ABORTADA:...
+    error: str = ""
+
+    def fila_mediciones(self, run_id) -> dict:
+        """Las 36 columnas de mediciones.csv. Lo que no se midió queda en None (celda vacía)."""
+        p, c = self.perfil, self.ctx
+        esp = p.esperado if p is not None else {}
+        return {
+            "run_id": run_id, "timestamp": self.timestamp,
+            "perfil": p.cadena if p is not None else None, "fase": c.fase,
+            "nvpmodel_id": esp.get("nvpmodel_id"), "cpu_cores": p.cpu_cores() if p is not None else None,
+            "cpu_mhz": esp["cpu_khz"] / 1000.0 if "cpu_khz" in esp else None,
+            "gpu_mhz": esp["gpu_hz"] / 1e6 if "gpu_hz" in esp else None,
+            "emc_mhz": esp["emc_hz"] / 1e6 if "emc_hz" in esp else None,
+            "modelo": c.modelo, "tamano_bc": c.tamano_bc, "kd": c.kd, "runtime": c.runtime,
+            "precision": c.precision, "batch": c.batch, "repeticion": c.repeticion, "seed": c.seed,
+            "n_iter": self.n_iter if self.n_iter is not None else self.n_iter_thr,
+            "lat_media_ms": self.lat_media_ms, "lat_std_ms": self.lat_std_ms, "lat_p50_ms": self.lat_p50_ms,
+            "lat_p95_ms": self.lat_p95_ms, "lat_p99_ms": self.lat_p99_ms,
+            "throughput_mps": self.throughput_mps, "p_media_w": self.p_media_w, "p_reposo_w": self.p_reposo_w,
+            "energia_muestra_mj": self.energia_muestra_mj, "energia_neta_muestra_mj": self.energia_neta_muestra_mj,
+            "ram_pico_mb": self.ram_pico_mb, "cuda_max_alloc_mb": self.cuda_max_alloc_mb, "engine_mb": c.engine_mb,
+            "temp_ini_c": self.temp_ini_c, "temp_max_c": self.temp_max_c, "throttling": int(self.throttling),
+            "estado": self.estado, "error": self.error,
+        }
 
 
 def _estadisticas(xs) -> dict:
@@ -541,52 +961,306 @@ def _pasada_throughput(infer_fn, min_iter, min_seg, max_seg) -> dict:
             "completa": n_tot >= min_iter and (t1 - t0) >= min_seg}
 
 
+# =============================================================================
+# 5b. Ventana de medida: energía, memoria, temperatura, estado (paso 3d)
+# =============================================================================
+def _torch_opcional():
+    try:
+        return _torch()
+    except ImportError:
+        return None
+
+
+class Ventana:
+    """Núcleo común de inferencia y entrenamiento. Todo lo que no es el cronómetro de la carga.
+
+        with Ventana(ctx, resultado) as v:
+            ... carga de trabajo ...
+            v.ventana_energia = (t0, t1)     # (opcional) tramo sobre el que se integra la energía
+            v.n_muestras = n_iter * batch    # muestras procesadas en ese tramo
+
+    __enter__: perfil y condiciones (si no son válidos: CondicionInvalida y NO se mide) -> enfriamiento
+               -> sampler (con colchón) -> Vigilante -> reset de la memoria pico -> t0.
+    __exit__ : sync -> t1 -> espera una muestra posterior -> perfil otra vez (¿sigue igual?) ->
+               energía, memoria, temperatura, throttling y `estado` en `resultado`.
+    Si la carga lanza una excepción: estado = ABORTADA:<tipo> y la excepción sigue su camino."""
+
+    def __init__(self, ctx, resultado=None, sampler=None, enfriar=True, umbral_c=50.0, desfase_s=None,
+                 verificar_perfil=True, perfil=None, colchon_s=2.0, timeout_enfriar_s=600.0, ruta_log=None,
+                 intervalo_vigilante_s=0.5, parar_fn=None, leer_estado_fn=None, escritorio_fn=None,
+                 vigilante_kw=None):
+        self.ctx = ctx
+        self.leer_estado_fn, self.escritorio_fn, self.vigilante_kw = leer_estado_fn, escritorio_fn, vigilante_kw or {}
+        self.resultado = resultado if resultado is not None else ResultadoMedicion(ctx=ctx, modo="ventana")
+        self._sampler_dado = sampler
+        self.sampler = sampler
+        self.enfriar, self.umbral_c, self.timeout_enfriar_s = enfriar, umbral_c, timeout_enfriar_s
+        self.desfase_s = DESFASE_S_DEFECTO if desfase_s is None else desfase_s
+        self.verificar_perfil = verificar_perfil
+        self.perfil = perfil
+        self.colchon_s, self.ruta_log = colchon_s, ruta_log
+        self.intervalo_vigilante_s, self.parar_fn = intervalo_vigilante_s, parar_fn
+        self.ventana_energia = None
+        self.n_muestras = None
+        self.t0 = self.t1 = None
+        self.vigilante = None
+        self._torch = None
+
+    # ---------- entrada ----------
+    def __enter__(self):
+        r = self.resultado
+        try:
+            if self.verificar_perfil:
+                self.perfil = self.perfil or resolver_perfil(estricto=False, leer_estado_fn=self.leer_estado_fn)
+                r.perfil, r.p_reposo_w = self.perfil, self.perfil.p_reposo_w
+                invalidas, avisos = comprobar_condiciones(self.perfil, self.escritorio_fn)
+                if not self.perfil.valido:
+                    invalidas.insert(0, "perfil_no_valido_ini")
+                r.avisos.extend(a for a in avisos if a not in r.avisos)
+                if invalidas:
+                    raise CondicionInvalida(invalidas, "falla: " + ", ".join(self.perfil.malas()) if not self.perfil.valido else "")
+            if self.enfriar:
+                e = esperar_enfriamiento(self.umbral_c, self.timeout_enfriar_s)
+                r.temp_ini_c, r.espera_enfriamiento_s = e["temp_ini_c"], e["espera_s"]
+                if not e["ok"]:
+                    r.avisos.append("temp_ini_alta")
+            if self.sampler is None:
+                self.sampler = TegrastatsSampler(ruta_log=self.ruta_log)
+            if not self.sampler.vivo():
+                self.sampler.start()
+            if self.colchon_s > 0:
+                time.sleep(self.colchon_s)                 # muestras de antes de t0 para interpolar el borde
+            esperado = self.perfil.esperado if self.perfil is not None else {}
+            self.vigilante = Vigilante(self.sampler, esperado, self.intervalo_vigilante_s, self.parar_fn,
+                                       **self.vigilante_kw).start()
+            self._torch = _torch_opcional()
+            if self._torch is not None and self._torch.cuda.is_available():
+                self._torch.cuda.reset_peak_memory_stats()
+                self._torch.cuda.synchronize()
+            m = self.sampler.ultima()
+            r.ram_ini_mb = float(m.ram_usada_mb) if m is not None else None
+            self.t0 = time.monotonic()
+            r.timestamp = datetime.now().astimezone().isoformat(timespec="seconds")
+            return self
+        except BaseException:
+            self._limpiar()
+            raise
+
+    def _limpiar(self):
+        if self.vigilante is not None:
+            self.vigilante.stop()
+        if self._sampler_dado is None and self.sampler is not None:
+            self.sampler.stop()
+
+    # ---------- salida ----------
+    def __exit__(self, tipo, valor, tb):
+        r = self.resultado
+        invalidas, avisos = [], r.avisos
+        parada = False
+        try:
+            if self._torch is not None and self._torch.cuda.is_available():
+                try:
+                    self._torch.cuda.synchronize()
+                except Exception:
+                    pass
+            self.t1 = time.monotonic()
+            # una muestra posterior a t1 (+ desfase) para poder interpolar el borde final
+            limite = time.monotonic() + 2.0
+            while time.monotonic() < limite:
+                m = self.sampler.ultima()
+                if m is not None and m.t >= self.t1 + max(0.0, self.desfase_s):
+                    break
+                time.sleep(0.02)
+            self.vigilante.stop()
+            parada = self.vigilante.parada
+            self._metricas(invalidas, avisos)
+        except Exception as e:                       # un fallo al medir no debe esconder el error de la carga
+            r.error = r.error or f"{type(e).__name__}: {e}"
+            invalidas.append("fallo_metricas")
+        finally:
+            self._limpiar()
+        if tipo is not None:
+            if parada and issubclass(tipo, KeyboardInterrupt):
+                r.estado = "ABORTADA:parada_seguridad"
+                r.error = f"temperatura > {T_PARADA_C} C"
+                raise ParadaSeguridad(r.error)
+            r.estado = f"ABORTADA:{tipo.__name__}"
+            r.error = f"{tipo.__name__}: {valor}"
+            return False
+        r.estado = ("INVALIDA:" + ";".join(dict.fromkeys(invalidas))) if invalidas else (
+            ("AVISO:" + ";".join(dict.fromkeys(avisos))) if avisos else "OK")
+        return False
+
+    def _metricas(self, invalidas, avisos):
+        r, s = self.resultado, self.sampler
+        # --- estado de la placa al final
+        if self.verificar_perfil and self.perfil is not None and self.perfil.base is not None:
+            fin = resolver_perfil(estricto=False, base=self.perfil.base, leer_estado_fn=self.leer_estado_fn)
+            if not fin.valido:
+                invalidas.append("perfil_no_valido_fin")
+                r.error = r.error or "falla al final: " + ", ".join(fin.malas())
+        elif not self.verificar_perfil:
+            invalidas.append("perfil_no_verificado")
+        if not s.vivo():
+            invalidas.append("tegrastats_caido")
+        r.n_huecos = len(s.huecos())
+        if r.n_huecos:
+            avisos.append("huecos_tegrastats")
+        # --- energía
+        t0e, t1e = self.ventana_energia or (self.t0, self.t1)
+        r.t_energia = (t0e, t1e)
+        if (t1e - t0e) < MIN_VENTANA_ENERGIA_S:
+            invalidas.append("ventana_corta")
+        try:
+            e_mj, cob = s.energia_mj(t0e, t1e, desfase_s=self.desfase_s)
+            r.energia_mj, r.cobertura_energia = e_mj, cob
+            r.p_media_w = e_mj / (t1e - t0e) / 1000.0           # mJ/s = mW -> W
+            if cob < COBERTURA_MIN and "huecos_tegrastats" not in avisos:
+                avisos.append("huecos_tegrastats")
+            if self.n_muestras:
+                r.energia_muestra_mj = e_mj / self.n_muestras
+                if r.p_reposo_w is not None:
+                    r.energia_neta_muestra_mj = (e_mj - r.p_reposo_w * 1000.0 * (t1e - t0e)) / self.n_muestras
+        except ValueError as e:
+            invalidas.append("energia_no_integrable")
+            r.error = r.error or f"energía: {e}"
+        # --- memoria y temperatura en la ventana [t0, t1]
+        ms = [m for m in list(s.muestras) if self.t0 <= m.t <= self.t1]
+        if ms:
+            r.ram_pico_mb = float(max(m.ram_usada_mb for m in ms))
+            temps = [m.temp_max_c() for m in ms if m.temp_max_c() is not None]
+            r.temp_max_c = max(temps) if temps else None
+        v = self.vigilante
+        r.rss_pico_mb = v.rss_pico_mb
+        if v.temp_max_c is not None:
+            r.temp_max_c = v.temp_max_c if r.temp_max_c is None else max(r.temp_max_c, v.temp_max_c)
+        if self._torch is not None and self._torch.cuda.is_available():
+            r.cuda_max_alloc_mb = self._torch.cuda.max_memory_allocated() / 2 ** 20 + self.ctx.cuda_extra_mb
+        r.throttling = int(v.throttling)
+        r.motivos_throttling = sorted(v.motivos - {"parada_seguridad"})
+        if v.throttling:
+            avisos.append("throttling")
+
+
+# ---------- sesión ----------
+_SESION: dict = {}
+
+
+def _git(*args):
+    try:
+        r = subprocess.run(["git", "-C", str(RAIZ), *args], capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def iniciar_sesion(temp_ambiente_c=None, notas="", aplicar_gpu_frac=True, estricto=True) -> Perfil:
+    """Una vez por proceso, antes de medir. Comprueba perfil y condiciones, aplica TFG_GPU_FRAC y deja
+    los datos de la sesión en `fila_sesion()` (columnas de sesiones.csv, D13). El fichero se escribe en 3e.
+    Imprime los avisos. Con estricto=True un perfil o unas condiciones inválidos paran con CondicionInvalida."""
+    import platform
+    import socket
+    perfil = resolver_perfil(estricto=estricto)
+    invalidas, avisos = comprobar_condiciones(perfil)
+    if invalidas and estricto:
+        raise CondicionInvalida(invalidas)
+    torch = _torch_opcional()
+    if aplicar_gpu_frac and os.environ.get("TFG_GPU_FRAC") and torch is not None and torch.cuda.is_available():
+        torch.cuda.set_per_process_memory_fraction(float(os.environ["TFG_GPU_FRAC"]))
+    try:
+        import tensorrt
+        trt = tensorrt.__version__
+    except Exception:
+        trt = ""
+    l4t = (_leer_txt("/etc/nv_tegra_release") or "").splitlines()
+    escritorio = subprocess.run(["systemctl", "is-active", "display-manager"], capture_output=True, text=True).stdout.strip()
+    ahora = datetime.now().astimezone()
+    _SESION.clear()
+    _SESION.update({
+        "sesion_id": f"{ahora:%Y%m%d_%H%M%S}_{perfil.base}", "timestamp": ahora.isoformat(timespec="seconds"),
+        "host": socket.gethostname(), "perfil": perfil.cadena, "temp_ambiente_c": temp_ambiente_c,
+        "escritorio": escritorio, "kernel": platform.release(), "l4t": l4t[0][:60] if l4t else "",
+        "torch": torch.__version__ if torch is not None else "", "tensorrt": trt,
+        "git_commit": _git("rev-parse", "--short", "HEAD") or "",
+        # solo cambios en el código de medición (los resultados cambian siempre durante una campaña)
+        "git_sucio": 1 if (_git("status", "--porcelain", "--untracked-files=no", "--", "medicion") or "") else 0,
+        "notas": notas})
+    for a in list(invalidas) + list(avisos):
+        print(f"  AVISO de sesión: {a}")
+    return perfil
+
+
+def fila_sesion() -> dict:
+    return dict(_SESION)
+
+
 def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_iter=500, min_seg=10.0,
-                     max_seg=600.0, guardar_lat=False) -> ResultadoMedicion:
-    """Mide una inferencia.
+                     max_seg=600.0, guardar_lat=False, sampler=None, enfriar=True, umbral_c=50.0,
+                     desfase_s=None, verificar_perfil=True, ruta_log=None, perfil=None,
+                     colchon_s=2.0, **inyecciones) -> ResultadoMedicion:
+    """Mide una inferencia completa: latencia, throughput, energía, memoria y estado.
 
     infer_fn(): sin argumentos; ejecuta UNA inferencia de un batch ya preparado, en el stream
                 actual de CUDA (para TensorRT: torch.cuda.current_stream().cuda_stream).
-    ctx       : ContextoMedida (el batch se usa para el throughput).
-    modo      : "latencia" | "throughput" | "ambos" (por defecto: dos pasadas, ver D11).
-    Primero `calentamiento` iteraciones sin medir; después cada pasada sigue hasta cumplir a la vez
-    min_iter iteraciones y min_seg segundos (o hasta max_seg: entonces se avisa).
-    En esta versión (3b) no hay energía, memoria ni comprobación del perfil: llegan en 3d."""
+    ctx       : ContextoMedida (el batch se usa para el throughput y la energía por muestra).
+    modo      : "latencia" | "throughput" | "ambos" (por defecto: dos pasadas, D11).
+    La energía se integra sobre la pasada de throughput (en "latencia" se usa esa pasada y se avisa).
+    Nunca lanza por condiciones malas: devuelve el resultado con `estado` INVALIDA:... y sin medir.
+    Las excepciones de la carga devuelven estado ABORTADA:...; ParadaSeguridad y Ctrl-C sí se propagan
+    (con la excepción de seguridad, `exc.resultado` lleva lo medido).
+    verificar_perfil=False es SOLO para demos: el resultado sale INVALIDA:perfil_no_verificado.
+    **inyecciones: leer_estado_fn, escritorio_fn, vigilante_kw, parar_fn (solo para pruebas)."""
     if modo not in ("latencia", "throughput", "ambos"):
         raise ValueError("modo debe ser 'latencia', 'throughput' o 'ambos'")
     torch = _exigir_cuda()
     r = ResultadoMedicion(ctx=ctx, modo=modo, calentamiento=calentamiento)
+    v = Ventana(ctx, r, sampler=sampler, enfriar=enfriar, umbral_c=umbral_c, desfase_s=desfase_s,
+                verificar_perfil=verificar_perfil, perfil=perfil, ruta_log=ruta_log, colchon_s=colchon_s, **inyecciones)
+    try:
+        with v:
+            for _ in range(calentamiento):        # calentamiento: no se mide
+                infer_fn()
+            torch.cuda.synchronize()
 
-    for _ in range(calentamiento):        # calentamiento: no se mide
-        infer_fn()
-    torch.cuda.synchronize()
+            if modo in ("latencia", "ambos"):
+                p = _pasada_latencia(infer_fn, min_iter, min_seg, max_seg)
+                est = _estadisticas(p["lat"])
+                est_w = _estadisticas(p["wall"])
+                r.n_iter, r.dur_lat_s, r.t_lat = p["n"], p["dur"], (p["t0"], p["t1"])
+                r.lat_media_ms, r.lat_std_ms = est["media"], est["std"]
+                r.lat_p50_ms, r.lat_p95_ms, r.lat_p99_ms = est["p50"], est["p95"], est["p99"]
+                r.lat_min_ms, r.lat_max_ms = est["min"], est["max"]
+                r.lat_wall_p50_ms, r.lat_wall_p99_ms = est_w["p50"], est_w["p99"]
+                r.sobrecoste_wall_ms = est_w["p50"] - est["p50"]
+                if guardar_lat:
+                    r.lat_ms = p["lat"]
+                if p["n"] < min_iter:
+                    r.avisos.append("iter_insuficientes_lat")
+                if p["dur"] < min_seg:
+                    r.avisos.append("ventana_corta_lat")
+                torch.cuda.synchronize()
+                v.ventana_energia, v.n_muestras = r.t_lat, p["n"] * ctx.batch
 
-    if modo in ("latencia", "ambos"):
-        p = _pasada_latencia(infer_fn, min_iter, min_seg, max_seg)
-        est = _estadisticas(p["lat"])
-        est_w = _estadisticas(p["wall"])
-        r.n_iter, r.dur_lat_s, r.t_lat = p["n"], p["dur"], (p["t0"], p["t1"])
-        r.lat_media_ms, r.lat_std_ms = est["media"], est["std"]
-        r.lat_p50_ms, r.lat_p95_ms, r.lat_p99_ms = est["p50"], est["p95"], est["p99"]
-        r.lat_min_ms, r.lat_max_ms = est["min"], est["max"]
-        r.lat_wall_p50_ms, r.lat_wall_p99_ms = est_w["p50"], est_w["p99"]
-        r.sobrecoste_wall_ms = est_w["p50"] - est["p50"]
-        if guardar_lat:
-            r.lat_ms = p["lat"]
-        if p["n"] < min_iter:
-            r.avisos.append("iter_insuficientes_lat")
-        if p["dur"] < min_seg:
-            r.avisos.append("ventana_corta_lat")
-        torch.cuda.synchronize()
-
-    if modo in ("throughput", "ambos"):
-        p = _pasada_throughput(infer_fn, min_iter, min_seg, max_seg)
-        r.n_iter_thr, r.dur_thr_s, r.t_thr = p["n"], p["dur"], (p["t0"], p["t1"])
-        r.throughput_mps = p["n"] * ctx.batch / p["dur"]
-        if p["n"] < min_iter:
-            r.avisos.append("iter_insuficientes_thr")
-        if p["dur"] < min_seg:
-            r.avisos.append("ventana_corta_thr")
+            if modo in ("throughput", "ambos"):
+                p = _pasada_throughput(infer_fn, min_iter, min_seg, max_seg)
+                r.n_iter_thr, r.dur_thr_s, r.t_thr = p["n"], p["dur"], (p["t0"], p["t1"])
+                r.throughput_mps = p["n"] * ctx.batch / p["dur"]
+                if p["n"] < min_iter:
+                    r.avisos.append("iter_insuficientes_thr")
+                if p["dur"] < min_seg:
+                    r.avisos.append("ventana_corta_thr")
+                v.ventana_energia, v.n_muestras = r.t_thr, p["n"] * ctx.batch
+            if modo == "latencia":
+                r.avisos.append("energia_en_modo_latencia")
+    except CondicionInvalida as e:
+        r.estado = "INVALIDA:" + ";".join(e.causas)
+        r.error = e.detalle
+    except ParadaSeguridad as e:
+        e.resultado = r
+        raise
+    except Exception as e:                         # Ventana ya anotó ABORTADA si falló la carga; si falló al entrar, aquí
+        if not r.estado.startswith(("ABORTADA", "INVALIDA")):
+            r.estado, r.error = f"ABORTADA:{type(e).__name__}", f"{type(e).__name__}: {e}"
     return r
 
 
@@ -640,8 +1314,12 @@ class Etapas:
                     ...
         filas = et.filas_etapas(run_id)
 
-    Con sync_cada = 1 todo es exacto. Con sync_cada > 1, `total_s` de cada etapa es una EXTRAPOLACIÓN:
-    media de las llamadas cronometradas x número total de llamadas.
+    Con sync_cada = 1 todo es exacto: la suma de etapas cuadra con el total (3c: -1,7 %). Con sync_cada > 1,
+    `total_s` de cada etapa es una EXTRAPOLACIÓN SESGADA al alza (3c: +37 % con N = 10), porque las llamadas
+    sincronizadas pierden el solapamiento CPU-GPU y las demás no (D20). Protocolo oficial:
+      1) desglose por etapa con sync_cada = 1 (distribución exacta de la ejecución instrumentada);
+      2) tiempo total REAL en una pasada aparte sin instrumentar (o con N grande, solo para el total).
+    La razón total(1) / total(2) es el coste de medir.
     Sin CUDA (p. ej. en un PC) no se sincroniza: solo se mide tiempo de CPU."""
 
     def __init__(self, fase, sync_cada=10):
@@ -713,11 +1391,14 @@ class Etapas:
         return [{"run_id": run_id, **f} for f in self.resumen()]
 
     def cuadre(self) -> dict:
-        """Suma de las etapas frente al tiempo de principio a fin (validación g)."""
+        """Suma de las etapas frente al tiempo de principio a fin (validación g).
+        Solo es comparable con sync_cada = 1 (D20): con N > 1 las llamadas sin sincronizar se solapan
+        CPU-GPU y la media de las sincronizadas sobreestima el total (medido en 3c: +37 % con N = 10)."""
         filas = [f for f in self.resumen() if f["etapa"] != ETAPA_TOTAL]
         suma = sum(f["total_s"] for f in filas)
         return {"suma_etapas_s": suma, "total_s": self.total_s,
-                "desviacion_pct": 100.0 * (suma - self.total_s) / self.total_s}
+                "desviacion_pct": 100.0 * (suma - self.total_s) / self.total_s,
+                "comparable": self.sync_cada == 1}
 
 
 def medir_etapas(fase, sync_cada=10) -> Etapas:
@@ -771,7 +1452,8 @@ def _cmd_demo_inferencia(args) -> int:
                 y = y @ w
 
     print(f"medir.py {VERSION} · demo-inferencia · batch={args.batch} d={args.d} capas={args.capas}")
-    print("  AVISO: demo. No es una medida válida: no se comprueba el perfil ni las condiciones (llega en 3d).")
+    if args.sin_verificar:
+        print("  AVISO: --sin-verificar: no se comprueba el perfil. El resultado saldrá INVALIDA (solo demo).")
 
     # 1) Por qué hay que sincronizar: 20 inferencias sin y con sincronización
     for _ in range(10):
@@ -792,7 +1474,19 @@ def _cmd_demo_inferencia(args) -> int:
     # 2) La medida
     ctx = ContextoMedida(fase="infer", modelo=f"demo_mlp_d{args.d}x{args.capas}", tamano_bc=None, kd=None,
                          runtime="pytorch", precision="fp32", batch=args.batch, repeticion=1, seed=args.seed)
-    r = medir_inferencia(infer, ctx, modo=args.modo, min_iter=args.min_iter, min_seg=args.min_seg)
+    r = medir_inferencia(infer, ctx, modo=args.modo, min_iter=args.min_iter, min_seg=args.min_seg,
+                         enfriar=not args.sin_enfriar, umbral_c=args.umbral,
+                         verificar_perfil=not args.sin_verificar, ruta_log=args.log)
+    _imprimir_resultado(r, args.batch)
+    return 0
+
+
+def _imprimir_resultado(r, batch):
+    """Resumen legible de un ResultadoMedicion."""
+    print(f"  ESTADO: {r.estado}" + (f"   error: {r.error}" if r.error else ""))
+    if r.perfil is not None:
+        print(f"  perfil: {r.perfil.cadena} (válido={r.perfil.valido}, sudo={r.perfil.sudo}, "
+              f"p_reposo={r.perfil.p_reposo_w} W)")
     if r.lat_media_ms is not None:
         print(f"  LATENCIA ({r.n_iter} iteraciones en {r.dur_lat_s:.1f} s): media {r.lat_media_ms:.3f} ms  "
               f"std {r.lat_std_ms:.3f}  p50 {r.lat_p50_ms:.3f}  p95 {r.lat_p95_ms:.3f}  "
@@ -800,11 +1494,41 @@ def _cmd_demo_inferencia(args) -> int:
         print(f"    control con perf_counter: p50 {r.lat_wall_p50_ms:.3f} ms  p99 {r.lat_wall_p99_ms:.3f} ms  "
               f"(sobrecoste p50 = {r.sobrecoste_wall_ms:+.3f} ms)")
     if r.throughput_mps is not None:
-        por_lat = f" | 1000·batch/lat_media = {1000 * args.batch / r.lat_media_ms:.1f}" if r.lat_media_ms else ""
+        por_lat = f" | 1000·batch/lat_media = {1000 * batch / r.lat_media_ms:.1f}" if r.lat_media_ms else ""
         print(f"  THROUGHPUT ({r.n_iter_thr} iteraciones en {r.dur_thr_s:.1f} s): "
               f"{r.throughput_mps:.1f} muestras/s{por_lat}")
+    if r.energia_mj is not None:
+        print(f"  ENERGÍA: ventana {r.t_energia[1] - r.t_energia[0]:.1f} s, cobertura {r.cobertura_energia:.3f}, "
+              f"E = {r.energia_mj / 1000:.2f} J, P media = {r.p_media_w:.3f} W (reposo {r.p_reposo_w} W)")
+        if r.energia_muestra_mj is not None:
+            neta = f"{r.energia_neta_muestra_mj:.4f}" if r.energia_neta_muestra_mj is not None else "-"
+            print(f"    por muestra: total {r.energia_muestra_mj:.4f} mJ | neta {neta} mJ")
+    if r.ram_pico_mb is not None:
+        print(f"  MEMORIA: RAM pico {r.ram_pico_mb:.0f} MB (antes de la ventana {r.ram_ini_mb:.0f}) | "
+              f"CUDA máx asignada {r.cuda_max_alloc_mb} MB | RSS pico del proceso {r.rss_pico_mb}")
+    print(f"  TEMPERATURA: inicio {r.temp_ini_c} °C (espera {r.espera_enfriamiento_s}) | máx {r.temp_max_c} °C | "
+          f"throttling={r.throttling} {r.motivos_throttling or ''} | huecos del sensor: {r.n_huecos}")
     print(f"  avisos: {r.avisos or 'ninguno'}")
-    return 0
+
+
+def _cmd_estado(args) -> int:
+    """Muestra qué perfil detecta medir.py y por qué (solo lee)."""
+    p = resolver_perfil(estricto=False)
+    print(f"medir.py {VERSION} · estado")
+    print(f"  perfil base: {p.base} | cadena: {p.cadena} | válido: {p.valido} | sudo: {p.sudo} | "
+          f"p_reposo: {p.p_reposo_w} W | cpu_cores: {p.cpu_cores()}")
+    for c in p.comprobaciones:
+        print(f"    [{'OK ' if c['ok'] else 'MAL'}] {c['campo']:45s} esperado={c['esperado']} efectivo={c['efectivo']}")
+    inv, av = comprobar_condiciones(p)
+    print(f"  condiciones: inválidas={inv or 'ninguna'} avisos={av or 'ninguno'}")
+    print(f"  temperatura máx. de las zonas: {_temp_max_zonas()} °C")
+    return 0 if p.valido and not inv else 1
+
+
+def _cmd_enfriar(args) -> int:
+    e = esperar_enfriamiento(args.umbral, args.timeout)
+    print(f"medir.py {VERSION} · enfriar -> {e}")
+    return 0 if e["ok"] else 1
 
 
 def _cmd_demo_etapas(args) -> int:
@@ -823,25 +1547,32 @@ def _cmd_demo_etapas(args) -> int:
         opt.step()
     torch.cuda.synchronize()
 
-    print(f"medir.py {VERSION} · demo-etapas · sync_cada={args.sync_cada} · {args.epocas} épocas x {args.pasos} pasos, batch {B}")
-    print("  AVISO: demo. No es una medida válida: no se comprueba el perfil ni las condiciones (llega en 3d).")
-    with Etapas("train", sync_cada=args.sync_cada) as et:
+    import contextlib
+
+    def bucle(et):
+        """Las épocas y pasos de juguete. et=None: sin cronometrar (pasada de tiempo real)."""
+        nada = contextlib.nullcontext()
+        e = (lambda n: et.etapa(n)) if et is not None else (lambda n: nada)
         for _ in range(args.epocas):
             for _ in range(args.pasos):
-                with et.etapa("carga_datos"):
+                with e("carga_datos"):
                     x = torch.randn(B, 2, 1024).cuda()           # datos aleatorios generados en CPU
                     y = torch.randn(B, 2, 1024).cuda()
-                with et.etapa("forward"):
+                with e("forward"):
                     perdida = crit(modelo(x), y)
-                with et.etapa("backward"):
+                with e("backward"):
                     opt.zero_grad(set_to_none=True)
                     perdida.backward()
-                with et.etapa("optim_step"):
+                with e("optim_step"):
                     opt.step()
-            with et.etapa("validacion"):
+            with e("validacion"):
                 with torch.no_grad():
                     for _ in range(20):
                         crit(modelo(x), y)
+
+    print(f"medir.py {VERSION} · demo-etapas · sync_cada={args.sync_cada} · {args.epocas} épocas x {args.pasos} pasos, batch {B}")
+    with Etapas("train", sync_cada=args.sync_cada) as et:
+        bucle(et)
     print(f"  {'etapa':26s} {'llamadas':>8s} {'n medidas':>9s} {'media ms':>9s} {'p50 ms':>8s} "
           f"{'p95 ms':>8s} {'total s':>8s} {'% total':>8s}")
     llam = et.llamadas()
@@ -850,8 +1581,29 @@ def _cmd_demo_etapas(args) -> int:
               f"{f['p95_ms']:8.3f} {f['total_s']:8.3f} {f['porcentaje_total']:8.1f}")
     c = et.cuadre()
     print(f"  suma de etapas {c['suma_etapas_s']:.3f} s frente a tiempo de principio a fin {c['total_s']:.3f} s "
-          f"-> desviación {c['desviacion_pct']:+.2f} %  ({'exacto' if args.sync_cada == 1 else 'total_s por etapa extrapolado'})")
+          f"-> desviación {c['desviacion_pct']:+.2f} %  "
+          f"({'exacto' if c['comparable'] else 'NO comparable con N>1: total_s extrapolado y sesgado, ver D20'})")
     print(f"  avisos: {et.avisos or 'ninguno'}")
+
+    if args.protocolo:
+        # D20: pasada 2 = tiempo real SIN cronometrar, dentro de una Ventana (energía, memoria, estado)
+        ctx = ContextoMedida(fase="train", modelo="demo_conv1d", tamano_bc=None, kd=None, runtime="pytorch",
+                             precision="fp32", batch=B, repeticion=1, seed=args.seed)
+        v = Ventana(ctx, enfriar=not args.sin_enfriar, umbral_c=args.umbral, verificar_perfil=not args.sin_verificar)
+        try:
+            with v:
+                t0 = time.monotonic()
+                bucle(None)
+                torch.cuda.synchronize()
+                t1 = time.monotonic()
+                v.ventana_energia, v.n_muestras = (t0, t1), args.epocas * args.pasos * B
+        except CondicionInvalida as e:
+            print(f"  ESTADO: INVALIDA:{';'.join(e.causas)} ({e.detalle})")
+            return 1
+        real = t1 - t0
+        print(f"  PASADA SIN CRONOMETRAR: {real:.3f} s. Coste de medir (con N={args.sync_cada}): "
+              f"x{et.total_s / real:.2f} ({100 * (et.total_s / real - 1):+.1f} %)")
+        _imprimir_resultado(v.resultado, B)
     return 0
 
 
@@ -871,12 +1623,25 @@ def main(argv=None) -> int:
     d.add_argument("--min-iter", type=int, default=500)
     d.add_argument("--min-seg", type=float, default=10.0)
     d.add_argument("--seed", type=int, default=123)
+    d.add_argument("--sin-verificar", action="store_true", help="no comprobar el perfil (resultado INVALIDA)")
+    d.add_argument("--sin-enfriar", action="store_true", help="no esperar a que la placa se enfríe")
+    d.add_argument("--umbral", type=float, default=50.0, help="°C: temperatura de salida del enfriamiento")
+    d.add_argument("--log", default=None, help="guardar el log crudo de tegrastats en esta ruta")
+    sub.add_parser("estado", help="perfil detectado y comprobaciones (solo lee)")
+    en = sub.add_parser("enfriar", help="espera a que la temperatura baje del umbral")
+    en.add_argument("--umbral", type=float, default=50.0)
+    en.add_argument("--timeout", type=float, default=600.0)
     e = sub.add_parser("demo-etapas", help="bucle de entrenamiento de juguete medido por etapas (necesita GPU)")
     e.add_argument("--sync-cada", type=int, default=10)
     e.add_argument("--epocas", type=int, default=2)
     e.add_argument("--pasos", type=int, default=300)
     e.add_argument("--batch", type=int, default=32)
     e.add_argument("--seed", type=int, default=123)
+    e.add_argument("--protocolo", action="store_true",
+                   help="D20: añade la pasada sin cronometrar dentro de una Ventana (energía, memoria, estado)")
+    e.add_argument("--sin-verificar", action="store_true", help="no comprobar el perfil (resultado INVALIDA)")
+    e.add_argument("--sin-enfriar", action="store_true")
+    e.add_argument("--umbral", type=float, default=50.0)
     a = ap.parse_args(argv)
     if a.cmd == "version":
         print(VERSION)
@@ -887,6 +1652,10 @@ def main(argv=None) -> int:
         return _cmd_demo_inferencia(a)
     if a.cmd == "demo-etapas":
         return _cmd_demo_etapas(a)
+    if a.cmd == "estado":
+        return _cmd_estado(a)
+    if a.cmd == "enfriar":
+        return _cmd_enfriar(a)
     return 2
 
 
