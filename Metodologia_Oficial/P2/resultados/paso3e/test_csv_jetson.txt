@@ -1,0 +1,30 @@
+test_cli_probar_csv (__main__.TestConcurrencia) ... ok
+test_varios_procesos_a_la_vez (__main__.TestConcurrencia) ... ok
+test_etapas_duplicadas_en_la_misma_llamada (__main__.TestEtapasYSesion) ... ok
+test_etapas_esquema_y_duplicados (__main__.TestEtapasYSesion) ... ok
+test_sesion (__main__.TestEtapasYSesion) ... ok
+test_cabecera_ajena_no_se_toca (__main__.TestMediciones) ... ok
+test_clave_desconocida (__main__.TestMediciones) ... ok
+test_crea_cabecera_y_directorio (__main__.TestMediciones) ... ok
+test_duplicado_ok_o_aviso_es_error (__main__.TestMediciones) ... ok
+test_duplicados_permitir (__main__.TestMediciones) ... ok
+test_error_con_comas_y_saltos_de_linea (__main__.TestMediciones) ... ok
+test_estado_y_fase_validos (__main__.TestMediciones) ... ok
+test_estados_validos (__main__.TestMediciones) ... ok
+test_fichero_truncado (__main__.TestMediciones) ... ok
+test_no_repite_cabecera (__main__.TestMediciones) ... ok
+test_none_y_nan_son_celdas_vacias_y_los_floats_van_y_vuelven (__main__.TestMediciones) ... ok
+test_tras_invalida_o_abortada_se_puede_repetir (__main__.TestMediciones) ... ok
+test_invalida_no_escribe_etapas (__main__.TestRegistrar) ... ok
+test_misma_medida_dos_veces_falla (__main__.TestRegistrar) ... ok
+test_ok_escribe_medicion_y_etapas (__main__.TestRegistrar) ... ok
+test_acepta_un_perfil (__main__.TestRunId) ... ok
+test_cada_campo_cambia_el_id (__main__.TestRunId) ... ok
+test_determinista_y_legible (__main__.TestRunId) ... ok
+test_modelo_con_caracteres_raros (__main__.TestRunId) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 8.052s
+
+OK
+test_csv.py P2-3e-v1 · medir.py P2-3e-v1

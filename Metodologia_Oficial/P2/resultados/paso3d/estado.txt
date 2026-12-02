@@ -1,0 +1,5 @@
+medir.py P2-3e-v1 · estado
+  perfil base: None | cadena: desconocido | válido: False | sudo: True | p_reposo: None W | cpu_cores: None
+    [MAL] perfil_base                                   esperado=alguno de perfiles.json efectivo=ninguno cuadra
+  condiciones: inválidas=['escritorio_activo'] avisos=ninguno
+  temperatura máx. de las zonas: 44.25 °C

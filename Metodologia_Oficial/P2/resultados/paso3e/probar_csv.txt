@@ -1,0 +1,3 @@
+medir.py P2-3e-v1 · probar-csv · 6 procesos x 100 filas en 5.49 s
+  códigos de salida: [0, 0, 0, 0, 0, 0] | filas leídas 600 de 600 | run_id únicos 600 | cabeceras 1
+  RESULTADO: OK
