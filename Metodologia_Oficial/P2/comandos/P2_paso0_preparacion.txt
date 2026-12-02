@@ -1,0 +1,55 @@
+EXP-P2 · Paso 0 · Preparación (hoy, en tu PC; mañana nada más empezar, en la Jetson)
+
+########## A) EN TU PC (hoy) ##########
+
+# 1) Crear la estructura de P2 y de las carpetas compartidas
+REPO=/home/abaran/TFG
+M=$REPO/Metodologia_Oficial
+mkdir -p "$M/P2/comandos" "$M/P2/resultados/validacion_p2" "$M/P2/resultados/tegrastats" "$M/P2/analisis" \
+         "$M/medicion/tests" "$M/resultados"
+
+# 2) Colocar los dos ficheros que te he pasado
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+[ -f "$DESC/PROMPT_P2.txt" ] && mv -v "$DESC/PROMPT_P2.txt" "$M/P2/"
+[ -f "$DESC/P2_paso0_preparacion.txt" ] && mv -v "$DESC/P2_paso0_preparacion.txt" "$M/P2/comandos/"
+
+# 3) git no guarda carpetas vacías: se marca cada una con un .gitkeep
+for d in P2/comandos P2/resultados/validacion_p2 P2/resultados/tegrastats P2/analisis medicion/tests resultados; do touch "$M/$d/.gitkeep"; done
+
+# 4) Comprobar que .gitignore existe en la raíz del repo (si no sale nada, avísame en la conversación de P2)
+cat "$REPO/.gitignore"
+
+# 5) Reunir en una carpeta los ficheros de P1 que hay que adjuntar en la nueva conversación
+ADJ="$HOME/adjuntos_P2"; mkdir -p "$ADJ"
+cp -v "$M/P2/PROMPT_P2.txt" \
+      "$M/P1/perfiles/perfiles.json" "$M/P1/perfiles/estado_MAXN.json" "$M/P1/perfiles/estado_7W.json" \
+      "$M/P1/perfiles/estado_NANO_EMU.json" "$M/P1/perfiles/set_profile.sh" "$M/P1/perfiles/restore.sh" \
+      "$M/P1/perfiles/estado_perfil.py" "$M/P1/resultados/reposo_resumen.csv" "$M/P1/resultados/reposo.csv" \
+      "$M/P1/analisis/EXP-P1_informe.md" "$ADJ/"
+cp -v "$(ls "$M"/P1/resultados/tegrastats/reposo_MAXN_r1_*.log | head -n 1)" "$ADJ/"
+cp -v "$(ls "$M"/P1/resultados/tegrastats/reposo_7W_r1_*.log | head -n 1)" "$ADJ/"
+ls -1 "$ADJ"    # deben salir 13 ficheros
+
+# 6) Subir
+cd "$REPO"
+git add Metodologia_Oficial/P2 Metodologia_Oficial/medicion Metodologia_Oficial/resultados
+git commit -m "EXP-P2: estructura, prompt y preparación"
+git push
+
+########## Cómo abrir la conversación de P2 (mañana) ##########
+# - Nueva conversación.
+# - Adjunta los 13 ficheros de ~/adjuntos_P2 (el inventario de P1 es opcional:
+#   Metodologia_Oficial/P1/resultados/inventario/inventario_EXP-P1_20261201_135828.txt).
+# - Como mensaje, pega el contenido completo de PROMPT_P2.txt (o escribe solo "Empieza la fase P2"
+#   si ya lo adjuntas).
+
+########## B) EN LA JETSON (mañana, antes del paso 1) ##########
+
+# 1) Traer la estructura nueva
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2) Comprobar que la placa está en su estado original (debe decir RESULTADO: VÁLIDO)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1 && bash perfiles/restore.sh | tail -n 3
+
+# 3) Comprobar que el escritorio sigue activo de momento (graphical.target); se apagará cuando P2 lo pida para medir
+systemctl get-default

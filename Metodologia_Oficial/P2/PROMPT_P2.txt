@@ -1,0 +1,178 @@
+=== CONTEXTO COMÚN DEL PROYECTO (actualizado tras EXP-P1, 2026-12-01) ===
+
+Soy estudiante de Ingeniería Informática de Gestión y Sistemas de Información (EHU). Mi TFG: "Optimización de Modelos de Inteligencia Artificial en NVIDIA Jetson Orin Nano". Esta conversación es UNA fase de una campaña de experimentos; las demás fases se hacen en otras conversaciones y se conectan solo mediante ficheros con nombres y formatos fijos.
+
+PREGUNTA DE INVESTIGACIÓN
+Cómo cambian la latencia, la energía, la memoria y la calidad de un modelo de denoising y de sus versiones optimizadas (Knowledge Distillation, TensorRT FP16/INT8) cuando la Jetson funciona con perfiles de hardware más bajos. Se miden ENTRENAMIENTO e INFERENCIA en la Jetson, diferenciados, y cada uno por etapa, por fase completa y de principio a fin.
+
+TAREA
+Regresión (denoising), no clasificación: el modelo recibe una señal con ruido y debe devolver la señal limpia. Datos sintéticos propios generados con semilla: señales I/Q de 1024 muestras tras un canal multitrayecto, más ruido AWGN con SNR entre 0 y 20 dB. Modelos: UNet 1D de ancho configurable (un teacher y dos students, cada student con y sin KD), más un filtro clásico sin red como referencia. El TFG de un compañero (Unai, KD y cuantización en denoising) es solo referencia metodológica: no se usan sus datos ni sus modelos.
+
+HARDWARE Y SOFTWARE (verificado en EXP-P1, 2026-12-01)
+- Jetson Orin Nano Engineering Reference Developer Kit Super (nvpmodel_p3767_0003_super.conf), arranque desde microSD.
+- 8 GB LPDDR5 compartida (7619 MB visibles); EMC 204/665,6/2133/3199 MHz; zram 4 x 952,5 MB.
+- CPU 6x Cortex-A78AE (policies cpu0-3 y cpu4-5), 115,2-1728 MHz.
+- GPU Ampere ga10b CC 8.7, 4 TPC/8 SM/1024 núcleos CUDA/32 Tensor Cores (7W y NANO_EMU: 2 TPC); 306-1020 MHz.
+- Sensor INA3221: VDD_IN (módulo, NO incluye ventilador ni placa portadora), VDD_CPU_GPU_CV, VDD_SOC.
+- Ubuntu 22.04.5, kernel 5.15.148-tegra, L4T R36.4.7 (rama JetPack 6.2.1), CUDA 12.6 (V12.6.68), cuDNN 9.3.0.75,
+  TensorRT 10.3.0.30, PyTorch 2.5.0a0+872d972e41.nv24.08, Python 3.10.12, NumPy 1.26.4. cgroups v2, Docker 29.9.3.
+  onnx y onnxruntime NO instalados.
+- 108 paquetes NVIDIA congelados (apt-mark hold) y actualizaciones automáticas desactivadas durante toda la campaña.
+  No ejecutar apt upgrade ni pip install --upgrade de torch/tensorrt (L4T R36.4.7 tiene un fallo conocido tras actualizar paquetes).
+
+PERFILES DE HARDWARE ("perfiles bajos")
+- Menos potencia: MAXN (nvpmodel ID 2), 25W (ID 1), 15W (ID 0), 7W (ID 3), todos con jetson_clocks, y NANO_EMU = 7W + EMC limitado a 665,6 MHz por sysfs. NANO_EMU NO emula la Jetson Nano: es "7W con el ancho de banda de memoria limitado al nivel de la Nano" (difiere de 7W solo en la memoria; verificado en P1).
+- Se aplican y verifican con P1/perfiles/set_profile.sh <PERFIL> (lee P1/perfiles/perfiles.json, deja P1/perfiles/estado_<PERFIL>.json) y se deshacen con P1/perfiles/restore.sh. El estado efectivo se lee con P1/perfiles/estado_perfil.py.
+- Grupos por TPC: {7W, NANO_EMU} (2 TPC) y {MAXN, 25W, 15W} (4 TPC). Cambiar de grupo exige reiniciar: sudo nvpmodel -m <ID> y escribir YES (un sudo reboot sin más NO cambia el modo). Dentro de un grupo no hace falta reiniciar. Toda campaña de medidas se agrupa por TPC.
+- Menos CPU y RAM asignadas, combinables encima de cada modo: núcleos desactivados, taskset, cgroups v2 con systemd-run (Docker solo para validar) y límite de memoria GPU (set_per_process_memory_fraction en PyTorch, límite de pool en TensorRT). Con cgroups de memoria, poner también el swap a 0 (MemorySwapMax=0), porque hay zram.
+- Runtimes: PyTorch y TensorRT. No hay presupuesto de latencia ni de potencia fijado: nunca afirmar "tiempo real".
+
+CONDICIONES DE MEDIDA (obligatorias desde P1; si no se cumplen, la resta del reposo no es válida)
+- jetson_clocks activo, ventilador fijo (nvfancontrol parado, zona térmica tj-thermal desactivada, pwm1=255): lo hace set_profile.sh.
+- SIN escritorio gráfico (sudo systemctl set-default multi-user.target + reinicio; deshacer con graphical.target). Con escritorio la RAM usada sube de ~475 MB a ~1,6 GB.
+- Potencia en reposo por perfil: P1/resultados/reposo_resumen.csv (columna VDD_IN_media_mw, media de 3 repeticiones). Con esas condiciones, VDD_IN en reposo va de ~5,1 W (NANO_EMU) a ~7,5 W (MAXN).
+- tegrastats a 100 ms da ~9,2 muestras/s efectivas (no 10) y su reloj tiene resolución de 1 s.
+- Con la zona tj-thermal desactivada, vigilar la temperatura en cargas largas (las otras 7 zonas mantienen el apagado crítico a 104,5 °C).
+- Anotar la temperatura ambiente al inicio de cada sesión (no se registró en P1; es una amenaza a la validez).
+
+ESTRUCTURA DEL REPOSITORIO (real; sustituye a "tfg_jetson")
+- Repo en el PC: /home/abaran/TFG    ·    Repo en la Jetson: ~/ABARAN/TFG-GIT/TFG-ABARAN
+- Dentro: Metodologia_Oficial/ (con "M" y "O" MAYÚSCULAS; en Linux metodologia_oficial es OTRA carpeta).
+    Metodologia_Oficial/P1/              (cerrada: perfiles/, resultados/, analisis/)
+    Metodologia_Oficial/medicion/        (compartido, lo crea P2: medir.py, README.md, tests/)
+    Metodologia_Oficial/resultados/      (compartido: mediciones.csv, etapas.csv, sesiones.csv)
+    Metodologia_Oficial/P<N>/            (cada fase: comandos/, resultados/, analisis/ y lo propio de la fase)
+- Los scripts calculan sus rutas relativas a su propia ubicación (nunca rutas absolutas).
+- .gitignore en la raíz del repo: revisar que excluye engines (*.engine, *.plan) y datos regenerables en la nueva estructura.
+
+CONVENCIONES OBLIGATORIAS
+- Toda medición REAL se añade a Metodologia_Oficial/resultados/mediciones.csv con estas columnas exactas:
+  run_id,timestamp,perfil,fase,nvpmodel_id,cpu_cores,cpu_mhz,gpu_mhz,emc_mhz,modelo,tamano_bc,kd,runtime,precision,batch,repeticion,seed,n_iter,lat_media_ms,lat_std_ms,lat_p50_ms,lat_p95_ms,lat_p99_ms,throughput_mps,p_media_w,p_reposo_w,energia_muestra_mj,energia_neta_muestra_mj,ram_pico_mb,cuda_max_alloc_mb,engine_mb,temp_ini_c,temp_max_c,throttling,estado,error
+- fase = train o infer. El desglose por etapas va en Metodologia_Oficial/resultados/etapas.csv: run_id,fase,etapa,n,media_ms,p50_ms,p95_ms,total_s,porcentaje_total.
+- Las pruebas y validaciones NO escriben en esos CSV: usan su propio CSV dentro de su fase (p. ej. P2/resultados/validacion_p2/).
+- El campo perfil codifica también las restricciones, p. ej. "7W|cores=4|mem=2g|gpufrac=0.5".
+- p_reposo_w sale de P1/resultados/reposo_resumen.csv; cpu_cores, cpu_mhz, gpu_mhz, emc_mhz y nvpmodel_id de P1/perfiles/perfiles.json, comprobados con el estado efectivo.
+- Semillas fijas y registradas. Dataset de test único (SHA-256 en datos/hashes.txt).
+- Latencia en GPU: CUDA events o perf_counter con torch.cuda.synchronize(); 50 iteraciones de calentamiento; percentiles, no solo media.
+- Energía: potencia VDD_IN de tegrastats muestreada durante toda la ventana de medida (>= 10 s). Nunca una lectura suelta ni un voltaje supuesto.
+- La calibración INT8 usa datos de train; el test nunca se usa para ajustar nada.
+- Ningún número se escribe a mano en tablas, gráficos ni informes: todo sale de los CSV mediante scripts (los informes finales se generan con un script).
+
+FORMA DE TRABAJO (cómo trabajo yo; respétalo en cada paso)
+- Tú no puedes ejecutar nada en la Jetson: yo ejecuto y te paso la salida (normalmente adjuntando el fichero que la guarda). Trabaja paso a paso y espera mi salida antes de seguir. Si un paso se atasca, adelanta en paralelo los pasos que no dependan de él.
+- Al empezar cada paso indica "Paso X de N" y qué queda.
+- FICHEROS: me los das SUELTOS (nunca en zip) y para cada uno su ruta exacta dentro de Metodologia_Oficial/ (nuevo o sustituye). Contenido siempre COMPLETO. Pon un marcador de versión en los scripts (p. ej. VERSION="P2-3a-v1") que el fichero de comandos compruebe con grep.
+- COMANDOS: un fichero Metodologia_Oficial/P<N>/comandos/P<N>_paso<M>_<descripcion>.txt con DOS partes:
+  A) EN TU PC: mover lo descargado a su sitio y subirlo. Plantilla:
+     REPO=/home/abaran/TFG
+     DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+     mkdir -p <carpetas destino>
+     [ -f "$DESC/<fichero>" ] && mv -v "$DESC/<fichero>" "$REPO/Metodologia_Oficial/<ruta>/"
+     cd "$REPO" && git add <rutas> && git commit -m "<mensaje>" && git push
+  B) EN LA JETSON: empieza por
+     cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+     luego un comando de comprobación de que los ficheros nuevos han llegado (ls + grep del marcador de versión) con "si falla, PARA",
+     y después los comandos numerados, cada uno con una línea # antes que explique qué hace. Sin pasos interactivos ocultos.
+     Termina subiendo los resultados (git add/commit/push) y diciendo exactamente qué fichero debo adjuntarte.
+- Las salidas importantes se guardan con tee en ficheros dentro de resultados/ de la fase, para adjuntarlas y subirlas.
+- Las medidas se hacen SIN escritorio (consola de texto, sin SSH): los comandos deben ser cortos; usa lanzadores que al terminar impriman el siguiente comando exacto. Si un paso exige reinicio, dilo y da el comando exacto para después.
+- Si descargo un fichero que ya tenía, el navegador lo renombra con "(1)": recuérdamelo cuando sustituyas ficheros.
+- Mantén una bitácora del experimento (Metodologia_Oficial/P<N>/analisis/EXP-P<N>_bitacora.md) con datos [V] verificados, [E] estimaciones, [I] inferencias, decisiones numeradas (D1, D2…) y pendientes; actualízala en cada paso: es la base del informe final.
+- Explicaciones: cuando te pida "para tontos", explícalo sin jerga y con una analogía.
+
+REGLAS PARA TI (CLAUDE)
+- Código completo y ejecutable, comentarios en español, argparse, sin rutas absolutas fijas.
+- Si una decisión depende de algo que no sabes de mi entorno, dame el comando para comprobarlo antes de asumirlo.
+- Distingue datos verificados (salidas que te he pegado), estimaciones e inferencias. No inventes resultados ni valores.
+- Si ves un error metodológico en lo que pido, dímelo antes de implementarlo.
+- Antes de cualquier comando que modifique el sistema (sysfs, nvpmodel, ficheros de /etc, sudoers, systemd), avisa de qué cambia y cómo deshacerlo.
+- Cuando algo falle, diagnostica la causa con datos antes de proponer un arreglo.
+=== FIN DEL CONTEXTO COMÚN ===
+
+
+=== FASE P2 — LIBRERÍA COMÚN DE MEDICIÓN ===
+
+0. TÍTULO Y MODO DE TRABAJO
+- Empieza poniendo un título formal al experimento, apto para la memoria (algo como "Experimento 2: Diseño y validación de la instrumentación de medida de latencia, energía y memoria en la Jetson Orin Nano"), con un identificador corto (EXP-P2). Úsalo en ficheros, logs y en el informe final.
+- Quiero aprender, no solo ejecutar. No soy experto en sistemas embebidos ni en redes neuronales y en la defensa tengo que argumentar con criterio propio. En CADA paso incluye, de forma concisa:
+  a) Qué hacemos y para qué sirve dentro del TFG.
+  b) El concepto de fondo explicado desde cero, con una analogía si ayuda. Como mínimo, a lo largo de la fase: ejecución asíncrona CPU-GPU y por qué hay que sincronizar; CUDA events; calentamiento (inicialización perezosa, autoajuste de cuDNN, cachés); media frente a percentiles y por qué importan p95/p99; latencia frente a throughput y el papel del batch; potencia frente a energía; integración trapezoidal; energía neta frente a total; frecuencia de muestreo y duración mínima de la ventana; memoria unificada CPU/GPU (RSS, memoria reservada y asignada por PyTorch, RAM del sistema); throttling térmico; el "efecto observador" (medir altera lo medido).
+  c) Qué hace cada comando o bloque de código, línea a línea cuando no sea obvio.
+  d) Qué resultado esperar y cómo saber si algo ha ido mal.
+  e) 1 o 2 preguntas que podría hacerme el tribunal sobre ese paso, con una respuesta modelo breve.
+- Sé eficaz: un paso cada vez, sin relleno. Las explicaciones van separadas del código y de los comandos.
+
+1. OBJETIVO DE LA FASE
+Construir y validar UN único módulo, Metodologia_Oficial/medicion/medir.py, que usarán todas las fases que miden (P3 a P8), para que todas las cifras del TFG se obtengan con el mismo método y sean comparables. Si la instrumentación falla, todos los resultados posteriores fallan con ella: esta fase demuestra que el instrumento de medida es fiable.
+
+2. MATERIAL QUE TE PASO (salida de P1, adjunto)
+- P1/perfiles/perfiles.json, estado_MAXN.json, estado_7W.json, estado_NANO_EMU.json
+- P1/perfiles/set_profile.sh, restore.sh, estado_perfil.py (medir.py debe REUTILIZAR el método de estado_perfil.py para leer el estado efectivo, no reinventarlo)
+- P1/resultados/reposo_resumen.csv y reposo.csv
+- Dos logs reales de tegrastats a 100 ms de P1: reposo_MAXN_r1_*.log y reposo_7W_r1_*.log (formato real de MI placa)
+- P1/analisis/EXP-P1_informe.md (informe completo de P1) y, si hace falta, el inventario del entorno
+
+3. PASOS
+Paso 1 — Datos reales del entorno. Los logs de tegrastats de P1 ya dan el formato real en MAXN y 7W: analízalos primero y dime qué campos hay exactamente y su formato. Dame solo los comandos que falten:
+- ¿tegrastats da los raíles VDD_* SIN sudo? (en P1 siempre se usó con sudo). Esto decide cómo lo lanza medir.py.
+- localizar los nodos sysfs del sensor INA3221 con sus etiquetas (in*_label, in*_input, curr*_input, power*_input si existen) y su resolución/unidades;
+- qué lecturas del estado efectivo exigen sudo (debugfs del EMC, nvpmodel -q, jetson_clocks --show);
+- comprobar que PyTorch ve la GPU y la versión de TensorRT para Python (y que pycuda o cuda-python existe o no, para TensorRT).
+Espera mi salida.
+
+Paso 2 — Diseño de la API antes de programar. Propón la interfaz de medir.py (clases, funciones, parámetros, qué devuelve cada una) y un ejemplo de uso para inferencia y otro para entrenamiento. Espera mi visto bueno. Debe incluir como mínimo:
+- TegrastatsSampler: lanza tegrastats en segundo plano, guarda el log crudo y una lista de muestras con marca de tiempo monotónica tomada al leer cada línea (el reloj de tegrastats tiene resolución de segundos y no sirve para alinear). Debe tolerar ~9,2 muestras/s y detectar huecos.
+- medir_inferencia(infer_fn, batch, ...): infer_fn ejecuta una inferencia de un batch ya preparado; vale igual para PyTorch y TensorRT. Dos modos: "latencia" (sincroniza y cronometra cada iteración con CUDA events) y "throughput" (sincroniza solo al final). 50 iteraciones de calentamiento; después itera hasta cumplir a la vez >= 500 iteraciones y >= 10 s.
+- medir_etapas: un context manager etapa("forward") que cronometra etapas de entrenamiento (carga_datos, forward, forward_teacher, backward, optim_step, validacion) y de inferencia (preproceso, inferencia, postproceso), con sincronización CUDA en las fronteras solo en 1 de cada N pasos (N configurable), más el tiempo de principio a fin.
+- Energía: integral trapezoidal de VDD_IN en la ventana exacta de medida; energía por muestra total y neta (restando la potencia en reposo del perfil, leída de P1/resultados/reposo_resumen.csv).
+- Memoria: pico de RAM del sistema (tegrastats), RSS del proceso y torch.cuda.max_memory_allocated cuando aplique.
+- Estado: lectura del estado efectivo del perfil con el método de estado_perfil.py. ATENCIÓN: set_profile.sh se ejecuta en otro proceso y NO puede dejar una variable de entorno para comandos posteriores. Por tanto: perfil base = el estado_<PERFIL>.json válido más reciente, comprobado contra el estado efectivo; la cadena completa con restricciones viene de TFG_PERFIL cuando el lanzador la pone en la misma línea (TFG_PERFIL="7W|cores=4" python3 ...). Si TFG_PERFIL y el estado efectivo no cuadran, error. Fracción de memoria GPU de TFG_GPU_FRAC; si existe, se aplica con set_per_process_memory_fraction.
+- Comprobación de condiciones de medida (escritorio inactivo, zona tj-thermal desactivada, ventilador a 255, jetson_clocks): si no se cumplen, se marca en "estado" y se avisa.
+- Acceso a lo que exige sudo: propón cómo hacerlo sin ejecutar Python como root y sin depender de que la contraseña de sudo siga en caché (dura 15 min y un entrenamiento dura más). Opción a valorar: regla sudoers NOPASSWD limitada a comandos concretos (reversible). Explica riesgos y cómo deshacerlo.
+- esperar_enfriamiento(umbral_c=50, timeout_s): espera a que CPU y GPU bajen del umbral y registra la temperatura inicial (en P1 el reposo estaba en 37-42 °C).
+- Detección de throttling: frecuencia de CPU o GPU por debajo de la esperada en perfiles.json, o temperatura > 85 °C, durante la ventana. Además, parada de seguridad si la temperatura supera un umbral (p. ej. 95 °C), porque la zona tj-thermal está desactivada.
+- escribir_medicion() y escribir_etapas(): añaden filas con el esquema EXACTO del contexto común, crean la cabecera si el fichero no existe y no corrompen el CSV si dos procesos escriben a la vez. run_id determinista a partir de perfil, fase, modelo, runtime, precisión, batch y repetición. Ruta del CSV configurable (las validaciones escriben en su propio CSV).
+
+Paso 3 — Implementación por partes, cada una con su prueba:
+3a. TegrastatsSampler con tests/test_parser.py, probado contra los logs reales de P1 (y los del paso 1 si los hay). Los tests que no necesitan GPU deben poder ejecutarse también en mi PC.
+3b. medir_inferencia.
+3c. medir_etapas.
+3d. Energía, memoria, estado, enfriamiento y throttling.
+3e. Escritura de CSV.
+Un fichero de comandos por parte. No pases a la siguiente sin mi salida.
+
+Paso 4 — Validación del instrumento (script medicion/validar_p2.py, resultados en P2/resultados/validacion_p2/):
+Organiza las pruebas por grupo de TPC para hacer un solo cambio de grupo (MAXN -> 7W o al revés) y dame un lanzador por bloque que al terminar diga el siguiente comando, como en P1.
+a) Repetibilidad: carga sintética fija en GPU (multiplicación de matrices de tamaño fijo) medida 5 veces en MAXN; coeficiente de variación de la latencia < 5 %.
+b) Sensibilidad: la misma carga en 7W debe ser más lenta y consumir menos potencia que en MAXN. Si no, algo está mal. (7W y MAXN son de grupos distintos: exige reinicio.)
+c) Coherencia de la energía: medir la carga con 2 duraciones (p. ej. 10 s y 30 s); la energía por muestra debe coincidir (±5 %) y la energía neta debe salir positiva.
+d) Contraste del sensor: VDD_IN de tegrastats frente a lectura directa del INA3221 en sysfs en la misma ventana. Explica qué mide cada raíl.
+e) Efecto observador: latencia de la carga con y sin TegrastatsSampler activo, y con sincronización por etapa en todos los pasos frente a 1 de cada N.
+f) Modo latencia frente a modo throughput con batch 1 y batch 32: explica la diferencia.
+g) Etapas: un bucle de entrenamiento de juguete (red Conv1d pequeña con datos aleatorios, 2 épocas) medido con medir_etapas; la suma de etapas debe cuadrar con el total (±5 %).
+Todo sin escritorio y con las condiciones de medida de P1. Anota la temperatura ambiente al empezar.
+
+Paso 5 — Documentación: medicion/README.md (cómo usar medir.py con ejemplos de inferencia y de entrenamiento, y las condiciones de medida obligatorias) y P2/resultados/validacion_p2/validacion_p2.md con los resultados de cada prueba, generados por script solo a partir de mis salidas.
+
+4. CRITERIOS DE ACEPTACIÓN
+- Las 7 validaciones del paso 4 pasan, o el fallo está explicado y corregido.
+- mediciones.csv y etapas.csv cumplen exactamente el esquema del contexto común.
+- El coste de medir (efecto observador) está cuantificado y es menor del 5 % en latencia con la configuración por defecto.
+
+5. ENTREGABLES PARA P3 A P8
+Metodologia_Oficial/medicion/medir.py, medicion/README.md, medicion/tests/test_parser.py, medicion/validar_p2.py, P2/resultados/validacion_p2/ y el valor por defecto de N (sincronización por etapa) justificado. Además: cómo lanzar una medida desde consola sin escritorio (plantilla de comandos para P3-P8).
+
+6. INFORME FINAL
+Al terminar te pediré: "Genera el informe de resultados de EXP-P2". Genéralo con un script (P2/analisis/generar_informe_p2.py) que lea los CSV, y entrégalo como P2/analisis/EXP-P2_informe.md. Debe servirme para la memoria y para la defensa, y contener:
+1. Título e identificador del experimento.
+2. Objetivo y su papel dentro del TFG (por qué la medida necesita validarse antes de usarla).
+3. Entorno exacto.
+4. Metodología: diseño de la librería y decisiones justificadas (CUDA events frente a time.time, calentamiento de 50 iteraciones, ventana >= 10 s y >= 500 iteraciones, muestreo a 100 ms, marca de tiempo monotónica, integración trapezoidal, energía neta, sincronización 1 de cada N, modos latencia y throughput).
+5. Resultados de las 7 validaciones, en tablas construidas SOLO con las salidas que te haya pegado, con unidades.
+6. Interpretación: qué garantizan estas validaciones sobre las mediciones futuras y qué no.
+7. Limitaciones y amenazas a la validez (resolución del sensor, el sensor mide el módulo y no el kit, efecto observador residual, muestreo de 100 ms frente a inferencias de milisegundos).
+8. Preguntas probables del tribunal con respuestas argumentadas.
+9. Glosario de los conceptos usados.
+10. Ficheros generados y cómo los usan las fases siguientes.
+Si falta algún dato para el informe, dime cuál en vez de inventarlo.
+=== FIN DE LA FASE P2 ===
