@@ -165,7 +165,7 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 4c Reposo propio + medir_entrenamiento | **hecho** (h FALLA_EXPLICADA, g2/c/f PASAN) | `P2-4c-v1` |
 | 4d Bloque MAXN (a, b, h) | **hecho** (a PASA, b PASA, h FALLA_EXPLICADA) | `P2-4c-v1` |
 | 4e Restore | **hecho** (estado RESTAURADO VÁLIDO: modo 7W original, ventilador auto) | - |
-| 5 README + validacion_p2.md | entregado; pendiente de ejecutar en el PC | `P2-5b-v1` |
+| 5 README + validacion_p2.md | generado; v2 corrige formato (b una fila, abs()) y añade avisos | `P2-5b-v2` |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -240,3 +240,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - D36: `validacion_p2.md` incluye una sección "Valores por defecto" calculada desde los JSON (min_calent_s, desfase_s, sync_cada, reposo propio, observador).
 - Resumen de las 7+2 validaciones: a PASA (MAXN), b PASA, c PASA, d PASA, e1 PASA, e2 PASA (default N=1 por D31), f PASA, g PASA, d2 PASA (criterio corregido), h FALLA_EXPLICADA en 7W y MAXN. Extra g2 PASA.
 - Pendiente: informe final (solo si el alumno lo pide), P-2 (.gitignore), P-4 (termómetro), P-5 (RESULTADO de restore.sh de P1).
+
+## Revisión de validacion_p2.md (16:27)
+- [V] Las 5 sesiones de validación tienen la temperatura ambiente VACÍA: el lanzador pidió el dato y se aceptó ENTER. No se puede reconstruir; se declara como limitación (criterio del enunciado "anotando la temperatura ambiente" NO cumplido en P2). Para P3-P8: no pulsar ENTER vacío.
+- [I] `git_sucio` = * en 4 de 5 sesiones: probable `__pycache__`/`.pyc` versionados dentro de `medicion/` (P-2). Comprobar con `git ls-files | grep -c pycache`.
+- [V] e1, e2, g, d se midieron con medir.py P2-4b-v1; h, c, f, g2, a, b con P2-4c-v1. Los cambios posteriores (calentamiento por tiempo, reposo propio, sync_cada por defecto) no afectan a e1/e2/g/d [I]: e1 mide latencia, e2 y g fijan N explícito, d no usa energía neta. Informe v2 lista las versiones.
+- Informe v2: b en una sola fila del resumen; criterios sin barras verticales; valores por defecto leídos del código (inspect), no escritos a mano; aviso si falta la temperatura ambiente.

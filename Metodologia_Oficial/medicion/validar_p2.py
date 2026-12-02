@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-5b-v1")
+EXP-P2 · medicion/validar_p2.py   (VERSION_VALIDAR = "P2-5b-v2")
 
 Validación del instrumento de medida (medir.py). Pruebas del enunciado a-g más d2 (respuesta a escalón del
 sensor) y h (reposo frente a P1). Se ejecutan POR BLOQUES de grupo de TPC (un solo cambio de grupo):
@@ -17,10 +17,12 @@ Salidas en P2/resultados/validacion_p2/ (nunca en resultados/mediciones.csv):
   <prueba>_<perfil>.json  mediciones_validacion.csv  etapas_validacion.csv  sesiones_validacion.csv  validacion_p2.md
 """
 import argparse
+import inspect
 import json
 import math
 import os
 import random
+import re
 import statistics
 import sys
 import threading
@@ -29,7 +31,7 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
-VERSION_VALIDAR = "P2-5b-v1"
+VERSION_VALIDAR = "P2-5b-v2"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import medir  # noqa: E402
 
@@ -338,7 +340,7 @@ def _reposo(perfil, etiqueta, con_lector=False, seg_total=70.0, descarte=10.0):
 
 def prueba_h(perfil):
     res = nueva("h", perfil, "Reposo medido con medir.py frente al reposo de P1",
-                "|P_reposo(medir.py, sin hilos extra) - P_reposo(P1)| <= 1 % de P1 (media de dos ventanas de 60 s, sin carga)")
+                "abs(P_reposo(medir.py, sin hilos extra) - P_reposo(P1)) <= 1 % de P1 (media de dos ventanas de 60 s, sin carga)")
     exigir_perfil(perfil)
     ref = medir._p_reposo_w(perfil)               # SIEMPRE el de P1 (no el propio, que es lo que esta prueba produce)
     # A1 y A2 = configuración por defecto; B = con un hilo que lee el INA3221 por sysfs cada 5 ms (como en d2 y d)
@@ -770,7 +772,7 @@ def prueba_f(perfil):
 # =============================================================================
 def prueba_g(perfil):
     res = nueva("g", perfil, "Etapas: la suma de etapas cuadra con el tiempo total",
-                "Con sync_cada = 1, |suma de etapas - total| <= 5 % del total, en las 3 repeticiones")
+                "Con sync_cada = 1, abs(suma de etapas - total) <= 5 % del total, en las 3 repeticiones")
     exigir_perfil(perfil)
     bucle = _toy()
     desvs, filas, primera = [], [], None
@@ -920,20 +922,23 @@ def _valores_por_defecto(resultados):
     """Sección con los valores por defecto de medir.py y los números (de los JSON) que los justifican."""
     r = {(x["id"], x["perfil"]): x for x in resultados}
     L = ["## Valores por defecto fijados por la validación", "", "| parámetro | valor | evidencia (de los resultados) |", "|---|---|---|"]
+    cal = inspect.signature(medir.medir_inferencia).parameters["min_calent_s"].default
+    nd = inspect.signature(medir.Etapas.__init__).parameters["sync_cada"].default
     d2 = r.get(("d2", "7W"))
     if d2:
         dd = d2["datos"]
         pre = dd.get("error_preroll_pct", {})
         e0, e15, e3 = pre.get("0.0"), pre.get("1.5"), pre.get("3.0")
-        L.append(f"| `min_calent_s` | 3,0 s | retardo del sensor tau50 = {f(dd['tau50_tegrastats_mediana_s'])} s; error de energía de una ventana "
+        L.append(f"| `min_calent_s` | {cal} s | retardo del sensor tau50 = {f(dd['tau50_tegrastats_mediana_s'])} s; error de energía de una ventana "
                  f"que empieza al encender la carga {f(e0, 2)} %, tras 1,5 s de carga {f(e15, 2)} %, tras 3 s {f(e3, 2)} % |")
-        L.append(f"| `desfase_s` | 0 | el mejor desfase ({f(dd['desfase_recomendado_s'], 2)} s) solo reduce el error de {f(dd['error_sin_desfase_pct'], 2)} % "
+        L.append(f"| `desfase_s` | {medir.DESFASE_S_DEFECTO} | el mejor desfase ({f(dd['desfase_recomendado_s'], 2)} s) solo reduce el error de {f(dd['error_sin_desfase_pct'], 2)} % "
                  f"a {f(dd['error_con_desfase_pct'], 2)} %: no corrige; lo corrige el calentamiento |")
     e2 = r.get(("e2", "7W"))
     if e2:
         c, dv = e2["datos"]["coste_pct"], e2["datos"]["desviacion_cuadre_pct"]
-        L.append(f"| `Etapas(sync_cada)` | 1 | N=1: coste {f(c['1'], 1)} % y suma de etapas {f(dv['1'], 1)} % del total; N=20: coste {f(c['20'], 1)} % "
-                 f"pero suma {f(dv['20'], 1)} % (sesgada). El coste de N=1 no contamina porque el tiempo y la energía reales se miden en otra pasada (D20) |")
+        L.append(f"| `Etapas(sync_cada)` | {nd} | N=1: coste {f(c['1'], 1)} % y suma de etapas {f(dv['1'], 1)} % del total; N=20: coste {f(c['20'], 1)} % "
+                 f"pero suma {f(dv['20'], 1)} % (sesgada). El coste de N=1 no contamina porque el tiempo y la energía reales se miden en otra pasada (D20). "
+                 f"e2 propone N={e2['datos']['N_recomendado']} solo por coste; se descarta por el sesgo |")
     hs = [r[k] for k in (("h", "7W"), ("h", "MAXN")) if k in r]
     if hs:
         txt = "; ".join(f"{x['perfil']}: {f(x['datos']['p_a_w'], 3)} W frente a {f(x['datos']['p_p1_w'], 3)} W de P1 ({f(x['datos']['dif_pct'], 2)} %)" for x in hs)
@@ -965,13 +970,28 @@ def generar_informe(dir_sal=None):
         for s in filas:
             L.append(f"| {s['sesion_id']} | {s['perfil']} | {s['temp_ambiente_c'] or '-'} | {s['escritorio']} | {s['git_commit']}{'*' if s['git_sucio'] == '1' else ''} | "
                      f"{s['kernel']} | {s['torch']} | {s['notas']} |")
-        L += ["", "`*` = había cambios sin subir en `medicion/` al empezar.", ""]
+        L += ["", "`*` = había cambios sin subir en `medicion/` al empezar."]
+        if filas and not any(s["temp_ambiente_c"] for s in filas):
+            L += ["", "**AVISO: la temperatura ambiente no se registró en ninguna sesión.**"]
+        L.append("")
+    vers = sorted({r["medir"] for r in resultados})
+    L += [f"Versiones de `medir.py` con las que se midieron las pruebas: {', '.join(vers)}.", ""]
+    if cb:                                              # b es una comparación entre perfiles: un veredicto único
+        for r in resultados:
+            if r["id"] == "b":
+                r["veredicto"] = cb["veredicto"]
     L += ["## Resumen", "", "| prueba | perfil | veredicto | criterio |", "|---|---|---|---|"]
+    b_puesta = False
     for r in resultados:
-        v = r["veredicto"]
         if r["id"] == "b" and cb:
-            v = cb["veredicto"] + " (7W frente a MAXN)"
-        L.append(f"| {r['id']} · {r['titulo']} | {r['perfil']} | **{v}** | {r['criterio'].replace('|', '/')} |")
+            if b_puesta:
+                continue
+            b_puesta = True
+            perfil = "7W y MAXN"
+        else:
+            perfil = r["perfil"]
+        crit = re.sub(r"\|([^|]+)\|", r"abs(\1)", r["criterio"])
+        L.append(f"| {r['id']} · {r['titulo']} | {perfil} | **{r['veredicto']}** | {crit} |")
     L.append("")
     if cb:
         L += _tabla_md({"titulo": "b) Comparación 7W frente a MAXN", "columnas": ["magnitud", "7W", "MAXN", "razón 7W/MAXN"],

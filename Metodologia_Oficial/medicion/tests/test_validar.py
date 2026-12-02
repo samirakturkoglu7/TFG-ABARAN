@@ -111,7 +111,8 @@ class TestInforme(unittest.TestCase):
             txt = ruta.read_text()
             self.assertIn("Repetibilidad", txt)
             self.assertIn("2.500", txt)
-            self.assertIn("PASA (7W frente a MAXN)", txt)
+            self.assertIn("| 7W y MAXN | **PASA** |", txt)
+            self.assertEqual(txt.count("· Sensibilidad |"), 1)
 
     def test_comparar_b_detecta_fallo(self):
         with tempfile.TemporaryDirectory() as d:

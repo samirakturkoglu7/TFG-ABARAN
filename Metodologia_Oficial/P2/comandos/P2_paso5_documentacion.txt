@@ -7,19 +7,24 @@ M=$REPO/Metodologia_Oficial
 # 1) Traer lo último (incluye los JSON de la validación subidos desde la Jetson)
 cd "$REPO" && git pull --rebase --autostash
 # 2) Mover lo descargado. validar_p2.py y la bitácora SUSTITUYEN a los anteriores: si salen con "(1)", renómbralos antes
+[ -f "$DESC/test_validar.py" ] && mv -v "$DESC/test_validar.py" "$M/medicion/tests/"
 [ -f "$DESC/README.md" ]       && mv -v "$DESC/README.md"       "$M/medicion/README.md"
 [ -f "$DESC/validar_p2.py" ]   && mv -v "$DESC/validar_p2.py"   "$M/medicion/"
 [ -f "$DESC/P2_paso5_documentacion.txt" ] && mv -v "$DESC/P2_paso5_documentacion.txt" "$M/P2/comandos/"
 [ -f "$DESC/EXP-P2_bitacora.md" ] && mv -v "$DESC/EXP-P2_bitacora.md" "$M/P2/analisis/"
 # 3) Comprobar versión. Si sale FALLO, PARA
-grep -q 'VERSION_VALIDAR = "P2-5b-v1"' "$M/medicion/validar_p2.py" && echo "OK P2-5b-v1" || echo "FALLO: PARA"
+grep -q 'VERSION_VALIDAR = "P2-5b-v2"' "$M/medicion/validar_p2.py" && echo "OK P2-5b-v2" || echo "FALLO: PARA"
 # 4) Comprobar que están TODOS los JSON de la validación. Esperado: 13 ficheros o más
 ls "$M/P2/resultados/validacion_p2/"*.json | wc -l
 ls "$M/P2/resultados/validacion_p2/"{a_MAXN,b_7W,b_MAXN,c_7W,d_7W,d2_7W,e1_7W,e2_7W,f_7W,g_7W,g2_7W,h_7W,h_MAXN,b_comparacion}.json
 # 5) Generar validacion_p2.md (solo desde los JSON) y las pruebas del script
 cd "$M" && python3 medicion/validar_p2.py informe
 python3 medicion/tests/test_validar.py 2>&1 | tail -n 3
+# 5b) Dejar de versionar los __pycache__ (explican el "*" de git en las sesiones). Si el primer comando da 0, no hagas nada
+cd "$REPO" && git ls-files | grep -c pycache
+git ls-files | grep pycache | xargs -r git rm -r --cached -q
+grep -qx '__pycache__/' .gitignore 2>/dev/null || printf '__pycache__/\n*.pyc\n' >> .gitignore
 # 6) Subir
-cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json && git commit -m "EXP-P2 paso 5: README de medicion y validacion_p2.md" && git push
+cd "$REPO" && git add .gitignore Metodologia_Oficial/medicion Metodologia_Oficial/P2 Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json && git commit -m "EXP-P2 paso 5: README de medicion y validacion_p2.md" && git push
 
 ADJUNTA: P2/resultados/validacion_p2/validacion_p2.md y lo que salga del punto 4 si falta algún fichero.

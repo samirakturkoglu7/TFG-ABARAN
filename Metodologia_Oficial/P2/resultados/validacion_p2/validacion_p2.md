@@ -1,6 +1,6 @@
 # EXP-P2 · Validación del instrumento de medida
 
-Generado por `validar_p2.py` P2-5b-v1 el 2026-12-02 16:26, solo a partir de los ficheros de `P2/resultados/validacion_p2/`. Ningún número está escrito a mano.
+Generado por `validar_p2.py` P2-5b-v2 el 2026-12-02 16:29, solo a partir de los ficheros de `P2/resultados/validacion_p2/`. Ningún número está escrito a mano.
 
 ## Sesiones
 
@@ -14,22 +14,25 @@ Generado por `validar_p2.py` P2-5b-v1 el 2026-12-02 16:26, solo a partir de los 
 
 `*` = había cambios sin subir en `medicion/` al empezar.
 
+**AVISO: la temperatura ambiente no se registró en ninguna sesión.**
+
+Versiones de `medir.py` con las que se midieron las pruebas: P2-4b-v1, P2-4b-v2, P2-4c-v1.
+
 ## Resumen
 
 | prueba | perfil | veredicto | criterio |
 |---|---|---|---|
-| h · Reposo medido con medir.py frente al reposo de P1 | 7W | **FALLA_EXPLICADA** | /P_reposo(medir.py, sin hilos extra) - P_reposo(P1)/ <= 1 % de P1 (media de dos ventanas de 60 s, sin carga) |
-| h · Reposo medido con medir.py frente al reposo de P1 | MAXN | **FALLA_EXPLICADA** | /P_reposo(medir.py, sin hilos extra) - P_reposo(P1)/ <= 1 % de P1 (media de dos ventanas de 60 s, sin carga) |
+| h · Reposo medido con medir.py frente al reposo de P1 | 7W | **FALLA_EXPLICADA** | abs(P_reposo(medir.py, sin hilos extra) - P_reposo(P1)) <= 1 % de P1 (media de dos ventanas de 60 s, sin carga) |
+| h · Reposo medido con medir.py frente al reposo de P1 | MAXN | **FALLA_EXPLICADA** | abs(P_reposo(medir.py, sin hilos extra) - P_reposo(P1)) <= 1 % de P1 (media de dos ventanas de 60 s, sin carga) |
 | a · Repetibilidad de la latencia con una carga sintética fija | MAXN | **PASA** | Coeficiente de variación de la latencia media entre 5 repeticiones < 5 % |
-| b · Sensibilidad: 7W debe ser más lento y consumir menos potencia que MAXN | 7W | **PASA (7W frente a MAXN)** | La misma carga en 7W: latencia mayor y potencia media menor que en MAXN |
-| b · Sensibilidad: 7W debe ser más lento y consumir menos potencia que MAXN | MAXN | **PASA (7W frente a MAXN)** | La misma carga en 7W: latencia mayor y potencia media menor que en MAXN |
+| b · Sensibilidad: 7W debe ser más lento y consumir menos potencia que MAXN | 7W y MAXN | **PASA** | La misma carga en 7W: latencia mayor y potencia media menor que en MAXN |
 | c · Coherencia de la energía: dos duraciones de ventana | 7W | **PASA** | Energía por muestra de 10 s y de 30 s coincide (+-5 %) y la energía neta es positiva en todas las medidas |
 | d · Contraste del sensor: VDD_IN de tegrastats frente a lectura directa del INA3221 | 7W | **PASA** | Diferencia de la potencia media en la misma ventana <= 2 % en VDD_IN, en reposo y en carga |
 | d2 · Respuesta del sensor a un escalón de carga (retardo y ritmo de actualización) | 7W | **PASA** | Mide el retardo del sensor. PASA si hay >= 4 escalones válidos y existe un pre-calentamiento <= 3 s con el que la energía de la ventana tiene error <= 1 % |
 | e1 · Efecto observador del muestreador: latencia con y sin TegrastatsSampler activo | 7W | **PASA** | Aumento de la latencia (p50 y media) con muestreador + vigilante < 5 % |
 | e2 · Efecto observador de la sincronización por etapa: N = 1, 2, 5, 10, 20, 50 | 7W | **PASA** | Se elige el menor N cuyo coste sobre el tiempo real (pasada sin cronometrar) sea < 5 % |
 | f · Modo latencia frente a modo throughput con batch 1 y batch 32 | 7W | **PASA** | El throughput medido sin sincronizar por iteración no es peor que 1000·batch/latencia_media (tolerancia 5 %) |
-| g · Etapas: la suma de etapas cuadra con el tiempo total | 7W | **PASA** | Con sync_cada = 1, /suma de etapas - total/ <= 5 % del total, en las 3 repeticiones |
+| g · Etapas: la suma de etapas cuadra con el tiempo total | 7W | **PASA** | Con sync_cada = 1, abs(suma de etapas - total) <= 5 % del total, en las 3 repeticiones |
 | g2 · medir_entrenamiento: desglose por etapa + tiempo, energía y memoria reales | 7W | **PASA** | Estado OK/AVISO sin `sin_precalentamiento`, energía neta > 0, suma de etapas dentro de +-5 % del total (N=1) y throughput = muestras / tiempo de la pasada |
 
 **b) Comparación 7W frente a MAXN**
@@ -44,9 +47,9 @@ Generado por `validar_p2.py` P2-5b-v1 el 2026-12-02 16:26, solo a partir de los 
 
 | parámetro | valor | evidencia (de los resultados) |
 |---|---|---|
-| `min_calent_s` | 3,0 s | retardo del sensor tau50 = 0.293 s; error de energía de una ventana que empieza al encender la carga -6.69 %, tras 1,5 s de carga 0.04 %, tras 3 s 0.17 % |
-| `desfase_s` | 0 | el mejor desfase (0.30 s) solo reduce el error de -6.69 % a -4.52 %: no corrige; lo corrige el calentamiento |
-| `Etapas(sync_cada)` | 1 | N=1: coste 53.4 % y suma de etapas -1.8 % del total; N=20: coste 3.7 % pero suma 41.8 % (sesgada). El coste de N=1 no contamina porque el tiempo y la energía reales se miden en otra pasada (D20) |
+| `min_calent_s` | 3.0 s | retardo del sensor tau50 = 0.293 s; error de energía de una ventana que empieza al encender la carga -6.69 %, tras 1,5 s de carga 0.04 %, tras 3 s 0.17 % |
+| `desfase_s` | 0.0 | el mejor desfase (0.30 s) solo reduce el error de -6.69 % a -4.52 %: no corrige; lo corrige el calentamiento |
+| `Etapas(sync_cada)` | 1 | N=1: coste 53.4 % y suma de etapas -1.8 % del total; N=20: coste 3.7 % pero suma 41.8 % (sesgada). El coste de N=1 no contamina porque el tiempo y la energía reales se miden en otra pasada (D20). e2 propone N=20 solo por coste; se descarta por el sesgo |
 | reposo de referencia | el propio (`reposo_medir.csv`) | 7W: 5.568 W frente a 5.650 W de P1 (-1.44 %); MAXN: 7.341 W frente a 7.454 W de P1 (-1.52 %) |
 | muestreador + vigilante | activos por defecto | efecto observador en la latencia: 0.005 % (p50) en 7W; no medido en MAXN |
 
@@ -134,7 +137,7 @@ Generado por `validar_p2.py` P2-5b-v1 el 2026-12-02 16:26, solo a partir de los 
 ## b) Sensibilidad: 7W debe ser más lento y consumir menos potencia que MAXN — 7W
 
 - Criterio: La misma carga en 7W: latencia mayor y potencia media menor que en MAXN
-- Veredicto: **PENDIENTE**
+- Veredicto: **PASA**
 - Fecha: 2026-12-02T15:41:47+01:00 · medir.py P2-4c-v1
 
 **Carga sintética en 7W**
@@ -148,7 +151,7 @@ Generado por `validar_p2.py` P2-5b-v1 el 2026-12-02 16:26, solo a partir de los 
 ## b) Sensibilidad: 7W debe ser más lento y consumir menos potencia que MAXN — MAXN
 
 - Criterio: La misma carga en 7W: latencia mayor y potencia media menor que en MAXN
-- Veredicto: **PENDIENTE**
+- Veredicto: **PASA**
 - Fecha: 2026-12-02T16:07:11+01:00 · medir.py P2-4c-v1
 
 **Carga sintética en MAXN**
