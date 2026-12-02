@@ -1,0 +1,33 @@
+EXP-P2 · Paso 1 · Datos reales del entorno de medida (solo lectura; no cambia nada del sistema)
+Requisito previo: haber hecho la parte B) de P2_paso0_preparacion.txt (git pull + restore.sh VÁLIDO).
+Puede hacerse CON escritorio: aquí no se mide nada, solo se inventaría.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+M=$REPO/Metodologia_Oficial
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+mkdir -p "$M/P2/scripts" "$M/P2/comandos" "$M/P2/analisis" "$M/P2/resultados/entorno"
+[ -f "$DESC/p2_paso1_entorno.sh" ]  && mv -v "$DESC/p2_paso1_entorno.sh"  "$M/P2/scripts/"
+[ -f "$DESC/P2_paso1_entorno.txt" ] && mv -v "$DESC/P2_paso1_entorno.txt" "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]   && mv -v "$DESC/EXP-P2_bitacora.md"   "$M/P2/analisis/"
+# Si alguno aparece como "nombre (1).ext" en Descargas, es que ya existía uno antiguo: renómbralo antes.
+cd "$REPO" && git add Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 1: script de inventario del entorno y bitácora" && git push
+
+########## B) EN LA JETSON ##########
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# Comprobar que el script ha llegado y es la versión correcta. Si sale FALLO, PARA.
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && ls -l P2/scripts/p2_paso1_entorno.sh && grep -q 'VERSION="P2-1-v2"' P2/scripts/p2_paso1_entorno.sh && echo "OK P2-1-v2" || echo "FALLO: PARA"
+
+# 1) Ejecutar el inventario (~1 min). Pide la contraseña de sudo UNA vez, solo para lecturas.
+#    Lanza tegrastats 5 s sin sudo y 5 s con sudo, lee el INA3221, el estado efectivo y Python/GPU.
+bash P2/scripts/p2_paso1_entorno.sh
+
+# 2) Subir los resultados (el informe .txt y los dos .log de tegrastats)
+git add P2/resultados/entorno && git commit -m "EXP-P2 paso 1: inventario del entorno" && git push
+
+# 3) ADJÚNTAME en la conversación:
+#    Metodologia_Oficial/P2/resultados/entorno/entorno_paso1_<fecha>.txt
+#    (opcional: los dos tegrastats_*_<fecha>.log de la misma carpeta)
