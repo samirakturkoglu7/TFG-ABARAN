@@ -2,8 +2,8 @@
   "id": "d2",
   "perfil": "7W",
   "titulo": "Respuesta del sensor a un escalón de carga (retardo y ritmo de actualización)",
-  "criterio": "Informativa: mide el retardo tau del sensor y propone `desfase_s`. PASA si se obtienen >= 4 escalones válidos y con el desfase propuesto el error de la energía neta de un pulso es <= 2 %",
-  "veredicto": "FALLA",
+  "criterio": "Mide el retardo del sensor. PASA si hay >= 4 escalones válidos y existe un pre-calentamiento <= 3 s con el que la energía de la ventana tiene error <= 1 %",
+  "veredicto": "PASA",
   "tablas": [
     {
       "titulo": "Retardo al 50 % del escalón (s) y tamaño del escalón",
@@ -19,48 +19,48 @@
       "filas": [
         [
           "1",
-          "0.412",
-          "0.299",
-          "0.405",
-          "0.297",
+          "0.390",
+          "0.287",
+          "0.377",
+          "0.290",
           "2336.000",
-          "4.004"
+          "6.069"
         ],
         [
           "2",
-          "0.298",
-          "0.299",
+          "0.304",
+          "0.290",
+          "0.297",
           "0.293",
-          "0.296",
           "2336.000",
-          "4.027"
+          "6.119"
         ],
         [
           "3",
-          "0.290",
+          "0.294",
+          "0.294",
           "0.291",
-          "0.285",
-          "0.292",
-          "2377.000",
-          "4.026"
+          "0.298",
+          "2336.000",
+          "6.119"
         ],
         [
           "4",
-          "0.302",
-          "0.291",
-          "0.294",
+          "0.298",
           "0.289",
-          "2336.000",
-          "4.025"
+          "0.288",
+          "0.294",
+          "2336",
+          "6.119"
         ],
         [
           "5",
-          "0.301",
-          "0.297",
-          "0.285",
-          "0.296",
-          "2336.000",
-          "4.025"
+          "0.290",
+          "0.292",
+          "0.293",
+          "0.292",
+          "2336",
+          "6.119"
         ]
       ]
     },
@@ -73,71 +73,108 @@
       "filas": [
         [
           "0.000",
-          "-10.225"
+          "-6.686"
         ],
         [
           "0.050",
-          "-9.103"
+          "-5.990"
         ],
         [
           "0.100",
-          "-8.230"
+          "-5.393"
         ],
         [
           "0.150",
-          "-7.583"
+          "-4.977"
         ],
         [
           "0.200",
-          "-7.157"
+          "-4.705"
         ],
         [
           "0.250",
-          "-6.916"
+          "-4.557"
         ],
         [
           "0.300",
-          "-6.847"
+          "-4.518"
         ],
         [
           "0.350",
-          "-6.928"
+          "-4.577"
         ],
         [
           "0.400",
-          "-7.142"
+          "-4.723"
         ],
         [
           "0.450",
-          "-7.475"
+          "-4.942"
         ],
         [
           "0.500",
-          "-7.919"
+          "-5.227"
         ],
         [
           "0.550",
-          "-8.455"
+          "-5.577"
         ],
         [
           "0.600",
-          "-9.072"
+          "-5.985"
         ],
         [
           "0.650",
-          "-9.761"
+          "-6.440"
         ],
         [
           "0.700",
-          "-10.511"
+          "-6.936"
         ],
         [
           "0.750",
-          "-11.320"
+          "-7.470"
         ],
         [
           "0.800",
-          "-12.181"
+          "-8.039"
+        ]
+      ]
+    },
+    {
+      "titulo": "Error de la energía de una ventana que empieza `pre` s después de encender la carga (mediana)",
+      "columnas": [
+        "pre s",
+        "error %"
+      ],
+      "filas": [
+        [
+          "0.000",
+          "-6.686"
+        ],
+        [
+          "0.500",
+          "-2.019"
+        ],
+        [
+          "1.000",
+          "-0.497"
+        ],
+        [
+          "1.500",
+          "0.040"
+        ],
+        [
+          "2.000",
+          "0.179"
+        ],
+        [
+          "2.500",
+          "0.173"
+        ],
+        [
+          "3.000",
+          "0.166"
         ]
       ]
     },
@@ -150,7 +187,7 @@
       "filas": [
         [
           "tau50 tegrastats, mediana (s)",
-          "0.299"
+          "0.293"
         ],
         [
           "tau50 sysfs, mediana (s)",
@@ -166,43 +203,57 @@
         ],
         [
           "error de energía neta sin desfase (%)",
-          "-10.225"
+          "-6.686"
         ],
         [
           "error con el desfase recomendado (%)",
-          "-6.847"
+          "-4.518"
         ],
         [
           "intervalo entre cambios del valor en sysfs, mediana (ms)",
-          "18.845"
+          "18.838"
         ],
         [
           "lecturas sysfs en la prueba",
-          "4628"
+          "5723"
+        ],
+        [
+          "pre-calentamiento mínimo para error <= 1 % (s)",
+          "1.000"
         ]
       ]
     }
   ],
   "notas": [
-    "El retardo mezcla el promediado interno del INA3221 (samples=512, update_interval=1) y el retraso de lectura de tegrastats. Con carga estable antes y después de la ventana el retardo no sesga la energía; sí la sesga cuando la carga empieza o acaba en el borde de la ventana (entrenamientos completos): error ~ retardo / duración."
+    "El retardo mezcla el promediado interno del INA3221 (samples=512, update_interval=1) y el retraso de lectura de tegrastats. Si la carga ya lleva encendida un tiempo antes de empezar a integrar, el retardo no sesga la energía; si la ventana empieza con la carga recién encendida, se pierde parte del escalón (error ~ retardo / duración). `desfase_s` no corrige esto del todo: la solución es el pre-calentamiento (`min_calent_s` en medir_inferencia)."
   ],
   "datos": {
-    "tau50_tegrastats_mediana_s": 0.29854660771570707,
-    "tau50_sysfs_mediana_s": 0.2934322877322302,
+    "tau50_tegrastats_mediana_s": 0.29263503489028153,
+    "tau50_sysfs_mediana_s": 0.29266006566285796,
     "n_escalones_validos": 10,
     "desfase_recomendado_s": 0.3,
-    "error_sin_desfase_pct": -10.225263615625712,
-    "error_con_desfase_pct": -6.847189370763074,
+    "error_sin_desfase_pct": -6.686439696095093,
+    "error_con_desfase_pct": -4.517952334886677,
     "intervalo_cambio_sysfs_ms": {
-      "mediana": 18.84500799997113,
-      "p10": 9.421240600204328,
-      "p90": 77.65188599996691,
-      "n": 523
+      "mediana": 18.838271000277018,
+      "p10": 9.4156955001381,
+      "p90": 75.99753549993693,
+      "n": 506
     },
-    "lecturas_sysfs": 4628
+    "lecturas_sysfs": 5723,
+    "error_preroll_pct": {
+      "0.0": -6.686439696095081,
+      "0.5": -2.0190322020930407,
+      "1.0": -0.49666486636278373,
+      "1.5": 0.03985497855711895,
+      "2.0": 0.1787511057935509,
+      "2.5": 0.17323372987243513,
+      "3.0": 0.16594743909719156
+    },
+    "preroll_minimo_s": 1.0
   },
-  "version": "P2-4b-v1",
-  "medir": "P2-4b-v1",
-  "timestamp": "2026-12-02T14:00:06+01:00",
-  "duracion_s": 47.49284060000036
+  "version": "P2-4b-v2",
+  "medir": "P2-4b-v2",
+  "timestamp": "2026-12-02T15:17:31+01:00",
+  "duracion_s": 58.02639402600016
 }

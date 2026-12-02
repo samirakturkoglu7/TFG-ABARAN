@@ -1,0 +1,135 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil 7W  · 2026-12-02 15:13:45 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): medir.py P2-4b-v2 · estado
+  perfil base: 7W | cadena: 7W | válido: True | sudo: True | p_reposo: 5.6499 W | cpu_cores: 4
+    [OK ] nvpmodel_id                                   esperado=3 efectivo=3
+    [OK ] cpus_online                                   esperado=0-3 efectivo=0-3
+    [OK ] cpu0.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] gpu.max_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.cur_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=2133000000 efectivo=2133000000
+    [OK ] tpc_pg_mask                                   esperado=252 efectivo=252
+    [OK ] tpc_activos                                   esperado=2 efectivo=2
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 37.25 °C
+--- Ejecutando: python3 medicion/validar_p2.py bloque 7W --pruebas h,d2,b,c,f (TFG_PERFIL=7W)
+validar_p2.py P2-4b-v2 · medir.py P2-4b-v2 · bloque 7W: h d2 b c f
+
+--- Prueba h · prueba_h · 15:13:51
+  [Reposo (referencia P1: 5.6499 W)]
+   ventana | P media W | dif. con P1 % | desv. VDD_IN mW | muestras | T media °C | T max °C | RAM pico MB
+   A1 | 5.568 | -1.450 | 0.000 | 570 | 37.318 | 37.656 | 991.000
+   B_con_lector_sysfs | 5.633 | -0.301 | 20.032 | 564 | 37.392 | 37.687 | 992.000
+   A2 | 5.568 | -1.448 | 1.675 | 570 | 37.416 | 37.812 | 997.000
+  [Resumen]
+   magnitud | valor
+   P reposo A (media A1, A2) W | 5.568
+   diferencia con P1 % | -1.449
+   A2 - A1 (mW): deriva | 0.070
+   B - A (mW): coste del hilo lector sysfs | 64.879
+  nota: P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d).
+  VEREDICTO h: FALLA  (219 s) -> h_7W.json
+
+--- Prueba d2 · prueba_d2 · 15:17:31
+  [Retardo al 50 % del escalón (s) y tamaño del escalón]
+   pulso | tegrastats subida | tegrastats bajada | sysfs subida | sysfs bajada | escalón mW | duración carga s
+   1 | 0.390 | 0.287 | 0.377 | 0.290 | 2336.000 | 6.069
+   2 | 0.304 | 0.290 | 0.297 | 0.293 | 2336.000 | 6.119
+   3 | 0.294 | 0.294 | 0.291 | 0.298 | 2336.000 | 6.119
+   4 | 0.298 | 0.289 | 0.288 | 0.294 | 2336 | 6.119
+   5 | 0.290 | 0.292 | 0.293 | 0.292 | 2336 | 6.119
+  [Error de la energía neta de un pulso frente a la referencia (mediana de los pulsos)]
+   desfase_s | error %
+   0.000 | -6.686
+   0.050 | -5.990
+   0.100 | -5.393
+   0.150 | -4.977
+   0.200 | -4.705
+   0.250 | -4.557
+   0.300 | -4.518
+   0.350 | -4.577
+   0.400 | -4.723
+   0.450 | -4.942
+   0.500 | -5.227
+   0.550 | -5.577
+   0.600 | -5.985
+   0.650 | -6.440
+   0.700 | -6.936
+   0.750 | -7.470
+   0.800 | -8.039
+  [Error de la energía de una ventana que empieza `pre` s después de encender la carga (mediana)]
+   pre s | error %
+   0.000 | -6.686
+   0.500 | -2.019
+   1.000 | -0.497
+   1.500 | 0.040
+   2.000 | 0.179
+   2.500 | 0.173
+   3.000 | 0.166
+  [Resumen]
+   magnitud | valor
+   tau50 tegrastats, mediana (s) | 0.293
+   tau50 sysfs, mediana (s) | 0.293
+   escalones válidos (de 10) | 10
+   desfase recomendado (s) | 0.300
+   error de energía neta sin desfase (%) | -6.686
+   error con el desfase recomendado (%) | -4.518
+   intervalo entre cambios del valor en sysfs, mediana (ms) | 18.838
+   lecturas sysfs en la prueba | 5723
+   pre-calentamiento mínimo para error <= 1 % (s) | 1.000
+  nota: El retardo mezcla el promediado interno del INA3221 (samples=512, update_interval=1) y el retraso de lectura de tegrastats. Si la carga ya lleva encendida un tiempo antes de empezar a integrar, el retardo no sesga la energía; si la ventana empieza con la carga recién encendida, se pierde parte del escalón (error ~ retardo / duración). `desfase_s` no corrige esto del todo: la solución es el pre-calentamiento (`min_calent_s` en medir_inferencia).
+  VEREDICTO d2: PASA  (58 s) -> d2_7W.json
+
+--- Prueba b · prueba_b · 15:18:29
+  [Carga sintética en 7W]
+   rep | n_iter | lat media ms | p50 ms | p95 ms | p99 ms | thr muestras/s | P media W | E/muestra mJ | E neta/muestra mJ | Tmax °C | estado
+   1 | 617 | 16.145 | 16.142 | 16.148 | 16.159 | 62.181 | 8.030 | 129.146 | 38.284 | 39.593 | OK
+  nota: El veredicto se calcula con los resultados de los dos perfiles (ver comparación en el informe).
+  VEREDICTO b: PENDIENTE  (27 s) -> b_7W.json
+
+--- Prueba c · prueba_c · 15:18:56
+  [Medidas]
+   ventana | rep | duración s | iteraciones | P media W | E/muestra mJ | E neta/muestra mJ | Tmax °C
+   10 s | 1 | 10.502 | 653 | 8.027 | 129.098 | 38.236 | 39.843
+   10 s | 2 | 10.501 | 653 | 8.029 | 129.118 | 38.257 | 40.250
+   10 s | 3 | 10.502 | 653 | 8.030 | 129.136 | 38.274 | 40.593
+   30 s | 1 | 31.485 | 1958 | 8.079 | 129.919 | 39.068 | 40.187
+   30 s | 2 | 31.485 | 1958 | 8.081 | 129.948 | 39.096 | 40.562
+   30 s | 3 | 31.485 | 1958 | 8.081 | 129.939 | 39.088 | 40.750
+  [Comparación (medias de 3 repeticiones)]
+   magnitud | 10 s | 30 s | diferencia %
+   E total por muestra (mJ) | 129.117 | 129.935 | -0.629
+   E neta por muestra (mJ) | 38.256 | 39.084 | -2.119
+  VEREDICTO c: PASA  (164 s) -> c_7W.json
+
+--- Prueba f · prueba_f · 15:21:40
+  [Latencia y throughput]
+   batch | lat media ms | p50 ms | p99 ms | throughput muestras/s | 1000·batch/lat media | razón thr/implícito | sobrecoste perf_counter ms | P media W | E/muestra mJ
+   1 | 2.407 | 2.405 | 2.447 | 433.031 | 415.461 | 1.042 | 0.057 | 11.024 | 25.457
+   32 | 6.150 | 6.150 | 6.171 | 5284.997 | 5202.851 | 1.016 | 0.063 | 9.086 | 1.719
+  nota: Modo latencia: se sincroniza y se cronometra CADA iteración (eventos CUDA): mide el tiempo de una inferencia aislada, con el coste de lanzar y esperar. Modo throughput: la CPU encola iteraciones sin esperar y solo sincroniza al final del bloque: mide el ritmo sostenido, con el solapamiento CPU-GPU. Con batch pequeño domina el coste de lanzamiento y la diferencia se nota más; con batch grande la GPU está siempre ocupada y ambos coinciden.
+  VEREDICTO f: PASA  (53 s) -> f_7W.json
+
+=== RESUMEN del bloque 7W
+  h   FALLA
+  d2  PASA
+  b   PENDIENTE
+  c   PASA
+  f   PASA
+RESULTADO: HAY PRUEBAS QUE NO PASAN: ver arriba
+--- Comando terminado con código 1
+RESULTADO: FALLO (código 1)

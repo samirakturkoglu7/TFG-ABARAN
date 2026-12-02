@@ -26,14 +26,14 @@
           "1",
           "617",
           "16.145",
-          "16.143",
-          "16.154",
-          "16.189",
-          "62.183",
-          "7.993",
-          "128.541",
-          "37.681",
-          "39.625",
+          "16.142",
+          "16.148",
+          "16.159",
+          "62.181",
+          "8.030",
+          "129.146",
+          "38.284",
+          "39.593",
           "OK"
         ]
       ]
@@ -43,16 +43,16 @@
     "El veredicto se calcula con los resultados de los dos perfiles (ver comparación en el informe)."
   ],
   "datos": {
-    "lat_media_ms": 16.144602458712733,
-    "lat_p50_ms": 16.1430721282959,
-    "throughput_mps": 62.18255731286943,
-    "p_media_w": 7.993013760028146,
-    "energia_muestra_mj": 128.54109102994218,
-    "energia_neta_muestra_mj": 37.68120613372089,
+    "lat_media_ms": 16.144650037323444,
+    "lat_p50_ms": 16.141984939575195,
+    "throughput_mps": 62.18091591018707,
+    "p_media_w": 8.030408772303929,
+    "energia_muestra_mj": 129.14587465876025,
+    "energia_neta_muestra_mj": 38.28359131509563,
     "estado": "OK"
   },
-  "version": "P2-4b-v1",
-  "medir": "P2-4b-v1",
-  "timestamp": "2026-12-02T14:01:30+01:00",
-  "duracion_s": 24.81686665999996
+  "version": "P2-4b-v2",
+  "medir": "P2-4b-v2",
+  "timestamp": "2026-12-02T15:18:29+01:00",
+  "duracion_s": 27.14840314799949
 }

@@ -1,3 +1,4 @@
 sesion_id,timestamp,host,perfil,temp_ambiente_c,escritorio,kernel,l4t,torch,tensorrt,git_commit,git_sucio,notas
 20261202_135715_7W,2026-12-02T13:57:15+01:00,eneko-desktop,7W,,inactive,5.15.148-tegra,"# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: gener",2.5.0a0+872d972e41.nv24.08,10.3.0,64057f1,1,validacion P2 bloque 7W
 20261202_135853_7W,2026-12-02T13:58:53+01:00,eneko-desktop,7W,,inactive,5.15.148-tegra,"# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: gener",2.5.0a0+872d972e41.nv24.08,10.3.0,64057f1,1,validacion P2 bloque 7W
+20261202_151351_7W,2026-12-02T15:13:51+01:00,eneko-desktop,7W,,inactive,5.15.148-tegra,"# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: gener",2.5.0a0+872d972e41.nv24.08,10.3.0,3e25ac9,1,validacion P2 bloque 7W

@@ -2,66 +2,124 @@
   "id": "h",
   "perfil": "7W",
   "titulo": "Reposo medido con medir.py frente al reposo de P1",
-  "criterio": "|P_reposo(medir.py) - P_reposo(P1)| <= 1 % de P1 (ventana de 60 s, sin carga)",
+  "criterio": "|P_reposo(medir.py, sin hilos extra) - P_reposo(P1)| <= 1 % de P1 (media de dos ventanas de 60 s, sin carga)",
   "veredicto": "FALLA",
   "tablas": [
     {
-      "titulo": "Reposo",
+      "titulo": "Reposo (referencia P1: 5.6499 W)",
+      "columnas": [
+        "ventana",
+        "P media W",
+        "dif. con P1 %",
+        "desv. VDD_IN mW",
+        "muestras",
+        "T media °C",
+        "T max °C",
+        "RAM pico MB"
+      ],
+      "filas": [
+        [
+          "A1",
+          "5.568",
+          "-1.450",
+          "0.000",
+          "570",
+          "37.318",
+          "37.656",
+          "991.000"
+        ],
+        [
+          "B_con_lector_sysfs",
+          "5.633",
+          "-0.301",
+          "20.032",
+          "564",
+          "37.392",
+          "37.687",
+          "992.000"
+        ],
+        [
+          "A2",
+          "5.568",
+          "-1.448",
+          "1.675",
+          "570",
+          "37.416",
+          "37.812",
+          "997.000"
+        ]
+      ]
+    },
+    {
+      "titulo": "Resumen",
       "columnas": [
         "magnitud",
         "valor"
       ],
       "filas": [
         [
-          "P reposo medir.py (W)",
-          "5.569"
+          "P reposo A (media A1, A2) W",
+          "5.568"
         ],
         [
-          "P reposo P1 (W)",
-          "5.650"
+          "diferencia con P1 %",
+          "-1.449"
         ],
         [
-          "diferencia (%)",
-          "-1.433"
+          "A2 - A1 (mW): deriva",
+          "0.070"
         ],
         [
-          "desv. típica de VDD_IN (mW)",
-          "5.977"
-        ],
-        [
-          "muestras",
-          "570"
-        ],
-        [
-          "RAM pico (MB)",
-          "985.000"
-        ],
-        [
-          "Tmax (°C)",
-          "38.062"
-        ],
-        [
-          "estado",
-          "OK"
+          "B - A (mW): coste del hilo lector sysfs",
+          "64.879"
         ]
       ]
     }
   ],
   "notas": [
-    "P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo y dentro de un proceso Python con PyTorch importado. Si la diferencia supera el 1 %, esa es la lista de sospechosos."
+    "P1 midió el reposo con tegrastats lanzado con sudo; aquí tegrastats va sin sudo, dentro de un proceso Python con contexto CUDA. B mide cuánto sube el consumo solo por tener un hilo que lee sysfs (como hacen d2 y d)."
   ],
   "datos": {
-    "p_medir_w": 5.568912011696347,
     "p_p1_w": 5.6499,
-    "dif_pct": -1.433441092827353,
-    "std_mw": 5.976758447347504,
-    "n_muestras": 570,
-    "ram_pico_mb": 985.0,
-    "temp_max_c": 38.062,
-    "estado": "OK"
+    "p_a_w": 5.568035101525446,
+    "dif_pct": -1.448961901530183,
+    "dif_A1_A2_mw": 0.07020305089167067,
+    "dif_B_menos_A_mw": 64.87938536288418,
+    "ventanas": [
+      {
+        "etiqueta": "A1",
+        "p_w": 5.568,
+        "std_mw": 0.0,
+        "n": 570,
+        "temp_media_c": 37.317931578947594,
+        "temp_max_c": 37.656,
+        "ram_pico_mb": 991.0,
+        "estado": "OK"
+      },
+      {
+        "etiqueta": "B_con_lector_sysfs",
+        "p_w": 5.63291448688833,
+        "std_mw": 20.03241479308814,
+        "n": 564,
+        "temp_media_c": 37.39236702127679,
+        "temp_max_c": 37.687,
+        "ram_pico_mb": 992.0,
+        "estado": "OK"
+      },
+      {
+        "etiqueta": "A2",
+        "p_w": 5.568070203050891,
+        "std_mw": 1.675415633166782,
+        "n": 570,
+        "temp_media_c": 37.41605789473707,
+        "temp_max_c": 37.812,
+        "ram_pico_mb": 997.0,
+        "estado": "OK"
+      }
+    ]
   },
-  "version": "P2-4b-v1",
-  "medir": "P2-4b-v1",
-  "timestamp": "2026-12-02T13:58:53+01:00",
-  "duracion_s": 73.322592902
+  "version": "P2-4b-v2",
+  "medir": "P2-4b-v2",
+  "timestamp": "2026-12-02T15:13:51+01:00",
+  "duracion_s": 219.15916193700014
 }
