@@ -1,0 +1,33 @@
+EXP-P2 · Paso 2 · Diseño de la API (solo documentación; no se ejecuta nada en la placa)
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+# 1) Traer lo que haya subido la Jetson (resultados del paso 1). --autostash por si la bitácora tiene cambios locales
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/P2/analisis" "$M/P2/comandos"
+# 2) Mover lo descargado. Si en Descargas aparecen con "(1)", renómbralos antes: ya existía una versión anterior
+[ -f "$DESC/EXP-P2_diseno_api.md" ] && mv -v "$DESC/EXP-P2_diseno_api.md" "$M/P2/analisis/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]   && mv -v "$DESC/EXP-P2_bitacora.md"   "$M/P2/analisis/"
+[ -f "$DESC/P2_paso2_diseno.txt" ]  && mv -v "$DESC/P2_paso2_diseno.txt"  "$M/P2/comandos/"
+# 3) Comprobar que son las versiones nuevas
+grep -q "VERSION: P2-2-v1" "$M/P2/analisis/EXP-P2_diseno_api.md" && echo "OK P2-2-v1" || echo "FALLO: PARA"
+cd "$REPO" && git add Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 2: diseño de la API y bitácora" && git push
+
+########## B) EN LA JETSON ##########
+# En este paso no hay nada que ejecutar. Solo deja el repo al día y sube lo pendiente de P1 y del paso 1.
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 1) Ver qué queda sin subir (esperable: P1/perfiles/estado_RESTAURADO.json y su copia en historial_estados/)
+git status --short
+
+# 2) Subir esos ficheros de P1 (los generó restore.sh en el paso 0) y los resultados del paso 1.
+#    Si el paso anterior no mostró nada, salta este comando.
+git add Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json Metodologia_Oficial/P1/perfiles/historial_estados Metodologia_Oficial/P2/resultados/entorno && git commit -m "EXP-P1/P2: estado tras restore y resultados del paso 1" && git push
+
+# 3) Adjúntame en la conversación (opcional, para cerrar un pendiente):
+#    Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json
+#    y dime si tienes termómetro y qué sale de: cat ~/ABARAN/TFG-GIT/TFG-ABARAN/.gitignore
