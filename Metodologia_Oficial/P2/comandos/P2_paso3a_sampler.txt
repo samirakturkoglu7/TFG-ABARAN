@@ -1,0 +1,46 @@
+EXP-P2 · Paso 3a · TegrastatsSampler + parser (medir.py P2-3a-v1) y sus pruebas
+No modifica el sistema. Las pruebas no necesitan GPU ni sudo: corren en el PC y en la Jetson.
+
+########## A) EN TU PC ##########
+
+REPO=/home/abaran/TFG
+DESC=$( [ -d "$HOME/Descargas" ] && echo "$HOME/Descargas" || echo "$HOME/Downloads" )
+M=$REPO/Metodologia_Oficial
+# 1) Traer lo último (resultados del paso 1 en P2/resultados/entorno, que usan las pruebas)
+cd "$REPO" && git pull --rebase --autostash
+mkdir -p "$M/medicion/tests" "$M/P2/comandos" "$M/P2/analisis"
+# 2) Mover lo descargado. Si algún fichero aparece con "(1)" en Descargas, renómbralo antes
+[ -f "$DESC/medir.py" ]              && mv -v "$DESC/medir.py"              "$M/medicion/"
+[ -f "$DESC/test_parser.py" ]        && mv -v "$DESC/test_parser.py"        "$M/medicion/tests/"
+[ -f "$DESC/P2_paso3a_sampler.txt" ] && mv -v "$DESC/P2_paso3a_sampler.txt" "$M/P2/comandos/"
+[ -f "$DESC/EXP-P2_bitacora.md" ]    && mv -v "$DESC/EXP-P2_bitacora.md"    "$M/P2/analisis/"
+# 3) Comprobar la versión. Si sale FALLO, PARA
+grep -q 'VERSION = "P2-3a-v1"' "$M/medicion/medir.py" && echo "OK P2-3a-v1" || echo "FALLO: PARA"
+# 4) Pruebas en el PC (con los logs reales de P1 y del paso 1). Esperado: "OK (skipped=1)"
+cd "$M/medicion" && python3 tests/test_parser.py -v 2>&1 | tail -n 12
+# 5) Subir
+cd "$REPO" && git add Metodologia_Oficial/medicion Metodologia_Oficial/P2 && git commit -m "EXP-P2 paso 3a: medir.py (sampler y parser) y test_parser.py" && git push
+
+########## B) EN LA JETSON (puede estar con escritorio; aquí no se mide nada) ##########
+
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# Comprobar que ha llegado la versión correcta. Si sale FALLO, PARA
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && ls -l medicion/medir.py medicion/tests/test_parser.py && grep -q 'VERSION = "P2-3a-v1"' medicion/medir.py && echo "OK P2-3a-v1" || echo "FALLO: PARA"
+
+# 1) Comprobar que no hay ningún tegrastats en marcha (debe imprimir el texto de "ninguno")
+pgrep -a tegrastats || echo "ninguno en marcha"
+
+# 2) Pruebas completas, incluida la del tegrastats REAL (TFG_TEST_REAL=1). Esperado: "OK" y ninguna saltada
+mkdir -p P2/resultados/paso3a
+cd medicion && TFG_TEST_REAL=1 python3 tests/test_parser.py -v 2>&1 | tee ../P2/resultados/paso3a/test_parser_jetson.txt | tail -n 12
+
+# 3) Leer el tegrastats real 12 s sin sudo y resumir (tasa, intervalos, huecos, potencia ponderada, relectura del log)
+python3 medir.py probar-sampler --segundos 12 2>&1 | tee ../P2/resultados/paso3a/probar_sampler_jetson.txt
+
+# 4) Subir los resultados
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P2/resultados/paso3a && git commit -m "EXP-P2 paso 3a: resultados en la Jetson" && git push
+
+# 5) ADJÚNTAME en la conversación:
+#    Metodologia_Oficial/P2/resultados/paso3a/test_parser_jetson.txt
+#    Metodologia_Oficial/P2/resultados/paso3a/probar_sampler_jetson.txt

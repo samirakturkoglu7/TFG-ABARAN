@@ -40,20 +40,26 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - D5 (2026-12-02). La energía usa el valor instantáneo de VDD_IN, nunca la media acumulada.
 - D6 (2026-12-02). Paso 1 pasa a `P2-1-v2` (prueba de entrega por pipe).
 
-**Propuestas del paso 2 (pendientes de visto bueno; detalle en `EXP-P2_diseno_api.md`, `P2-2-v1`):**
+**Decisiones del paso 2 (detalle en `EXP-P2_diseno_api.md`, `P2-2-v1`). 2026-12-02 11:17: el alumno delega las decisiones en Claude; D7-D19 quedan ADOPTADAS tal como están en el diseño:**
 - D7. Sin pycuda ni cuda-python: TensorRT con buffers y stream de PyTorch.
 - D8. tegrastats sin sudo; frecuencias de CPU/GPU por sysfs cada 0,5 s (Vigilante).
-- D9. Regla sudoers NOPASSWD limitada a 4 lecturas (opción A) · alternativa: caché viva desde el lanzador (opción B) · si ninguna: `AVISO:sin_sudo`. **Necesita OK.**
+- D9. Regla sudoers NOPASSWD limitada a 4 lecturas (opción A) · alternativa: caché viva desde el lanzador (opción B) · si ninguna: `AVISO:sin_sudo`.
 - D10. Perfil base = el de `perfiles.json` cuyas comprobaciones salen OK contra el estado efectivo (mejora sobre "el JSON más reciente").
-- D11. `medir_inferencia(modo="ambos")`: dos pasadas, una fila; energía de la pasada de throughput. **Necesita OK.**
-- D12. `run_id` incluye `tamano_bc` y `kd`; política de duplicados. **Necesita OK.**
-- D13. `sesiones.csv` con esquema propio y temperatura ambiente. **Necesita OK.**
+- D11. `medir_inferencia(modo="ambos")`: dos pasadas, una fila; energía de la pasada de throughput.
+- D12. `run_id` incluye `tamano_bc` y `kd`; política de duplicados.
+- D13. `sesiones.csv` con esquema propio y temperatura ambiente.
 - D14. Latencia = eventos CUDA; `perf_counter` con sync como control.
 - D15. Throttling = AVISO + columna; INVALIDA para escritorio, perfil no válido, tegrastats caído.
 - D16. Validación extra: d2 (respuesta del sensor) y h (reposo frente a P1).
 - D17. `cpu_cores` = núcleos online del perfil (perfiles.json).
 - D18. Etapas: estadística con las observaciones sincronizadas; `total_s` extrapolado [E]; N provisional 10.
 - D19. `desfase_s` en la integración, por defecto 0, se fija con d2.
+
+## Paso 3a · TegrastatsSampler y parser (`medicion/medir.py`, `P2-3a-v1`)
+- Contenido: `parsear_linea`, `leer_log` (logs de P1 y logs propios con prefijo `<t_mono>\t`), `integrar_trapecio`, `TegrastatsSampler`, CLI `version` y `probar-sampler`. Solo librería estándar.
+- Pruebas en el entorno de desarrollo de Claude (NO en tu placa): 25 pruebas, 24 OK y 1 saltada (la que usa el tegrastats real). Usaron tus 4 logs reales y un tegrastats falso en bash. [P] Ejecutarlas en PC y Jetson.
+- Decisiones de implementación: una marca `monotonic` por lectura (una línea por lectura, H3); `p_media_acum_mw` se guarda pero no se usa; `integrar_trapecio` exige muestras a ambos lados de la ventana y devuelve una cobertura que avisa de huecos; si ya hay otro tegrastats en marcha, el sampler no arranca (dos a la vez falsean la medida).
+- Esperado en la Jetson sin sudo: ~9,4 muestras/s, intervalo mediana ~106 ms, sin huecos.
 
 ## Cuestiones metodológicas abiertas
 - M1. Energía en modo latencia inflada por las pausas de sincronización → resuelta por D11.
@@ -68,8 +74,9 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 |---|---|---|
 | 0 Preparación | hecho | falta `cat .gitignore` |
 | 1 Entorno | **hecho** | |
-| 2 Diseño API | entregado, pendiente de visto bueno | |
-| 3a-3e Implementación | pendiente | |
+| 2 Diseño API | **hecho** (decisiones delegadas) | |
+| 3a Sampler + parser | código y tests entregados; pendiente de ejecutar en PC y Jetson | `P2-3a-v1` |
+| 3b-3e Implementación | pendiente | |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -77,4 +84,4 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - P-2. Resultado de `cat .gitignore` del paso 0 (¿excluye `*.engine`, `*.plan` y datos regenerables? ¿se suben los logs crudos de tegrastats?).
 - P-4. Temperatura ambiente en cada sesión: ¿hay termómetro?
 - P-5. Línea `RESULTADO` del `restore.sh` del paso 0.
-- P-6. Visto bueno del diseño (D9, D11, D12, D13 en especial).
+- P-7. D9 (sudoers): se instala en el paso 3d. Cambia: un fichero nuevo `/etc/sudoers.d/tfg-medicion`. Se deshace con `sudo rm /etc/sudoers.d/tfg-medicion`.
