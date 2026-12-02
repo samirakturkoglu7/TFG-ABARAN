@@ -1,0 +1,7 @@
+medir.py P2-3b-v1 · demo-inferencia · batch=1 d=2048 capas=8
+  AVISO: demo. No es una medida válida: no se comprueba el perfil ni las condiciones (llega en 3d).
+  20 inferencias -> perf_counter SIN sync: 20.63 ms | CON sync: 82.98 ms | eventos CUDA: 82.53 ms
+  LATENCIA (1857 iteraciones en 10.0 s): media 4.751 ms  std 1.197  p50 4.174  p95 7.930  p99 9.125  máx 11.912
+    control con perf_counter: p50 4.244 ms  p99 10.242 ms  (sobrecoste p50 = +0.070 ms)
+  THROUGHPUT (2443 iteraciones en 10.1 s): 240.7 muestras/s | 1000·batch/lat_media = 210.5
+  avisos: ninguno

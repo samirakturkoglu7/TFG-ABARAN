@@ -1,0 +1,28 @@
+test_un_solo_dato (__main__.TestEstadisticas) ... ok
+test_valores_conocidos (__main__.TestEstadisticas) ... ok
+test_ambos_con_la_especificacion_completa (__main__.TestGPU) ... ok
+test_asincronia_sin_sync_es_mucho_menor (__main__.TestGPU) ... ok
+test_eventos_y_perf_counter_coinciden (__main__.TestGPU) ... ok
+test_ambos_cumple_iteraciones_y_duracion (__main__.TestLogicaSinGPU) ... ok
+test_calentamiento_se_ejecuta_y_no_se_mide (__main__.TestLogicaSinGPU) ... ok
+test_guardar_latencias_crudas (__main__.TestLogicaSinGPU) ... ok
+test_manda_el_minimo_de_iteraciones (__main__.TestLogicaSinGPU) ... ok
+test_manda_la_duracion_minima (__main__.TestLogicaSinGPU) ... ok
+test_modo_invalido (__main__.TestLogicaSinGPU) ... ok
+test_sin_cuda (__main__.TestLogicaSinGPU) ... ok
+test_solo_latencia_no_rellena_throughput (__main__.TestLogicaSinGPU) ... ok
+test_throughput_amplia_bloques_hasta_cumplir (__main__.TestLogicaSinGPU) ... ok
+test_tope_de_tiempo_avisa (__main__.TestLogicaSinGPU) ... ok
+test_tope_de_tiempo_throughput (__main__.TestLogicaSinGPU) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 32.110s
+
+OK
+test_inferencia.py P2-3b-v1 · medir.py P2-3b-v1
+
+   lat: 8343 it en 10.0 s, media 1.118 ms, p50 1.112, p99 1.393 | thr: 9655 it en 12.3 s -> 6286 muestras/s | sobrecoste wall +0.057 ms
+
+   20 matmul 2048: sin sync 2.67 ms | con sync 1513.00 ms
+
+   p50 eventos 1.607 ms | p50 perf_counter 1.665 ms | diferencia +0.058 ms (3.6 %)
