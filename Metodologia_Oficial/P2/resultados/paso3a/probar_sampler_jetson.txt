@@ -1,0 +1,7 @@
+medir.py P2-3a-v1 · probar-sampler · 12 s · sudo=False
+  muestras: 113  duración: 11.93 s  tasa: 9.39 muestras/s
+  intervalo entre muestras (ms): mediana 106.5  p95 107.5  máx 108.6  huecos: 0
+  VDD_IN: media aritmética 3496.2 mW | media ponderada por tiempo (trapecio) 3491.8 mW | energía en 10.93 s = 38.165 J | cobertura 1.000
+  última muestra: RAM 2124/7620 MB, temp máx 44.187 C, EMC None, GPU None, núcleos 4 activos
+  log: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P2/resultados/paso3a/probar_sampler_20261202_112732.log
+  releído con leer_log(): 113 muestras (deben ser 113) -> OK

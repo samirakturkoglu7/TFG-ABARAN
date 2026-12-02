@@ -1,0 +1,31 @@
+test_prefijo_y_sin_prefijo (__main__.TestLeerLogPropio) ... ok
+test_escalon_de_40mw_en_reposo_p1 (__main__.TestLogsReales) ... ok
+test_p1_7w (__main__.TestLogsReales) ... ok
+test_p1_maxn (__main__.TestLogsReales) ... ok
+test_paso1_con_sudo (__main__.TestLogsReales) ... ok
+test_paso1_sin_sudo (__main__.TestLogsReales) ... ok
+test_lineas_que_no_son_datos (__main__.TestParserLinea) ... ok
+test_maxn_seis_nucleos (__main__.TestParserLinea) ... ok
+test_p1_con_sudo_7w (__main__.TestParserLinea) ... ok
+test_sin_sudo_campos_ausentes (__main__.TestParserLinea) ... ok
+test_temperaturas_sin_decimales (__main__.TestParserLinea) ... ok
+test_valor_instantaneo_frente_a_media (__main__.TestParserLinea) ... ok
+test_binario_inexistente (__main__.TestSampler) ... ok
+test_detecta_huecos (__main__.TestSampler) ... ok
+test_detecta_que_tegrastats_muere (__main__.TestSampler) ... ok
+test_lee_marca_tiempos_y_escribe_log (__main__.TestSampler) ... ok
+test_no_deja_procesos (__main__.TestSampler) ... ok
+test_segunda_instancia_es_error (__main__.TestSampler) ... ok
+test_real_sin_sudo (__main__.TestTegrastatsReal) ... ok
+test_cobertura_con_hueco (__main__.TestTrapecio) ... ok
+test_desfase (__main__.TestTrapecio) ... ok
+test_marcas_decrecientes (__main__.TestTrapecio) ... ok
+test_potencia_constante_es_P_por_T (__main__.TestTrapecio) ... ok
+test_rampa_lineal_exacta (__main__.TestTrapecio) ... ok
+test_ventana_fuera_de_las_muestras (__main__.TestTrapecio) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 10.862s
+
+OK
+test_parser.py P2-3a-v1 · medir.py P2-3a-v1
