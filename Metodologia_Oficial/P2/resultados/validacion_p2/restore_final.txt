@@ -1,0 +1,49 @@
+[1/4] Desbloqueando relojes y EMC (jetson_clocks --restore)
+[2/4] nvpmodel -m 3
+[3/4] Relojes originales (jetson_clocks --restore)
+Restoring system configuration from /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_original/l4t_dfs.conf
+[4/4] Zona tj-thermal activada y ventilador como estaba
+
+=== Verificación: RESTAURADO  (2026-12-02T16:19:19+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=3  efectivo=3
+  [OK ] cpus_online                                   esperado=0-3  efectivo=0-3
+  [OK ] emc.cap_hz                                    esperado=2133000000  efectivo=2133000000
+  [OK ] tpc_pg_mask                                   esperado=252  efectivo=252
+  [OK ] ventilador.nvfancontrol                       esperado=active  efectivo=active
+  [OK ] ventilador.zona_tj_mode                       esperado=enabled  efectivo=enabled
+  [OK ] jetson_clocks_show.EMC.FreqOverride           esperado=0  efectivo=0
+  [OK ] jetson_clocks_show.EMC.MaxFreq                esperado=2133000000  efectivo=2133000000
+  [OK ] jetson_clocks_show.EMC.MinFreq                esperado=204000000  efectivo=204000000
+  [OK ] jetson_clocks_show.GPU.MaxFreq                esperado=408000000  efectivo=408000000
+  [OK ] jetson_clocks_show.GPU.MinFreq                esperado=306000000  efectivo=306000000
+  [OK ] jetson_clocks_show.GPU.TPCs                   esperado=2  efectivo=2
+  [OK ] jetson_clocks_show.NVPowerMode                esperado=7W  efectivo=7W
+  [OK ] jetson_clocks_show.cpu0.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu0.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu0.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu0.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu1.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu1.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu1.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu1.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu2.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu2.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu2.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu2.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu3.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu3.MaxFreq               esperado=960000  efectivo=960000
+  [OK ] jetson_clocks_show.cpu3.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu3.Online                esperado=1  efectivo=1
+  [OK ] jetson_clocks_show.cpu4.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu4.MaxFreq               esperado=1728000  efectivo=1728000
+  [OK ] jetson_clocks_show.cpu4.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu4.Online                esperado=0  efectivo=0
+  [OK ] jetson_clocks_show.cpu5.Governor              esperado=schedutil  efectivo=schedutil
+  [OK ] jetson_clocks_show.cpu5.MaxFreq               esperado=1728000  efectivo=1728000
+  [OK ] jetson_clocks_show.cpu5.MinFreq               esperado=729600  efectivo=729600
+  [OK ] jetson_clocks_show.cpu5.Online                esperado=0  efectivo=0
+  Ventilador: pwm1=52  rpm=971
+  Temperaturas (°C): {'cpu-thermal': 43.34, 'gpu-thermal': 45.34, 'soc0-thermal': 43.34, 'soc1-thermal': 42.97, 'soc2-thermal': 43.97, 'tj-thermal': 45.5}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json
