@@ -165,7 +165,8 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 | 4c Reposo propio + medir_entrenamiento | **hecho** (h FALLA_EXPLICADA, g2/c/f PASAN) | `P2-4c-v1` |
 | 4d Bloque MAXN (a, b, h) | **hecho** (a PASA, b PASA, h FALLA_EXPLICADA) | `P2-4c-v1` |
 | 4e Restore | **hecho** (estado RESTAURADO VÁLIDO: modo 7W original, ventilador auto) | - |
-| 5 README + validacion_p2.md | generado; v2 corrige formato (b una fila, abs()) y añade avisos | `P2-5b-v2` |
+| 5 README + validacion_p2.md | **hecho** (validacion_p2.md v2 recibido) | `P2-5b-v2` |
+| 6 Informe final | `generar_informe_p2.py` entregado; pendiente de ejecutar en el PC | `P2-6-v1` |
 | 4 Validación (a-g + d2, h) | pendiente | |
 | 5 Documentación | pendiente | |
 
@@ -246,3 +247,8 @@ Leyenda: [V] verificado (salida o fichero real) · [V-P1] verificado en EXP-P1 �
 - [I] `git_sucio` = * en 4 de 5 sesiones: probable `__pycache__`/`.pyc` versionados dentro de `medicion/` (P-2). Comprobar con `git ls-files | grep -c pycache`.
 - [V] e1, e2, g, d se midieron con medir.py P2-4b-v1; h, c, f, g2, a, b con P2-4c-v1. Los cambios posteriores (calentamiento por tiempo, reposo propio, sync_cada por defecto) no afectan a e1/e2/g/d [I]: e1 mide latencia, e2 y g fijan N explícito, d no usa energía neta. Informe v2 lista las versiones.
 - Informe v2: b en una sola fila del resumen; criterios sin barras verticales; valores por defecto leídos del código (inspect), no escritos a mano; aviso si falta la temperatura ambiente.
+
+## Cierre (2026-12-02 16:35)
+- [V] `git ls-files | grep -c pycache` = 0 y `git status --porcelain --untracked-files=no -- medicion` vacío: el `*` de git en 4 sesiones queda sin explicar (hipótesis de pycache descartada); hoy el código está limpio.
+- Informe final: `P2/analisis/generar_informe_p2.py` (9 secciones, números solo desde los JSON/CSV de `P2/resultados/`). Probado en el sandbox con los JSON recibidos y 4 reconstruidos desde las tablas de validacion_p2.md (b_7W, e1_7W, f_7W, g_7W); el informe definitivo se genera en el PC con los JSON reales.
+- Pendientes: P-4 termómetro (temperatura ambiente de P2 no registrada, declarada como limitación), P-5 RESULTADO de restore.sh de P1.
