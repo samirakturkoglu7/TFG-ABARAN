@@ -1,0 +1,60 @@
+test_espera_hasta_enfriar (__main__.TestEnfriamiento) ... ok
+test_maximo_de_las_zonas (__main__.TestEnfriamiento) ... ok
+test_sin_zonas_usa_el_sampler (__main__.TestEnfriamiento) ... ok
+test_timeout (__main__.TestEnfriamiento) ... ok
+test_ya_frio (__main__.TestEnfriamiento) ... ok
+test_fila_con_perfil_rellena_perfiles_json (__main__.TestEsquemas) ... ok
+test_fila_mediciones_tiene_las_36_columnas_exactas (__main__.TestEsquemas) ... ok
+test_iniciar_sesion (__main__.TestEsquemas) ... ok
+test_n_iter_de_solo_throughput (__main__.TestEsquemas) ... ok
+test_base_forzada (__main__.TestPerfil) ... ok
+test_condiciones_escritorio (__main__.TestPerfil) ... ok
+test_detecta_cada_perfil (__main__.TestPerfil) ... ok
+test_estado_alterado_no_es_valido (__main__.TestPerfil) ... ok
+test_leer_estado_devuelve_tupla (__main__.TestPerfil) ... ok
+test_ningun_perfil_cuadra (__main__.TestPerfil) ... ok
+test_parseo_tfg_perfil (__main__.TestPerfil) ... ok
+test_restriccion_cores (__main__.TestPerfil) ... ok
+test_restriccion_gpufrac_y_mem (__main__.TestPerfil) ... ok
+test_sin_sudo_7w_se_distingue_por_el_limite_sysfs_del_emc (__main__.TestPerfil) ... ok
+test_sin_sudo_maxn_se_distingue_solo (__main__.TestPerfil) ... ok
+test_sin_sudo_nano_emu_es_ambiguo_y_exige_tfg_perfil (__main__.TestPerfil) ... ok
+test_tfg_perfil_contradictorio (__main__.TestPerfil) ... ok
+test_estado_real_y_medida_corta (__main__.TestReal) ... ok
+test_desfase_llega_a_la_integral (__main__.TestVentana) ... ok
+test_energia_potencia_constante (__main__.TestVentana) ... ok
+test_enfriamiento_se_registra (__main__.TestVentana) ... ok
+test_escritorio_activo_invalida (__main__.TestVentana) ... ok
+test_excepcion_del_cuerpo_es_abortada_y_para_todo (__main__.TestVentana) ... ok
+test_fallo_de_la_carga_en_medir_inferencia_es_abortada (__main__.TestVentana) ... ok
+test_medir_inferencia_completa (__main__.TestVentana) ... ok
+test_medir_inferencia_con_condicion_invalida_no_ejecuta (__main__.TestVentana) ... ok
+test_memoria_y_temperatura (__main__.TestVentana) ... ok
+test_modo_latencia_avisa_de_energia (__main__.TestVentana) ... ok
+test_parada_de_seguridad (__main__.TestVentana) ... ok
+test_perfil_cambia_durante_la_medida (__main__.TestVentana) ... ok
+test_perfil_invalido_no_mide_ni_arranca_el_sampler (__main__.TestVentana) ... ok
+test_sampler_dado_no_se_para (__main__.TestVentana) ... ok
+test_sin_verificar_perfil_es_invalida (__main__.TestVentana) ... ok
+test_tegrastats_caido_es_invalida (__main__.TestVentana) ... ok
+test_temp_ini_alta_es_aviso (__main__.TestVentana) ... ok
+test_throttling_es_aviso (__main__.TestVentana) ... ok
+test_ventana_corta_es_invalida (__main__.TestVentana) ... ok
+test_ventana_de_energia_propia (__main__.TestVentana) ... ok
+test_85_grados_es_throttling_sin_parada (__main__.TestVigilante) ... ok
+test_cpu_o_gpu_bajas_marcan_throttling (__main__.TestVigilante) ... ok
+test_hilo_arranca_y_para (__main__.TestVigilante) ... ok
+test_ligera_desviacion_no_cuenta (__main__.TestVigilante) ... ok
+test_nominal_no_marca_throttling (__main__.TestVigilante) ... ok
+test_temperatura_alta_y_parada_una_sola_vez (__main__.TestVigilante) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 31.703s
+
+OK
+test_ventana.py P2-3d-v1 · medir.py P2-3d-v1
+  AVISO de sesión: sin_sudo
+
+   perfil detectado: None valido=False sudo=True p_reposo=None
+   zonas térmicas, máx: 44.437 °C
+   INVALIDA:perfil_no_verificado;ventana_corta | E=17644.421145446446 mJ P=5.782806592017054 W | RAM pico 2508.0 MB | CUDA 41.125 MB | Tmax 45.437 | huecos 0

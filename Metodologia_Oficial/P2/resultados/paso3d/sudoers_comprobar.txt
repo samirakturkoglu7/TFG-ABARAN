@@ -1,0 +1,11 @@
+Lecturas que DEBEN funcionar sin contraseña:
+  [OK ] nvpmodel -q
+  [OK ] jetson_clocks --show
+  [OK ] emc/rate = 665600000 Hz
+  [OK ] emc/mrq_rate_locked = 0
+Cosas que NO deben funcionar sin contraseña (si alguna funciona, la regla es demasiado amplia):
+  [OK ] sudo -n cat /etc/shadow pide contraseña
+  [OK ] sudo -n nvpmodel -m 0 pide contraseña
+  [OK ] sudo -n jetson_clocks pide contraseña
+  [OK ] sudo -n true pide contraseña
+RESULTADO: OK

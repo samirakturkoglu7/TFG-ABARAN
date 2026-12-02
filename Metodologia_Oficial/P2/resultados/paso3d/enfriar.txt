@@ -1,0 +1,1 @@
+medir.py P2-3d-v1 · enfriar -> {'temp_ini_c': 45.437, 'espera_s': 0.004038799999761977, 'ok': True}

@@ -1,0 +1,12 @@
+medir.py P2-3d-v1 · demo-inferencia · batch=8 d=2048 capas=8
+  AVISO: --sin-verificar: no se comprueba el perfil. El resultado saldrá INVALIDA (solo demo).
+  20 inferencias -> perf_counter SIN sync: 17.10 ms | CON sync: 199.63 ms | eventos CUDA: 199.15 ms
+  ESTADO: INVALIDA:perfil_no_verificado
+  LATENCIA (982 iteraciones en 10.0 s): media 10.103 ms  std 0.651  p50 10.004  p95 10.025  p99 14.752  máx 16.051
+    control con perf_counter: p50 10.070 ms  p99 14.816 ms  (sobrecoste p50 = +0.066 ms)
+  THROUGHPUT (1021 iteraciones en 10.2 s): 798.5 muestras/s | 1000·batch/lat_media = 791.9
+  ENERGÍA: ventana 10.2 s, cobertura 1.000, E = 75.70 J, P media = 7.401 W (reposo None W)
+    por muestra: total 9.2681 mJ | neta - mJ
+  MEMORIA: RAM pico 2494 MB (antes de la ventana 2486) | CUDA máx asignada 136.3125 MB | RSS pico del proceso 710.83203125
+  TEMPERATURA: inicio None °C (espera None) | máx 46.843 °C | throttling=0  | huecos del sensor: 0
+  avisos: ninguno
