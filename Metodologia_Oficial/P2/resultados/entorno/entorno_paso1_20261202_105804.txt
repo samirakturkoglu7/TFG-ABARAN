@@ -1,0 +1,468 @@
+
+==================== EXP-P2 Paso 1 · P2-1-v2 · 2026-12-02 10:58:04 ====================
+$ hostname; uname -r; whoami; id
+eneko-desktop
+5.15.148-tegra
+eneko
+uid=1000(eneko) gid=1000(eneko) groups=1000(eneko),4(adm),24(cdrom),27(sudo),29(audio),30(dip),44(video),46(plugdev),104(render),116(i2c),120(lpadmin),135(gdm),136(sambashare),995(docker),996(weston-launch),999(gpio),1001(jtop)
+[rc=0]
+$ head -n 1 /etc/nv_tegra_release
+# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: generic, EABI: aarch64, DATE: Thu Sep 18 22:54:44 UTC 2025
+[rc=0]
+$ systemctl get-default; systemctl is-active display-manager 2>&1; uptime
+graphical.target
+active
+ 10:58:04 up 4 min,  1 user,  load average: 0,42, 0,60, 0,31
+[rc=0]
+
+Se pide la contraseña de sudo UNA vez. Solo se usa para LEER, no para cambiar nada.
+
+==================== 1. TEGRASTATS: ¿da los raíles VDD_* sin sudo? ====================
+$ command -v tegrastats; ls -l "$(command -v tegrastats)"
+/usr/bin/tegrastats
+-rwxr-xr-x 1 root root 79936 sep 19  2025 /usr/bin/tegrastats
+[rc=0]
+$ pgrep -a tegrastats || echo 'ninguna instancia previa de tegrastats en marcha'
+ninguna instancia previa de tegrastats en marcha
+[rc=0]
+$ tegrastats --help 2>&1 | head -n 30
+Usage: tegrastats [-option]
+Options:
+    --help                    : print this help screen
+    --interval <millisec>     : sample the information in <milliseconds>
+    --cpu_per_socket <numcpu> : display only the top <numcpu> by utilization per socket (default=6)
+				applicable only for socket-based systems
+    --logfile  <filename>     : dump the output of tegrastats to <filename>
+    --load_cfg <filename>     : load the information from <filename>
+    --readall                 : collect all stats including performance intensive stats
+    --save_cfg <filename>     : save the information to <filename>
+    --start                 : run tegrastats as a daemon process in the background
+    --stop                    : stop any running instances of tegrastats
+    --verbose                 : print verbose message
+[rc=0]
+--- 5 s SIN sudo, intervalo 100 ms -> /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P2/resultados/entorno/tegrastats_nosudo_20261202_105804.log
+[rc=124] (124 = cortado por timeout, normal)
+lineas=46  lineas_con_VDD_IN=46
+12-02-2026 10:58:04 RAM 1567/7620MB (lfb 5x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@729,0%@729,0%@729,0%@729,off,off] GR3D_FREQ 0% cpu@42.5C soc2@43.031C soc0@42.406C gpu@44.562C tj@44.562C soc1@42.343C VDD_IN 3611mW/3611mW VDD_CPU_GPU_CV 526mW/526mW VDD_SOC 1134mW/1134mW
+12-02-2026 10:58:04 RAM 1567/7620MB (lfb 5x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@729,0%@729,0%@729,0%@729,off,off] GR3D_FREQ 0% cpu@42.343C soc2@43.093C soc0@42.437C gpu@44.718C tj@44.718C soc1@42.125C VDD_IN 3530mW/3571mW VDD_CPU_GPU_CV 486mW/506mW VDD_SOC 1136mW/1135mW
+--- 5 s CON sudo, intervalo 100 ms -> /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P2/resultados/entorno/tegrastats_sudo_20261202_105804.log
+[rc=124] (124 = normal)
+lineas=43  lineas_con_VDD_IN=43
+12-02-2026 10:58:09 RAM 1567/7620MB (lfb 5x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@960,0%@729,0%@729,0%@729,off,off] EMC_FREQ 2%@665 GR3D_FREQ 0%@[305] NVDEC off NVJPG off NVJPG1 off VIC off OFA off APE 200 cpu@42.406C soc2@43C soc0@42.406C gpu@44.531C tj@44.531C soc1@41.968C VDD_IN 3367mW/3367mW VDD_CPU_GPU_CV 405mW/405mW VDD_SOC 1095mW/1095mW
+12-02-2026 10:58:10 RAM 1567/7620MB (lfb 5x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@729,8%@729,0%@729,8%@729,off,off] EMC_FREQ 2%@665 GR3D_FREQ 10%@[305] NVDEC off NVJPG off NVJPG1 off VIC off OFA off APE 200 cpu@42.437C soc2@43.125C soc0@42.406C gpu@44.656C tj@44.656C soc1@42.218C VDD_IN 3367mW/3367mW VDD_CPU_GPU_CV 405mW/405mW VDD_SOC 1095mW/1095mW
+--- Diferencia de campos (tokens) entre ambos logs
+solo CON sudo: ['APE', 'EMC_FREQ', 'NVDEC', 'NVJPG', 'NVJPG1', 'OFA', 'VIC']
+solo SIN sudo: []
+comunes      : ['C', 'CPU', 'GR3D_FREQ', 'MB', 'RAM', 'SWAP', 'VDD_CPU_GPU_CV', 'VDD_IN', 'VDD_SOC', 'cached', 'cpu', 'gpu', 'lfb', 'mW', 'off', 'soc0', 'soc1', 'soc2', 'tj', 'x4MB']
+--- ¿Llegan las líneas de tegrastats una a una por una tubería (pipe) o a bloques?
+    (decide si la marca de tiempo monotónica al leer cada línea es fiable)
+pipe SIN sudo: lineas_VDD=57 muestras/s=9.37 intervalo_ms mediana=106.5 min=105.5 p95=108.4 max=108.9 lineas_por_lectura_max=1  (1 = llegan una a una)
+pipe CON sudo: lineas_VDD=52 muestras/s=8.71 intervalo_ms mediana=113.7 min=112.5 p95=118.2 max=120.8 lineas_por_lectura_max=1  (1 = llegan una a una)
+pipe CON sudo + stdbuf -oL: lineas_VDD=52 muestras/s=8.72 intervalo_ms mediana=114.3 min=111.3 p95=118.1 max=119.4 lineas_por_lectura_max=1  (1 = llegan una a una)
+$ pgrep -a tegrastats || echo 'OK: no queda ningún tegrastats en marcha'
+OK: no queda ningún tegrastats en marcha
+[rc=0]
+
+==================== 2. SENSOR INA3221 en sysfs (hwmon) ====================
+/sys/class/hwmon/hwmon0 -> /sys/devices/platform/pwm-fan/hwmon/hwmon0 : name=pwmfan
+/sys/class/hwmon/hwmon1 -> /sys/devices/platform/bus@0/c240000.i2c/i2c-1/1-0040/hwmon/hwmon1 : name=ina3221
+/sys/class/hwmon/hwmon2 -> /sys/devices/platform/soctherm-oc-event/hwmon/hwmon2 : name=soctherm_oc
+/sys/class/hwmon/hwmon3 -> /sys/devices/platform/bus@0/39c0000.tachometer/hwmon/hwmon3 : name=pwm_tach
+$ ls -d /sys/bus/i2c/drivers/ina3221/*/hwmon/hwmon* 2>&1
+/sys/bus/i2c/drivers/ina3221/1-0040/hwmon/hwmon1
+[rc=0]
+--- /sys/class/hwmon/hwmon1 (ina3221): ficheros, permisos y valor
+-rw-r--r-- 1 root root 4096 dic  2 10:53 curr1_crit
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr1_crit_alarm
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr1_input
+-rw-r--r-- 1 root root 4096 dic  2 10:53 curr1_max
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr1_max_alarm
+-rw-r--r-- 1 root root 4096 dic  2 10:53 curr2_crit
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr2_crit_alarm
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr2_input
+-rw-r--r-- 1 root root 4096 dic  2 10:53 curr2_max
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr2_max_alarm
+-rw-r--r-- 1 root root 4096 dic  2 10:53 curr3_crit
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr3_crit_alarm
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr3_input
+-rw-r--r-- 1 root root 4096 dic  2 10:53 curr3_max
+-r--r--r-- 1 root root 4096 dic  2 10:53 curr3_max_alarm
+-rw-r--r-- 1 root root 4096 dic  2 10:58 curr4_crit
+-r--r--r-- 1 root root 4096 dic  2 10:58 curr4_crit_alarm
+-r--r--r-- 1 root root 4096 dic  2 10:58 curr4_input
+lrwxrwxrwx 1 root root    0 dic  2 10:58 device -> ../../../1-0040
+-rw-r--r-- 1 root root 4096 dic  2 10:58 in1_enable
+-r--r--r-- 1 root root 4096 dic  2 10:53 in1_input
+-r--r--r-- 1 root root 4096 dic  2 10:53 in1_label
+-rw-r--r-- 1 root root 4096 dic  2 10:58 in2_enable
+-r--r--r-- 1 root root 4096 dic  2 10:53 in2_input
+-r--r--r-- 1 root root 4096 dic  2 10:53 in2_label
+-rw-r--r-- 1 root root 4096 dic  2 10:58 in3_enable
+-r--r--r-- 1 root root 4096 dic  2 10:53 in3_input
+-r--r--r-- 1 root root 4096 dic  2 10:53 in3_label
+-r--r--r-- 1 root root 4096 dic  2 10:58 in4_input
+-r--r--r-- 1 root root 4096 dic  2 10:58 in5_input
+-r--r--r-- 1 root root 4096 dic  2 10:58 in6_input
+-r--r--r-- 1 root root 4096 dic  2 10:58 in7_input
+-r--r--r-- 1 root root 4096 dic  2 10:53 in7_label
+-r--r--r-- 1 root root 4096 dic  2 10:53 name
+lrwxrwxrwx 1 root root    0 dic  2 10:58 of_node -> ../../../../../../../../firmware/devicetree/base/bus@0/i2c@c240000/ina3221@40
+drwxr-xr-x 2 root root    0 dic  2 10:58 power
+-rw-r--r-- 1 root root 4096 dic  2 10:53 samples
+-rw-r--r-- 1 root root 4096 dic  2 10:58 shunt1_resistor
+-rw-r--r-- 1 root root 4096 dic  2 10:58 shunt2_resistor
+-rw-r--r-- 1 root root 4096 dic  2 10:58 shunt3_resistor
+lrwxrwxrwx 1 root root    0 dic  2 10:53 subsystem -> ../../../../../../../../class/hwmon
+-rw-r--r-- 1 root root 4096 oct 12 09:44 uevent
+-rw-r--r-- 1 root root 4096 dic  2 10:53 update_interval
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in1_label (-r--r--r-- root:root) = VDD_IN 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in2_label (-r--r--r-- root:root) = VDD_CPU_GPU_CV 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in3_label (-r--r--r-- root:root) = VDD_SOC 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in7_label (-r--r--r-- root:root) = sum of shunt voltages 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in1_input (-r--r--r-- root:root) = 5072 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in2_input (-r--r--r-- root:root) = 5064 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in3_input (-r--r--r-- root:root) = 5064 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in4_input (-r--r--r-- root:root) = 3880 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in5_input (-r--r--r-- root:root) = 760 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in6_input (-r--r--r-- root:root) = 1120 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/in7_input (-r--r--r-- root:root) = 6160 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr1_input (-r--r--r-- root:root) = 784 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr2_input (-r--r--r-- root:root) = 152 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr3_input (-r--r--r-- root:root) = 224 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr4_input (-r--r--r-- root:root) = 1200 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr1_crit (-rw-r--r-- root:root) = 4992 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr1_crit_alarm (-r--r--r-- root:root) = 0 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr2_crit (-rw-r--r-- root:root) = 32760 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr2_crit_alarm (-r--r--r-- root:root) = 0 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr3_crit (-rw-r--r-- root:root) = 32760 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr3_crit_alarm (-r--r--r-- root:root) = 0 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr4_crit (-rw-r--r-- root:root) = 131064 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr4_crit_alarm (-r--r--r-- root:root) = 0 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr1_max (-rw-r--r-- root:root) = 4992 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr1_max_alarm (-r--r--r-- root:root) = 0 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr2_max (-rw-r--r-- root:root) = 32760 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr2_max_alarm (-r--r--r-- root:root) = 0 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr3_max (-rw-r--r-- root:root) = 32760 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/curr3_max_alarm (-r--r--r-- root:root) = 0 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/update_interval (-rw-r--r-- root:root) = 1 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/samples (-rw-r--r-- root:root) = 512 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/shunt1_resistor (-rw-r--r-- root:root) = 5000 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/shunt2_resistor (-rw-r--r-- root:root) = 5000 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/shunt3_resistor (-rw-r--r-- root:root) = 5000 
+--- Resolución y ritmo de actualización (300 lecturas cada 5 ms por fichero, sin sudo)
+/sys/class/hwmon/hwmon1/in1_input: n=300 dur=1.75s min=5072 max=5072 media=5072.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/in2_input: n=300 dur=1.73s min=5064 max=5072 media=5068.8 distintos=2 paso_min=8 mcd_pasos=8 cambios=21 intervalo_entre_cambios_mediana_ms=20.3
+/sys/class/hwmon/hwmon1/in3_input: n=300 dur=1.73s min=5072 max=5072 media=5072.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/in4_input: n=300 dur=1.73s min=3320 max=3320 media=3320.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/in5_input: n=300 dur=1.73s min=360 max=360 media=360.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/in6_input: n=300 dur=1.73s min=1080 max=1080 media=1080.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/in7_input: n=300 dur=1.73s min=4520 max=6320 media=4775.5 distintos=21 paso_min=40 mcd_pasos=40 cambios=264 intervalo_entre_cambios_mediana_ms=5.8
+/sys/class/hwmon/hwmon1/curr1_input: n=300 dur=1.73s min=664 max=664 media=664.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/curr2_input: n=300 dur=1.73s min=72 max=72 media=72.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/curr3_input: n=300 dur=1.72s min=216 max=216 media=216.0 distintos=1 paso_min=NA mcd_pasos=None cambios=0 intervalo_entre_cambios_mediana_ms=nan
+/sys/class/hwmon/hwmon1/curr4_input: n=300 dur=1.73s min=904 max=1080 media=950.5 distintos=18 paso_min=8 mcd_pasos=8 cambios=257 intervalo_entre_cambios_mediana_ms=5.8
+
+==================== 3. ESTADO EFECTIVO: qué lecturas exigen sudo ====================
+--- Rutas que usan los scripts de P1 (perfiles/*.py, perfiles/*.sh)
+  /etc/nvfancontrol.conf
+  /etc/nvpmodel.conf
+  /etc/nv_tegra_release
+  /etc/os-release
+  /proc/device-tree/model
+  /proc/loadavg
+  /proc/uptime
+  /sys/bus/i2c/drivers/ina3221/*/hwmon/hwmon*
+  /sys/class/devfreq
+  /sys/class/devfreq/17000000.gpu
+  /sys/class/devfreq/*gpu*
+  /sys/class/hwmon/hwmon*
+  /sys/class/hwmon/hwmon*/name
+  /sys/class/thermal/cooling_device*
+  /sys/class/thermal/thermal_zone*
+  /sys/devices
+  /sys/devices/platform/bus@0/17000000.gpu/tpc_pg_mask
+  /sys/devices/platform/gpu.0/tpc_pg_mask
+  /sys/devices/system/cpu/cpu
+  /sys/devices/system/cpu/cpufreq/policy*
+  /sys/devices/system/cpu/offline
+  /sys/devices/system/cpu/online
+  /sys/devices/system/cpu/present
+  /sys/fs/cgroup
+  /sys/fs/cgroup:
+  /sys/fs/cgroup/cgroup.controllers
+  /sys/fs/cgroup/cgroup.subtree_control
+  /sys/kernel/debug/bpmp/debug/bwmgr
+  /sys/kernel/debug/bpmp/debug/clk/emc
+  /sys/kernel/debug/bpmp/debug/emc/possible_rates
+  /sys/kernel/nvpmodel_clk_cap
+  /sys/kernel/nvpmodel_clk_cap/*
+  /sys/kernel/nvpmodel_clk_cap/emc
+--- Prueba de lectura de cada ruta (globs expandidos, máx. 12 por patrón)
+  [SIN_SUDO_OK] /etc/nvfancontrol.conf (lrwxrwxrwx root:root) = # # Copyright (c) 2022, NVIDIA CORPORATION.  All rights reserved. # # NVIDIA CORPORATION and its licensors retain all intellectual property # and proprietary rights in and to this software, related do
+  [SIN_SUDO_OK] /etc/nvpmodel.conf (lrwxrwxrwx root:root) = # # Copyright (c) 2024, NVIDIA CORPORATION.  All rights reserved. # # NVIDIA CORPORATION and its licensors retain all intellectual property # and proprietary rights in and to this software, related do
+  [SIN_SUDO_OK] /etc/nv_tegra_release (-rw-r--r-- root:root) = # R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: generic, EABI: aarch64, DATE: Thu Sep 18 22:54:44 UTC 2025 # KERNEL_VARIANT: oot TARGET_USERSPACE_LIB_DIR=nvidia TARGET_USERSPACE_LIB_DIR_PATH=us
+  [SIN_SUDO_OK] /etc/os-release (lrwxrwxrwx root:root) = PRETTY_NAME="Ubuntu 22.04.5 LTS" NAME="Ubuntu" VERSION_ID="22.04" VERSION="22.04.5 LTS (Jammy Jellyfish)" VERSION_CODENAME=jammy ID=ubuntu ID_LIKE=debian HOME_URL="https://www.ubuntu.com/" SUPPORT_URL
+P2/scripts/p2_paso1_entorno.sh: line 40: warning: command substitution: ignored null byte in input
+  [SIN_SUDO_OK] /proc/device-tree/model (-r--r--r-- root:root) = NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+  [SIN_SUDO_OK] /proc/loadavg (-r--r--r-- root:root) = 0.53 0.58 0.32 3/632 4793 
+  [SIN_SUDO_OK] /proc/uptime (-r--r--r-- root:root) = 346.51 1146.76 
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/bus/i2c/drivers/ina3221/*/hwmon/hwmon*
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/class/devfreq
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/class/devfreq/17000000.gpu
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/class/devfreq/*gpu*
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/class/hwmon/hwmon*
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon0/name (-r--r--r-- root:root) = pwmfan 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon1/name (-r--r--r-- root:root) = ina3221 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon2/name (-r--r--r-- root:root) = soctherm_oc 
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon3/name (-r--r--r-- root:root) = pwm_tach 
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/class/thermal/cooling_device*
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/class/thermal/thermal_zone*
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/devices
+  [SIN_SUDO_OK] /sys/devices/platform/bus@0/17000000.gpu/tpc_pg_mask (-rwxr--r-- root:root) = 252 
+  [SIN_SUDO_OK] /sys/devices/platform/gpu.0/tpc_pg_mask (-rwxr--r-- root:root) = 252 
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/devices/system/cpu/cpu
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/devices/system/cpu/cpufreq/policy*
+  [SIN_SUDO_OK] /sys/devices/system/cpu/offline (-r--r--r-- root:root) = 4-5 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/online (-r--r--r-- root:root) = 0-3 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/present (-r--r--r-- root:root) = 0-5 
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/fs/cgroup
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/fs/cgroup:
+  [SIN_SUDO_OK] /sys/fs/cgroup/cgroup.controllers (-r--r--r-- root:root) = cpuset cpu io memory hugetlb pids 
+  [SIN_SUDO_OK] /sys/fs/cgroup/cgroup.subtree_control (-rw-r--r-- root:root) = cpuset cpu io memory pids 
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/kernel/debug/bpmp/debug/bwmgr
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/kernel/debug/bpmp/debug/clk/emc
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/kernel/debug/bpmp/debug/emc/possible_rates
+  [NO_ES_FICHERO o NO_EXISTE sin sudo] /sys/kernel/nvpmodel_clk_cap
+  [SIN_SUDO_OK] /sys/kernel/nvpmodel_clk_cap/emc (-rw-rw-r-- root:root) = 2133000000 
+  [SIN_SUDO_OK] /sys/kernel/nvpmodel_clk_cap/emc (-rw-rw-r-- root:root) = 2133000000 
+--- debugfs (EMC)
+$ ls -ld /sys/kernel/debug
+drwx------ 66 root root 0 ene  1  1970 /sys/kernel/debug
+[rc=0]
+$ ls /sys/kernel/debug/bpmp/debug/clk/emc/ 2>&1 | head
+ls: cannot access '/sys/kernel/debug/bpmp/debug/clk/emc/': Permission denied
+[rc=0]
+$ sudo -n ls /sys/kernel/debug/bpmp/debug/clk/emc/ 2>&1 | head -n 20
+dvfs
+dvfs_table
+flags
+hz_off
+max_rate
+min_rate
+mrqcount
+mrq_rate_locked
+parent
+pto_counter
+rate
+refcount
+state
+vdd_core
+[rc=0]
+$ sudo -n cat /sys/kernel/debug/bpmp/debug/clk/emc/rate 2>&1
+665600000
+[rc=0]
+$ sudo -n cat /sys/kernel/debug/bpmp/debug/clk/emc/min_rate 2>&1
+204000000
+[rc=0]
+$ sudo -n cat /sys/kernel/debug/bpmp/debug/clk/emc/max_rate 2>&1
+3199000000
+[rc=0]
+$ sudo -n cat /sys/kernel/debug/bpmp/debug/clk/emc/mrq_rate_locked 2>&1
+0
+[rc=0]
+--- nvpmodel -q y jetson_clocks --show (ambos solo leen)
+$ nvpmodel -q 2>&1 | tail -n 5
+NV Power Mode: 7W
+3
+[rc=0]
+$ sudo -n nvpmodel -q 2>&1 | tail -n 5
+NV Power Mode: 7W
+3
+[rc=0]
+$ jetson_clocks --show 2>&1 | head -n 40
+SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Error: Run this script(/usr/bin/jetson_clocks) as a root user
+[rc=0]
+$ sudo -n jetson_clocks --show 2>&1 | head -n 40
+SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Online CPUs: 0-3
+cpu0:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu1:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu2:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu3:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=960000 CurrentFreq=960000 IdleStates: WFI=1 c7=1 
+cpu4:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=1 c7=1 
+cpu5:  Online=0 Governor=schedutil MinFreq=729600 MaxFreq=1728000 CurrentFreq=729600 IdleStates: WFI=1 c7=1 
+GPU MinFreq=306000000 MaxFreq=408000000 CurrentFreq=306000000
+Active GPU TPCs: 2
+EMC MinFreq=204000000 MaxFreq=2133000000 CurrentFreq=665600000 FreqOverride=0
+FAN Dynamic Speed Control=nvfancontrol hwmon0_pwm1=47
+NV Power Mode: 7W
+[rc=0]
+--- devfreq (GPU y otros), CPU, zonas térmicas, ventilador
+  /sys/class/devfreq/15340000.vic -> /sys/devices/platform/bus@0/13e00000.host1x/15340000.vic/devfreq/15340000.vic
+  [SIN_SUDO_OK] /sys/class/devfreq/15340000.vic/cur_freq (-r--r--r-- root:root) = 435200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15340000.vic/min_freq (-rw-r--r-- root:root) = 115200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15340000.vic/max_freq (-rw-r--r-- root:root) = 435200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15340000.vic/governor (-rw-r--r-- root:root) = tegra_wmark 
+  [SIN_SUDO_OK] /sys/class/devfreq/15340000.vic/available_frequencies (-r--r--r-- root:root) = 115200000 128000000 140800000 153600000 166400000 179200000 192000000 204800000 217600000 230400000 243200000 256000000 268800000 281600000 294400000 307200000 320000000 332800000 345600000 358400000 
+  /sys/class/devfreq/15380000.nvjpg -> /sys/devices/platform/bus@0/13e00000.host1x/15380000.nvjpg/devfreq/15380000.nvjpg
+  [SIN_SUDO_OK] /sys/class/devfreq/15380000.nvjpg/cur_freq (-r--r--r-- root:root) = 499200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15380000.nvjpg/min_freq (-rw-r--r-- root:root) = 115200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15380000.nvjpg/max_freq (-rw-r--r-- root:root) = 499200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15380000.nvjpg/governor (-rw-r--r-- root:root) = userspace 
+  [SIN_SUDO_OK] /sys/class/devfreq/15380000.nvjpg/available_frequencies (-r--r--r-- root:root) = 115200000 128000000 140800000 153600000 166400000 179200000 192000000 204800000 217600000 230400000 243200000 256000000 268800000 281600000 294400000 307200000 320000000 332800000 345600000 358400000 
+  /sys/class/devfreq/15480000.nvdec -> /sys/devices/platform/bus@0/13e00000.host1x/15480000.nvdec/devfreq/15480000.nvdec
+  [SIN_SUDO_OK] /sys/class/devfreq/15480000.nvdec/cur_freq (-r--r--r-- root:root) = 524800000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15480000.nvdec/min_freq (-rw-r--r-- root:root) = 115200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15480000.nvdec/max_freq (-rw-r--r-- root:root) = 524800000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15480000.nvdec/governor (-rw-r--r-- root:root) = tegra_wmark 
+  [SIN_SUDO_OK] /sys/class/devfreq/15480000.nvdec/available_frequencies (-r--r--r-- root:root) = 115200000 128000000 140800000 153600000 166400000 179200000 192000000 204800000 217600000 230400000 243200000 256000000 268800000 281600000 294400000 307200000 320000000 332800000 345600000 358400000 
+  /sys/class/devfreq/15540000.nvjpg -> /sys/devices/platform/bus@0/13e00000.host1x/15540000.nvjpg/devfreq/15540000.nvjpg
+  [SIN_SUDO_OK] /sys/class/devfreq/15540000.nvjpg/cur_freq (-r--r--r-- root:root) = 499200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15540000.nvjpg/min_freq (-rw-r--r-- root:root) = 115200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15540000.nvjpg/max_freq (-rw-r--r-- root:root) = 499200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15540000.nvjpg/governor (-rw-r--r-- root:root) = userspace 
+  [SIN_SUDO_OK] /sys/class/devfreq/15540000.nvjpg/available_frequencies (-r--r--r-- root:root) = 115200000 128000000 140800000 153600000 166400000 179200000 192000000 204800000 217600000 230400000 243200000 256000000 268800000 281600000 294400000 307200000 320000000 332800000 345600000 358400000 
+  /sys/class/devfreq/15a50000.ofa -> /sys/devices/platform/bus@0/13e00000.host1x/15a50000.ofa/devfreq/15a50000.ofa
+  [SIN_SUDO_OK] /sys/class/devfreq/15a50000.ofa/cur_freq (-r--r--r-- root:root) = 537600000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15a50000.ofa/min_freq (-rw-r--r-- root:root) = 115200000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15a50000.ofa/max_freq (-rw-r--r-- root:root) = 537600000 
+  [SIN_SUDO_OK] /sys/class/devfreq/15a50000.ofa/governor (-rw-r--r-- root:root) = tegra_wmark 
+  [SIN_SUDO_OK] /sys/class/devfreq/15a50000.ofa/available_frequencies (-r--r--r-- root:root) = 115200000 128000000 140800000 153600000 166400000 179200000 192000000 204800000 217600000 230400000 243200000 256000000 268800000 281600000 294400000 307200000 320000000 332800000 345600000 358400000 
+  /sys/class/devfreq/17000000.gpu -> /sys/devices/platform/bus@0/17000000.gpu/devfreq/17000000.gpu
+  [SIN_SUDO_OK] /sys/class/devfreq/17000000.gpu/cur_freq (-r--r--r-- root:root) = 306000000 
+  [SIN_SUDO_OK] /sys/class/devfreq/17000000.gpu/min_freq (-rw-r--r-- root:root) = 306000000 
+  [SIN_SUDO_OK] /sys/class/devfreq/17000000.gpu/max_freq (-rw-r--r-- root:root) = 408000000 
+  [SIN_SUDO_OK] /sys/class/devfreq/17000000.gpu/governor (-rw-r--r-- root:root) = nvhost_podgov 
+  [SIN_SUDO_OK] /sys/class/devfreq/17000000.gpu/available_frequencies (-r--r--r-- root:root) = 306000000 408000000 510000000 612000000 714000000 816000000 918000000 1020000000 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy0/affected_cpus (-r--r--r-- root:root) = 0 1 2 3 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy0/scaling_cur_freq (-r--r--r-- root:root) = 960000 
+  [EXIGE_SUDO]  /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_cur_freq (-r-------- root:root) = 960000 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq (-rw-r--r-- root:root) = 729600 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq (-rw-r--r-- root:root) = 960000 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy0/scaling_governor (-rw-r--r-- root:root) = schedutil 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy4/affected_cpus (-r--r--r-- root:root) =  
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy4/scaling_cur_freq (-r--r--r-- root:root) = 729600 
+  [EXIGE_SUDO]  /sys/devices/system/cpu/cpufreq/policy4/cpuinfo_cur_freq (-r-------- root:root) = <unknown> 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq (-rw-r--r-- root:root) = 729600 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy4/scaling_max_freq (-rw-r--r-- root:root) = 1728000 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/cpufreq/policy4/scaling_governor (-rw-r--r-- root:root) = schedutil 
+  [SIN_SUDO_OK] /sys/devices/system/cpu/online (-r--r--r-- root:root) = 0-3 
+  /sys/class/thermal/thermal_zone0 type=cpu-thermal temp=42531 mode=enabled
+  /sys/class/thermal/thermal_zone1 type=gpu-thermal temp=44375 mode=enabled
+  /sys/class/thermal/thermal_zone2 type=cv0-thermal temp= mode=enabled
+  /sys/class/thermal/thermal_zone3 type=cv1-thermal temp= mode=enabled
+  /sys/class/thermal/thermal_zone4 type=cv2-thermal temp= mode=enabled
+  /sys/class/thermal/thermal_zone5 type=soc0-thermal temp=42250 mode=enabled
+  /sys/class/thermal/thermal_zone6 type=soc1-thermal temp=41968 mode=enabled
+  /sys/class/thermal/thermal_zone7 type=soc2-thermal temp=42875 mode=enabled
+  /sys/class/thermal/thermal_zone8 type=tj-thermal temp=44343 mode=enabled
+  ventilador /sys/class/hwmon/hwmon0 name=pwmfan
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon0/pwm1 (-rw-r--r-- root:root) = 47 
+  ventilador /sys/class/hwmon/hwmon3 name=pwm_tach
+  [SIN_SUDO_OK] /sys/class/hwmon/hwmon3/rpm (-r--r--r-- root:root) = 840 
+$ systemctl is-active nvfancontrol 2>&1; systemctl is-enabled nvfancontrol 2>&1
+active
+enabled
+[rc=0]
+--- estado_perfil.py de P1 (sin sudo; se ejecuta en un directorio temporal)
+$ grep -nE 'add_argument|argv|open\(.*["\x27]w' "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_perfil.py" | head -n 30
+205:    g.add_argument("--perfil", help="nombre del perfil en perfiles.json")
+206:    g.add_argument("--original", action="store_true", help="comparar con el estado original guardado")
+207:    ap.add_argument("--perfiles", default=str(DIR_PERFILES / "perfiles.json"))
+208:    ap.add_argument("--extra", action="append", default=[], metavar="CLAVE=VALOR",
+[rc=0]
+$ cd "/tmp/tmp.M5OeZqQxsB" && timeout 30 python3 "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_perfil.py" --help 2>&1 | head -n 30
+usage: estado_perfil.py [-h] (--perfil PERFIL | --original)
+                        [--perfiles PERFILES] [--extra CLAVE=VALOR]
+
+Lee el estado efectivo y lo compara con lo esperado.
+
+options:
+  -h, --help           show this help message and exit
+  --perfil PERFIL      nombre del perfil en perfiles.json
+  --original           comparar con el estado original guardado
+  --perfiles PERFILES
+  --extra CLAVE=VALOR  dato adicional que se guarda en el JSON (repetible)
+[rc=0]
+$ cd "/tmp/tmp.M5OeZqQxsB" && timeout 30 python3 "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_perfil.py" 2>&1 | head -n 80
+usage: estado_perfil.py [-h] (--perfil PERFIL | --original)
+                        [--perfiles PERFILES] [--extra CLAVE=VALOR]
+estado_perfil.py: error: one of the arguments --perfil --original is required
+[rc=0]
+$ ls -la "/tmp/tmp.M5OeZqQxsB"
+total 8
+drwx------  2 eneko eneko 4096 dic  2 10:59 .
+drwxrwxrwt 21 root  root  4096 dic  2 10:59 ..
+[rc=0]
+--- ¿Ha cambiado algo en P1? (debe salir vacío)
+$ cd "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial" && git status --porcelain P1
+ M Metodologia_Oficial/P1/perfiles/estado_RESTAURADO.json
+?? Metodologia_Oficial/P1/perfiles/historial_estados/estado_RESTAURADO_20261202_105701.json
+[rc=0]
+--- Reglas sudo actuales del usuario
+$ sudo -n -l 2>&1
+Matching Defaults entries for eneko on eneko-desktop:
+    env_reset, mail_badpass, secure_path=/usr/local/sbin\:/usr/local/bin\:/usr/sbin\:/usr/bin\:/sbin\:/bin\:/snap/bin, use_pty
+
+User eneko may run the following commands on eneko-desktop:
+    (ALL : ALL) ALL
+[rc=0]
+$ ls -l /etc/sudoers.d/ 2>&1
+total 4
+-r--r----- 1 root root 1096 ago  3  2022 README
+[rc=0]
+
+==================== 4. PYTHON: PyTorch, TensorRT, pycuda, cuda-python, psutil ====================
+$ python3 --version; pip3 list 2>/dev/null | grep -iE 'torch|tensorrt|cuda|pycuda|psutil|numpy|onnx|polygraphy|filelock'
+Python 3.10.12
+filelock              3.29.0
+numpy                 1.26.4
+psutil                7.2.2
+tensorrt              10.3.0
+tensorrt_dispatch     10.3.0
+tensorrt_lean         10.3.0
+torch                 2.5.0a0+872d972e41.nv24.8
+[rc=0]
+$ ls -l /usr/src/tensorrt/bin/trtexec 2>&1
+-rwxr-xr-x 1 root root 1695696 sep 14  2024 /usr/src/tensorrt/bin/trtexec
+[rc=0]
+python 3.10.12 /usr/bin/python3
+numpy                        -> 1.26.4
+psutil                       -> 7.2.2
+torch 2.5.0a0+872d972e41.nv24.08 | torch.version.cuda 12.6
+cuda.is_available            -> True
+cudnn.version                -> 90300
+GPU: Orin CC 8.7 SM=4 total_memory_MB=7620
+mem_get_info (libre,total) MB -> (5397, 7620)
+20 matmul 2048: CUDA events=1279.11 ms | perf_counter SIN sync=3.41 ms | CON sync=1279.54 ms
+max_memory_allocated MB      -> 56.1
+max_memory_reserved MB       -> 68.0
+set_per_process_memory_fraction -> existe
+tensorrt 10.3.0
+trt fast_fp16 / fast_int8    -> (True, True)
+pycuda                       -> ERROR ModuleNotFoundError: No module named 'pycuda'
+cuda-python (cuda.cudart)    -> ERROR ModuleNotFoundError: No module named 'cuda'
+cuda.bindings                -> ERROR ModuleNotFoundError: No module named 'cuda'
+polygraphy                   -> ERROR ModuleNotFoundError: No module named 'polygraphy'
+
+==================== 5. MEMORIA DEL SISTEMA ====================
+$ free -m; swapon --show; grep -E 'MemTotal|MemAvailable|CmaTotal|CmaFree' /proc/meminfo
+               total        used        free      shared  buff/cache   available
+Mem:            7619        1942        3342          30        2334        5425
+Swap:           3809           0        3809
+NAME       TYPE        SIZE USED PRIO
+/dev/zram0 partition 952,5M   0B    5
+/dev/zram1 partition 952,5M   0B    5
+/dev/zram2 partition 952,5M   0B    5
+/dev/zram3 partition 952,5M   0B    5
+MemTotal:        7802816 kB
+MemAvailable:    5556124 kB
+CmaTotal:         262144 kB
+CmaFree:          216136 kB
+[rc=0]
+
+==================== FIN · P2-1-v2 · 2026-12-02 10:59:24 ====================
+Salida guardada en: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P2/resultados/entorno/entorno_paso1_20261202_105804.txt
+Logs de tegrastats: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P2/resultados/entorno/tegrastats_nosudo_20261202_105804.log  y  /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P2/resultados/entorno/tegrastats_sudo_20261202_105804.log
+SIGUIENTE: cd "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial" && git add P2/resultados/entorno && git commit -m 'EXP-P2 paso 1: entorno' && git push
