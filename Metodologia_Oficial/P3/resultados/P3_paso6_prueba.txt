@@ -1,0 +1,46 @@
+[EXP-P3-paso6-v1] run prueba_unet4_no_s1 · dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · batch 64 · lr 0.001
+flags: cudnn.allow_tf32=True cudnn.benchmark=False · loader: workers=2 pin_memory=True persistent=True prefetch=2
+parámetros del modelo: 67566 · pasos por época: 625 · muestras de train: 40000 · val: 5000
+época   1/1 | loss 5.0917e-02 (mse 5.0917e-02, extra 0.0000e+00) | val mse 2.7567e-02 * | lr 1.0e-03 | 16.8 s (train 16.3 s)
+RESUMEN prueba_unet4_no_s1: épocas 1 · mejor val 2.756668e-02 (época 1) · epocas_max · 16.8 s de reloj · 16.8 s/época
+ESTIMACIÓN [E] con la época de prueba (incluye arranque en frío): 40 épocas = 0.19 h
+[EXP-P3-paso6-v1] run prueba_unet4_resp_a0.5_s1 · dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · batch 64 · lr 0.001
+flags: cudnn.allow_tf32=True cudnn.benchmark=False · loader: workers=2 pin_memory=True persistent=True prefetch=2
+AVISO: --prueba sin --teacher: teacher ALEATORIO de ancho 64 (solo para estimar tiempo).
+parámetros del modelo: 67566 · pasos por época: 625 · muestras de train: 40000 · val: 5000
+época   1/1 | loss 4.0098e-02 (mse 6.8513e-02, extra 1.1684e-02) | val mse 4.5697e-02 * | lr 1.0e-03 | 76.4 s (train 76.0 s)
+RESUMEN prueba_unet4_resp_a0.5_s1: épocas 1 · mejor val 4.569652e-02 (época 1) · epocas_max · 76.4 s de reloj · 76.4 s/época
+ESTIMACIÓN [E] con la época de prueba (incluye arranque en frío): 40 épocas = 0.85 h
+[EXP-P3-paso6-v1] run prueba_unet4_akd_b1_s1 · dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · batch 64 · lr 0.001
+flags: cudnn.allow_tf32=True cudnn.benchmark=False · loader: workers=2 pin_memory=True persistent=True prefetch=2
+AVISO: --prueba sin --teacher: teacher ALEATORIO de ancho 64 (solo para estimar tiempo).
+parámetros del modelo: 67566 · pasos por época: 625 · muestras de train: 40000 · val: 5000
+época   1/1 | loss 4.1937e-01 (mse 7.3082e-02, extra 3.4629e-01) | val mse 5.7281e-02 * | lr 1.0e-03 | 81.4 s (train 81.0 s)
+RESUMEN prueba_unet4_akd_b1_s1: épocas 1 · mejor val 5.728116e-02 (época 1) · epocas_max · 81.5 s de reloj · 81.4 s/época
+ESTIMACIÓN [E] con la época de prueba (incluye arranque en frío): 40 épocas = 0.90 h
+[EXP-P3-paso6-v1] run prueba_unet16_no_s1 · dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · batch 64 · lr 0.001
+flags: cudnn.allow_tf32=True cudnn.benchmark=False · loader: workers=2 pin_memory=True persistent=True prefetch=2
+parámetros del modelo: 1070898 · pasos por época: 625 · muestras de train: 40000 · val: 5000
+época   1/1 | loss 2.6701e-02 (mse 2.6701e-02, extra 0.0000e+00) | val mse 1.9829e-02 * | lr 1.0e-03 | 35.6 s (train 34.3 s)
+RESUMEN prueba_unet16_no_s1: épocas 1 · mejor val 1.982940e-02 (época 1) · epocas_max · 35.6 s de reloj · 35.5 s/época
+ESTIMACIÓN [E] con la época de prueba (incluye arranque en frío): 40 épocas = 0.40 h
+[EXP-P3-paso6-v1] run prueba_unet16_resp_a0.5_s1 · dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · batch 64 · lr 0.001
+flags: cudnn.allow_tf32=True cudnn.benchmark=False · loader: workers=2 pin_memory=True persistent=True prefetch=2
+AVISO: --prueba sin --teacher: teacher ALEATORIO de ancho 64 (solo para estimar tiempo).
+parámetros del modelo: 1070898 · pasos por época: 625 · muestras de train: 40000 · val: 5000
+época   1/1 | loss 2.8347e-02 (mse 4.3055e-02, extra 1.3638e-02) | val mse 3.5328e-02 * | lr 1.0e-03 | 99.6 s (train 98.3 s)
+RESUMEN prueba_unet16_resp_a0.5_s1: épocas 1 · mejor val 3.532799e-02 (época 1) · epocas_max · 99.6 s de reloj · 99.6 s/época
+ESTIMACIÓN [E] con la época de prueba (incluye arranque en frío): 40 épocas = 1.11 h
+[EXP-P3-paso6-v1] run prueba_unet16_akd_b1_s1 · dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · batch 64 · lr 0.001
+flags: cudnn.allow_tf32=True cudnn.benchmark=False · loader: workers=2 pin_memory=True persistent=True prefetch=2
+AVISO: --prueba sin --teacher: teacher ALEATORIO de ancho 64 (solo para estimar tiempo).
+parámetros del modelo: 1070898 · pasos por época: 625 · muestras de train: 40000 · val: 5000
+época   1/1 | loss 8.3262e-02 (mse 3.2791e-02, extra 5.0471e-02) | val mse 2.3746e-02 * | lr 1.0e-03 | 106.9 s (train 105.7 s)
+RESUMEN prueba_unet16_akd_b1_s1: épocas 1 · mejor val 2.374625e-02 (época 1) · epocas_max · 106.9 s de reloj · 106.9 s/época
+ESTIMACIÓN [E] con la época de prueba (incluye arranque en frío): 40 épocas = 1.19 h
+[EXP-P3-paso6-v1] run prueba_unet64_no_s1 · dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · batch 64 · lr 0.001
+flags: cudnn.allow_tf32=True cudnn.benchmark=False · loader: workers=2 pin_memory=True persistent=True prefetch=2
+parámetros del modelo: 17093826 · pasos por época: 625 · muestras de train: 40000 · val: 5000
+época   1/1 | loss 2.1697e-02 (mse 2.1697e-02, extra 0.0000e+00) | val mse 1.8957e-02 * | lr 1.0e-03 | 210.1 s (train 202.4 s)
+RESUMEN prueba_unet64_no_s1: épocas 1 · mejor val 1.895690e-02 (época 1) · epocas_max · 210.1 s de reloj · 210.1 s/época
+ESTIMACIÓN [E] con la época de prueba (incluye arranque en frío): 40 épocas = 2.33 h

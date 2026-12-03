@@ -1,0 +1,2 @@
+epoca,loss_train,mse_train,extra_train,mse_val,lr,t_train_s,t_epoca_s,pasos,muestras,mejor
+1,0.083262347,0.032791447,0.050470889,0.02374625,0.001,105.66968,106.90085,625,40000,1

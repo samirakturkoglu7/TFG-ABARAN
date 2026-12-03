@@ -1,0 +1,10 @@
+2026-12-03T13:41:00+01:00
+NV Power Mode: MAXN_SUPER
+2
+multi-user.target
+6
+               total        used        free      shared  buff/cache   available
+Mem:            7619         890        4415          26        2314        6493
+Swap:           3809           0        3809
+cpu0 khz: 1728000
+gpu HZ: 1020000000
