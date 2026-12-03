@@ -1,0 +1,73 @@
+===== 1. Hashes =====
+OK        test_canal.npy  987205669b22d37e...
+OK        test_escala.npy  e34edeef000a15a5...
+OK        test_limpia.npy  01eeb92c2f7c2196...
+OK        test_ruidosa.npy  00f3c56cb9158110...
+OK        test_snr_db.npy  d1ddf5a456d17696...
+OK        train_canal.npy  379924859baf8121...
+OK        train_escala.npy  82b6348402a32504...
+OK        train_limpia.npy  a653d6b2e0aa92ca...
+OK        train_ruidosa.npy  b39e013902bfbafd...
+OK        train_snr_db.npy  b38848882335c455...
+OK        val_canal.npy  8810e740bee520a2...
+OK        val_escala.npy  5251737856ae2184...
+OK        val_limpia.npy  968849d23be9897e...
+OK        val_ruidosa.npy  bb535829bd6a6107...
+OK        val_snr_db.npy  f22d34826fdc1cd2...
+===== 2-4. train =====
+formas: ruidosa (40000, 2, 1024) float32, limpia (40000, 2, 1024) float32, snr (40000,), escala (40000,), canal (40000, 8) complex64
+potencia entrada normalizada: media 1.000000, min 1.000000, max 1.000000
+potencia limpia sin normalizar (fading): media 0.9988, p5 0.1978, p95 2.4970
+potencia media del canal sum|h|^2: 0.9994
+===== 2-4. val =====
+formas: ruidosa (5000, 2, 1024) float32, limpia (5000, 2, 1024) float32, snr (5000,), escala (5000,), canal (5000, 8) complex64
+potencia entrada normalizada: media 1.000000, min 1.000000, max 1.000000
+potencia limpia sin normalizar (fading): media 1.0112, p5 0.1860, p95 2.5181
+potencia media del canal sum|h|^2: 1.0031
+===== 2-4. test =====
+formas: ruidosa (5000, 2, 1024) float32, limpia (5000, 2, 1024) float32, snr (5000,), escala (5000,), canal (5000, 8) complex64
+potencia entrada normalizada: media 1.000000, min 1.000000, max 1.000000
+potencia limpia sin normalizar (fading): media 0.9894, p5 0.1908, p95 2.4611
+potencia media del canal sum|h|^2: 0.9883
+===== 3. SNR medido frente a nominal =====
+particion | grupo | n | snr_nominal_media | snr_medido_media | dif_media_db | dif_std_db | dif_max_abs_db | frac_ejemplos_fuera_0p2 | p_limpia_norm_media | p_limpia_norm_teorica | ok_snr
+train | [0,5)dB | 10174 | 2.5003 | 2.5025 | 0.0023 | 0.1358 | 0.5100 | 0.1416 | 0.6370 | 0.6367 | SI
+train | [5,10)dB | 9977 | 7.4888 | 7.4934 | 0.0045 | 0.1356 | 0.5969 | 0.1397 | 0.8440 | 0.8439 | SI
+train | [10,15)dB | 9782 | 12.5042 | 12.5050 | 0.0009 | 0.1353 | 0.5143 | 0.1406 | 0.9444 | 0.9443 | SI
+train | [15,20)dB | 10067 | 17.5196 | 17.5221 | 0.0025 | 0.1378 | 0.5269 | 0.1457 | 0.9818 | 0.9817 | SI
+train | todos | 40000 | 9.9710 | 9.9735 | 0.0026 | 0.1361 | 0.5969 | 0.1419 | 0.8506 | 0.8504 | SI
+val | [0,5)dB | 1224 | 2.4846 | 2.4891 | 0.0045 | 0.1330 | 0.4631 | 0.1324 | 0.6362 | 0.6358 | SI
+val | [5,10)dB | 1273 | 7.5683 | 7.5701 | 0.0018 | 0.1384 | 0.4439 | 0.1485 | 0.8457 | 0.8461 | SI
+val | [10,15)dB | 1234 | 12.4866 | 12.4901 | 0.0035 | 0.1367 | 0.4360 | 0.1418 | 0.9444 | 0.9442 | SI
+val | [15,20)dB | 1269 | 17.5291 | 17.5374 | 0.0083 | 0.1381 | 0.4483 | 0.1505 | 0.9817 | 0.9817 | SI
+val | todos | 5000 | 10.0657 | 10.0702 | 0.0045 | 0.1366 | 0.4631 | 0.1434 | 0.8533 | 0.8532 | SI
+test | 0dB | 1000 | 0.0000 | -0.0020 | -0.0020 | 0.1343 | 0.4540 | 0.1320 | 0.5004 | 0.5000 | SI
+test | 5dB | 1000 | 5.0000 | 5.0108 | 0.0108 | 0.1382 | 0.5760 | 0.1510 | 0.7603 | 0.7597 | SI
+test | 10dB | 1000 | 10.0000 | 10.0006 | 0.0006 | 0.1339 | 0.3794 | 0.1430 | 0.9093 | 0.9091 | SI
+test | 15dB | 1000 | 15.0000 | 15.0068 | 0.0068 | 0.1328 | 0.4673 | 0.1290 | 0.9692 | 0.9693 | SI
+test | 20dB | 1000 | 20.0000 | 20.0075 | 0.0075 | 0.1352 | 0.4393 | 0.1390 | 0.9901 | 0.9901 | SI
+test | todos | 5000 | 10.0000 | 10.0047 | 0.0047 | 0.1350 | 0.5760 | 0.1388 | 0.8259 | 0.8257 | SI
+CSV: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/resultados/P3_paso2_verificacion_snr.csv
+===== 5. Banda ocupada =====
+fracción de potencia limpia en |f| <= 0.16875 fs: 0.99982
+fracción del ancho de banda que ocupa la señal: 0.3369
+figura: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/analisis/figuras/P3_paso2_ejemplos_iq_espectro.png
+figura: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/analisis/figuras/P3_paso2_error_snr.png
+===== Resultado =====
+[EXP-P3-paso2-v1] VERIFICACIÓN OK
+test_canal.npy: OK
+test_escala.npy: OK
+test_limpia.npy: OK
+test_ruidosa.npy: OK
+test_snr_db.npy: OK
+train_canal.npy: OK
+train_escala.npy: OK
+train_limpia.npy: OK
+train_ruidosa.npy: OK
+train_snr_db.npy: OK
+val_canal.npy: OK
+val_escala.npy: OK
+val_limpia.npy: OK
+val_ruidosa.npy: OK
+val_snr_db.npy: OK
+REPRODUCIBLE

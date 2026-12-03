@@ -1,0 +1,44 @@
+{
+  "version": "EXP-P3-paso2-v1",
+  "semilla_maestra": 2026,
+  "bloque": 2000,
+  "n_muestras": 1024,
+  "sps": 4,
+  "beta": 0.35,
+  "span_simbolos": 8,
+  "modulacion": "16-QAM",
+  "l_canal": 8,
+  "tau_canal_muestras": 2.0,
+  "perfil_retardo": [
+    0.40081,
+    0.243104,
+    0.14745,
+    0.089433,
+    0.054244,
+    0.032901,
+    0.019955,
+    0.012103
+  ],
+  "snr_train_val_db": [
+    0.0,
+    20.0
+  ],
+  "snr_test_db": [
+    0.0,
+    5.0,
+    10.0,
+    15.0,
+    20.0
+  ],
+  "n_train": 40000,
+  "n_val": 5000,
+  "n_test_por_snr": 1000,
+  "formato": "float32 (N, 2, 1024); canal 0 = I, canal 1 = Q; normalizado por RMS de la ruidosa",
+  "sha256_generador": "af84900f3b8e3cf3b31d0df2cb6dcbc35d694971575f8e219b4f03ecf0eef98c",
+  "numpy": "1.26.4",
+  "python": "3.10.12",
+  "plataforma": "Linux-5.15.148-tegra-aarch64-with-glibc2.35",
+  "maquina": "aarch64",
+  "segundos_generacion": 18.1,
+  "fecha": "2026-12-03T12:14:17+0100"
+}
