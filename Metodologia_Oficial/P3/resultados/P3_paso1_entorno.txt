@@ -1,0 +1,200 @@
+
+===== Fecha y sistema =====
+2026-12-03T11:45:07+01:00
+eneko-desktop
+5.15.148-tegra
+# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: generic, EABI: aarch64, DATE: Thu Sep 18 22:54:44 UTC 2025
+# KERNEL_VARIANT: oot
+TARGET_USERSPACE_LIB_DIR=nvidia
+TARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia
+graphical.target
+
+===== Modo nvpmodel actual (sudo -n: no pide contraseña, falla si la necesita) =====
+NV Power Mode: 7W
+3
+
+===== Modos definidos en /etc/nvpmodel.conf (ID y nombre) =====
+21:# < POWER_MODEL ID=id_num NAME=mode_name >
+26:# This starts a section of POWER_MODEL configurations, followed by
+32:# This file must contain at least one POWER_MODEL section.
+130:# POWER_MODEL DEFINITIONS #
+134:< POWER_MODEL ID=0 NAME=15W >
+161:< POWER_MODEL ID=1 NAME=25W >
+188:< POWER_MODEL ID=2 NAME=MAXN_SUPER >
+215:< POWER_MODEL ID=3 NAME=7W >
+
+===== CPU y memoria =====
+4
+0-3
+               total        used        free      shared  buff/cache   available
+Mem:            7619        1593        4413          30        1612        5771
+Swap:           3809           0        3809
+
+===== Disco en el repo =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk0p1  116G   37G   75G  34% /
+
+===== Estructura de Metodologia_Oficial =====
+total 40
+drwxrwxr-x 10 eneko eneko 4096 dic  3 11:43 .
+drwxrwxr-x  5 eneko eneko 4096 dic  3 11:43 ..
+drwxrwxr-x  2 eneko eneko 4096 dic  3 11:43 datos
+drwxrwxr-x  2 eneko eneko 4096 dic  3 11:43 engines
+drwxrwxr-x  3 eneko eneko 4096 dic  3 11:43 medicion
+drwxrwxr-x  2 eneko eneko 4096 dic  3 11:43 modelos
+drwxrwxr-x  6 eneko eneko 4096 dic  1 15:42 P1
+drwxrwxr-x  6 eneko eneko 4096 dic  2 10:51 P2
+drwxrwxr-x  5 eneko eneko 4096 dic  3 11:43 P3
+drwxrwxr-x  2 eneko eneko 4096 dic  2 10:51 resultados
+total 164
+drwxrwxr-x 4 eneko eneko  4096 dic  3 11:43 .
+drwxrwxr-x 6 eneko eneko  4096 dic  1 15:42 ..
+-rw-rw-r-- 1 eneko eneko  2239 dic  1 14:18 congelar_actualizaciones.sh
+-rw-rw-r-- 1 eneko eneko  4477 dic  1 15:16 diagnostico_p4c.sh
+-rw-rw-r-- 1 eneko eneko  4146 dic  1 15:12 diagnostico_p4.sh
+-rw-rw-r-- 1 eneko eneko  3431 dic  1 15:42 ejecutar_plan_reposo.sh
+-rw-rw-r-- 1 eneko eneko  8129 dic  1 16:37 estado_15W.json
+-rw-rw-r-- 1 eneko eneko  8077 dic  1 16:35 estado_25W.json
+-rw-rw-r-- 1 eneko eneko  7007 dic  2 13:35 estado_7W.json
+-rw-rw-r-- 1 eneko eneko  8243 dic  2 15:59 estado_MAXN.json
+-rw-rw-r-- 1 eneko eneko  7084 dic  1 16:26 estado_NANO_EMU.json
+drwxrwxr-x 2 eneko eneko  4096 dic  1 14:26 estado_original
+-rw-rw-r-- 1 eneko eneko 11116 dic  1 15:25 estado_perfil.py
+-rw-rw-r-- 1 eneko eneko  9270 dic  2 16:19 estado_RESTAURADO.json
+drwxrwxr-x 2 eneko eneko  4096 dic  2 16:19 historial_estados
+-rw-rw-r-- 1 eneko eneko  5756 dic  1 14:18 inventario_p1.sh
+-rw-rw-r-- 1 eneko eneko  3494 dic  1 15:42 medir_reposo.sh
+-rw-rw-r-- 1 eneko eneko  4788 dic  1 14:18 paso2_preparar.sh
+-rw-rw-r-- 1 eneko eneko  2429 dic  1 15:25 perfiles.json
+-rw-rw-r-- 1 eneko eneko  1664 dic  1 15:42 plan_reposo.json
+-rw-rw-r-- 1 eneko eneko  6477 dic  1 15:42 procesar_reposo.py
+-rw-rw-r-- 1 eneko eneko  1543 dic  1 15:42 prueba_ventilador_vdd.sh
+-rw-rw-r-- 1 eneko eneko  2462 dic  1 15:29 restore.sh
+-rw-rw-r-- 1 eneko eneko  4621 dic  1 15:29 set_profile.sh
+-rw-rw-r-- 1 eneko eneko  3177 dic  1 15:29 validar_perfiles.sh
+total 168
+drwxrwxr-x  3 eneko eneko  4096 dic  3 11:43 .
+drwxrwxr-x 10 eneko eneko  4096 dic  3 11:43 ..
+-rw-rw-r--  1 eneko eneko 94176 dic  2 15:34 medir.py
+-rw-rw-r--  1 eneko eneko  7709 dic  3 11:43 README.md
+drwxrwxr-x  2 eneko eneko  4096 dic  3 11:43 tests
+-rw-rw-r--  1 eneko eneko 55642 dic  3 11:43 validar_p2.py
+total 8
+drwxrwxr-x  2 eneko eneko 4096 dic  2 10:51 .
+drwxrwxr-x 10 eneko eneko 4096 dic  3 11:43 ..
+-rw-rw-r--  1 eneko eneko    0 dic  2 10:51 .gitkeep
+
+===== Versión de medir.py (debe aparecer P2-4c-v1) =====
+6:Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4c-v1"):
+41:VERSION = "P2-4c-v1"
+
+===== Funciones y clases públicas de medir.py =====
+47:class SamplerError(RuntimeError):
+69:class Muestra:
+89:def parsear_linea(texto: str) -> Muestra | None:
+134:def leer_log(ruta) -> list:
+158:def _mediana(xs):
+166:def _percentil(xs, q):
+180:def integrar_trapecio(t, p_mw, t0, t1, desfase_s=0.0, hueco_factor=3.0):
+228:def _pids_tegrastats() -> list:
+237:class TegrastatsSampler:
+414:class CondicionInvalida(RuntimeError):
+423:class ParadaSeguridad(RuntimeError):
+447:def _importar_estado_perfil(ruta=None):
+459:def _expandir_cpus(lista) -> list:
+470:def _leer_txt(ruta):
+477:def _leer_int(ruta):
+485:class Perfil:
+506:def _parsear_tfg_perfil(texto):
+527:def _bytes_de(txt) -> int | None:
+536:def _memory_max_cgroup() -> int | None:
+549:def _p_reposo_w(base, ruta=None):
+561:def _p_reposo_propio(base, ruta=None):
+574:def registrar_reposo_propio(base, p_w, n_muestras, ruta=None) -> None:
+594:def resolver_perfil(estricto=True, base=None, leer_estado_fn=None, ruta_perfiles=None,
+685:def comprobar_condiciones(perfil, escritorio_fn=None):
+703:def _temp_max_zonas(ruta=RUTA_THERMAL):
+713:def esperar_enfriamiento(umbral_c=50.0, timeout_s=600.0, sampler=None, intervalo_s=2.0,
+733:def _rss_mb():
+744:class Vigilante:
+821:def _torch():
+830:def _exigir_cuda():
+838:class ContextoMedida:
+864:class ResultadoMedicion:
+940:def _estadisticas(xs) -> dict:
+950:def _pasada_latencia(infer_fn, min_iter, min_seg, max_seg) -> dict:
+978:def _pasada_throughput(infer_fn, min_iter, min_seg, max_seg) -> dict:
+1013:def _torch_opcional():
+1020:class Ventana:
+1195:def _git(*args):
+1203:def iniciar_sesion(temp_ambiente_c=None, notas="", aplicar_gpu_frac=True, estricto=True) -> Perfil:
+1241:def fila_sesion() -> dict:
+1245:def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_calent_s=3.0, min_iter=500, min_seg=10.0,
+1323:def medir_entrenamiento(bucle, ctx, n_muestras, n_pasos=None, calentar_fn=None, min_calent_s=3.0, sync_cada=1,
+1395:class _Etapa:
+1421:class Etapas:
+1521:def medir_etapas(fase, sync_cada=1) -> Etapas:
+1533:class CsvError(RuntimeError):
+1537:def generar_run_id(perfil, fase, modelo, tamano_bc, kd, runtime, precision, batch, repeticion) -> str:
+1548:def _celda(v) -> str:
+1558:def _leer_fd(fd) -> bytes:
+1568:def _escribir_csv(filas, ruta, columnas, validar=None):
+1609:def escribir_medicion(fila: dict, ruta=None, duplicados="error") -> None:
+1628:def escribir_etapas(filas: list, ruta=None) -> None:
+1643:def escribir_sesion(fila: dict, ruta=None) -> None:
+1648:def registrar_medicion(r, etapas=None, ruta_mediciones=None, ruta_etapas=None, duplicados="error") -> str:
+1663:def _cmd_probar_sampler(args) -> int:
+1692:def _cmd_demo_inferencia(args) -> int:
+1749:def _imprimir_resultado(r, batch):
+1779:def _cmd_escritor_csv(args) -> int:
+1789:def _cmd_probar_csv(args) -> int:
+1815:def _cmd_estado(args) -> int:
+1829:def _cmd_enfriar(args) -> int:
+1835:def crear_bucle_juguete(batch=32, epocas=2, pasos=300, seed=123):
+1875:def _cmd_demo_etapas(args) -> int:
+1918:def main(argv=None) -> int:
+
+===== Cabeceras y nº de filas de los CSV compartidos =====
+--- mediciones.csv no existe
+--- etapas.csv no existe
+--- sesiones.csv no existe
+
+===== Reposo propio de P2 =====
+perfil,p_reposo_w,n_muestras,timestamp,fuente
+7W,5.568421,1140,2026-12-02T15:41:01+01:00,validar_p2.py h
+MAXN,7.340592,1147,2026-12-02T16:04:38+01:00,validar_p2.py h
+
+===== Python y librerías =====
+Python 3.10.12
+/usr/lib/python3/dist-packages/scipy/__init__.py:146: UserWarning: A NumPy version >=1.17.3 and <1.25.0 is required for this version of SciPy (detected version 1.26.4
+  warnings.warn(f"A NumPy version >={np_minversion} and <{np_maxversion}"
+numpy        1.26.4
+scipy        1.8.0
+matplotlib   3.5.1
+torch        2.5.0a0+872d972e41.nv24.08
+onnx         NO (ModuleNotFoundError)
+onnxruntime  NO (ModuleNotFoundError)
+tensorrt     10.3.0
+pandas       1.3.5
+cuda disponible: True
+dispositivo: Orin
+
+===== Herramientas =====
+tmux           NO
+nohup          /usr/bin/nohup
+tegrastats     /usr/bin/tegrastats
+jetson_clocks  /usr/bin/jetson_clocks
+git            /usr/bin/git
+
+===== Qué ignora git (líneas que empiezan por :: = NO ignorado) =====
+Metodologia_Oficial/datos/.gitignore:2:*.npy	Metodologia_Oficial/datos/train_ruidosa.npy
+::	Metodologia_Oficial/datos/hashes.txt
+Metodologia_Oficial/engines/.gitignore:2:*.engine	Metodologia_Oficial/engines/m.engine
+Metodologia_Oficial/engines/.gitignore:3:*.plan	Metodologia_Oficial/engines/m.plan
+::	Metodologia_Oficial/modelos/m.pth
+::	Metodologia_Oficial/modelos/m.onnx
+::	Metodologia_Oficial/resultados/mediciones.csv
+::	Metodologia_Oficial/resultados/tegrastats_crudo.log
+::	Metodologia_Oficial/P3/resultados/x.log
+
+===== Fin del reconocimiento =====
