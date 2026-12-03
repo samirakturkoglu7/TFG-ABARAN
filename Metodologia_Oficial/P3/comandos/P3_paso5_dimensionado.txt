@@ -1,0 +1,77 @@
+# Marcador de versión: EXP-P3-paso5-v1
+# EXP-P3 · Paso 5 de 9 · Dimensionado en MAXN (primera sesión de medida real)
+# AVISO: la parte B2 MODIFICA EL SISTEMA (arranque en consola de texto y modo de potencia MAXN_SUPER) y REINICIA la placa.
+# Cómo deshacerlo: parte B5 (restore.sh + graphical.target + reboot).
+# Procedimiento tomado de medicion/README.md §1 y §4 (el de P2). Sin SSH durante la medida: se trabaja en la consola de la placa.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (la bitácora sustituye a la anterior)
+mv ~/Descargas/dimensionado.py ~/Descargas/tabla_dimensionado.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso5_dimensionado.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso5-v1" Metodologia_Oficial/P3/dimensionado.py && grep -q "EXP-P3-paso5-v1" Metodologia_Oficial/P3/tabla_dimensionado.py && grep -q "EXP-P3-paso5-v1" Metodologia_Oficial/P3/analisis/EXP-P3_bitacora.md && grep -q "EXP-P3-paso5-v1" Metodologia_Oficial/P3/comandos/P3_paso5_dimensionado.txt && echo "OK marcadores"
+
+# 4. Comprobar que los scripts compilan (no se ejecutan; dimensionado.py necesita la GPU)
+python3 -m py_compile Metodologia_Oficial/P3/dimensionado.py Metodologia_Oficial/P3/tabla_dimensionado.py && echo "OK sintaxis"
+
+# 5. Subir al repo
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3 paso 5: dimensionado en MAXN (script y tabla)" && git push
+
+# ======================= PARTE B1 — JETSON (todavía con escritorio; solo lectura) =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcadores de versión: P3 y medir.py (si falla, PARA)
+grep -q "EXP-P3-paso5-v1" Metodologia_Oficial/P3/dimensionado.py && grep -q "EXP-P3-paso5-v1" Metodologia_Oficial/P3/tabla_dimensionado.py && grep -q 'VERSION = "P2-4c-v1"' Metodologia_Oficial/medicion/medir.py && echo "OK marcadores"
+
+# 3. Comprobar que existe el lanzador de P2 (si falla, PARA y pégame la salida de: ls Metodologia_Oficial/P2)
+ls -l Metodologia_Oficial/P2/scripts/p2_lanzar.sh
+
+# 4. Comprobar que no hay ningún tegrastats en marcha: medir.py se niega a medir si hay otro (debe imprimir "ninguno")
+pgrep -x tegrastats || echo "ninguno"
+
+# ======================= PARTE B2 — JETSON: MODIFICA EL SISTEMA =======================
+
+# 5. Arranque por defecto en consola de texto (multi-user.target). Cambia lo que arranca la placa; se deshace en B5
+sudo systemctl set-default multi-user.target
+
+# 6. Seleccionar el modo MAXN_SUPER (ID 2). Cambia el grupo de TPC, por eso nvpmodel pide reiniciar: responde YES y la placa se REINICIA.
+#    Es el último comando de esta parte. Se deshace con restore.sh (B5) o con: sudo nvpmodel -m 3
+sudo nvpmodel -m 2
+
+# ======================= PARTE B3 — JETSON, TRAS EL REINICIO (consola de texto: inicia sesión y sigue aquí) =======================
+
+# 7. Ir a la carpeta de trabajo (rutas relativas a Metodologia_Oficial, como en el README)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# 8. Temperatura ambiente de la sala en °C (obligatoria, A3). SUSTITUYE 22 por el valor real del aula antes de ejecutar
+export TFG_TEMP_AMBIENTE=22
+
+# 9. Registrar las condiciones de partida: modo, arranque, escritorio y temperatura
+(date -Iseconds; nvpmodel -q; systemctl get-default; echo "display-manager: $(systemctl is-active display-manager)"; echo "TFG_TEMP_AMBIENTE=$TFG_TEMP_AMBIENTE") 2>&1 | tee P3/resultados/P3_paso5_condiciones.txt
+
+# 10. Lanzar el dimensionado dentro del lanzador de P2 (aplica jetson_clocks y ventilador, verifica el perfil y ejecuta el script).
+#     Si el lanzador avisa de otro cambio de grupo de TPC, haz lo que indique y repite este comando (las medidas OK ya hechas se saltan).
+#     Duración estimada [E]: 15-30 min (14 medidas de ~15-90 s más esperas de enfriamiento).
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P3/dimensionado.py 2>&1 | tee P3/resultados/P3_paso5_consola.txt
+
+# 11. Construir la tabla y la figura desde mediciones.csv
+python3 P3/tabla_dimensionado.py 2>&1 | tee P3/resultados/P3_paso5_tabla.txt
+
+# 12. Subir mediciones, sesión, tabla y figura (desde la consola; si git push falla por red o credenciales, sigue en B4)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/resultados/mediciones.csv Metodologia_Oficial/resultados/sesiones.csv Metodologia_Oficial/P3/resultados Metodologia_Oficial/P3/analisis/figuras && git commit -m "EXP-P3 paso 5: dimensionado en MAXN (mediciones, tabla, figura)" && git push
+
+# ======================= PARTE B4 — SOLO SI B3.12 FALLÓ =======================
+
+# 13. Los ficheros ya están en la placa. Vuelve al escritorio (B5), y desde el escritorio ejecuta solo el git add/commit/push del paso 12.
+
+# ======================= PARTE B5 — DESHACER (solo al terminar la sesión de medida de hoy) =======================
+# NO la ejecutes si vas a seguir midiendo (Paso 6). Restaura el estado original de P1, el arranque gráfico y reinicia.
+
+# 14. Restaurar y volver al escritorio
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && bash P1/perfiles/restore.sh && sudo systemctl set-default graphical.target && sudo reboot

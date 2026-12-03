@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso4-v1 -->
+<!-- Marcador de versión: EXP-P3-paso5-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -162,11 +162,43 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - [V en x86] Parámetros por ancho: 4: 67 566 · 8: 268 570 · 16: 1 070 898 · 32: 4 276 834 · 64: 17 093 826 · 96: 38 450 978. MACs batch 1 (M): 8,0 · 31,9 · 127,3 · 509,0 · 2035 · 4578. Los parámetros y las MACs son independientes de la plataforma; crecen ≈ x4 al duplicar el ancho.
 - [E] Tamaño en fp32: de 0,27 MB (ancho 4) a 153,8 MB (ancho 96). Con 153,8 MB el ancho 96 no se podría versionar en git como .pth (límite 100 MB por fichero).
 
+### Resultados oficiales del Paso 4 (Jetson, `P3/resultados/P3_paso4_modelos.txt`)
+- [V] torch 2.5.0a0+872d972e41.nv24.08 con CUDA: formas (b, 2, 1024) en batch 1 y 32, residual con cabeza a cero (diferencia 0), mapas de longitudes 1024/512/256/128/64 con norma de atención 1,0, sin hooks restantes, identidad en memoria distinta: todo OK.
+- [V] Parámetros por ancho 4, 8, 16, 32, 64, 96: 67 566 · 268 570 · 1 070 898 · 4 276 834 · 17 093 826 · 38 450 978. MACs batch 1 (M): 8,0 · 31,9 · 127,3 · 509,0 · 2035,0 · 4578,2.
+
+---
+
+## Paso 5 de 9 — Dimensionado en MAXN
+
+### Lectura de medir.py (P2-4c-v1), README e informe EXP-P2 (ficheros recibidos el 2026-12-03)
+- [V] `ContextoMedida.kd` y `tamano_bc` están tipados como int, pero nada los valida: `kd="no"|"resp"|"akd"` se escribe tal cual en el CSV y entra en `generar_run_id` (json con default=str). No hace falta modificar medir.py.
+- [V] `medir_inferencia(modo="latencia")` integra la energía sobre la pasada de latencia y añade el aviso `energia_en_modo_latencia`: las medidas del dimensionado salen `AVISO:energia_en_modo_latencia`. Es el estado esperado; los datos son válidos.
+- [V] Para P4-P8: `medir_entrenamiento` ejecuta la pasada 1 (desglose) ANTES de la ventana y rellena solo `lat_media_ms` (tiempo medio por paso; sin p50/p95) y `n_iter` = n_pasos. La ventana exige >= 10 s. `calentar_fn` se ejecuta dentro de la ventana, antes de t0. Con `calentar_fn=None` sale `AVISO:sin_precalentamiento`.
+- [V] El lanzador es `P2/scripts/p2_lanzar.sh <PERFIL> [--siguiente ...] [--restr ...] -- <comando>` (README §4). Cambiar de 7W a MAXN cambia el grupo de TPC y exige reinicio.
+
+### D52. Qué se mide en el dimensionado
+- Modo `latencia`, PyTorch FP32, batch 1 y 32, pesos aleatorios sin entrenar (la latencia no depende de los valores de los pesos), modelo en `eval()` y `torch.no_grad()`, entrada aleatoria fija (semilla 0).
+- Filas de mediciones.csv: fase=infer, runtime=pytorch, precision=fp32, kd=no, **seed=0 (= pesos aleatorios sin entrenar; distingue estas filas de las de los modelos entrenados)**, tamano_bc=ancho (vacío en la identidad), repeticion=1.
+- `min_iter` = 200 (en vez de 500) y 10 s de ventana: con ancho 96 y batch 32 una inferencia puede tardar [E] cientos de ms y 500 iteraciones serían minutos por medida. p50 y p95 salen de >= 200 muestras (de miles en los modelos rápidos). El p99 de estas filas no se interpreta.
+- Orden: identidad, y anchos de menor a mayor; batch 1 antes que 32. Cada medida arranca a <= 50 °C (medir.py espera a enfriar).
+- Parámetros y MACs de la tabla se calculan con modelos.py a partir de los datos de la medida; no se teclean.
+
+### D53. Qué significa "fp32" en PyTorch (amenaza a la validez, a declarar)
+- Por defecto PyTorch permite TF32 en las convoluciones (`cudnn.allow_tf32=True`) y no en matmul. Si la GPU de la Orin lo usa, el "FP32" de las convoluciones es en realidad TF32 (mantisa de 10 bits). TensorRT también usa TF32 por defecto en Ampere si no se desactiva.
+- Decisión: NO se tocan los flags (comportamiento por defecto = el que tendría un usuario), y se registran en `sesiones.csv` (columna `notas`) y en la salida de cada ejecución. Hay que decir en la memoria "FP32 con TF32 permitido en convoluciones" y mantener los mismos flags en P4-P8. Estado [V] tras la salida de la Jetson: pendiente.
+
+### D54. El criterio "teacher >= 5 x identidad en batch 1" discrimina poco (aviso)
+- La identidad lanza 1 kernel; la UNet lanza [E] del orden de 100 (conv, BatchNorm, ReLU, pool, concatenación...). Con PyTorch eager en la CPU de la Orin, en batch 1 la latencia de una red pequeña está dominada por lanzar esos kernels, no por las operaciones [I]. Si es así, el cociente a la identidad cuenta sobre todo kernels y lo cumplirá cualquier ancho, y los anchos pequeños darán latencias casi iguales en batch 1. La tabla lo confirma o lo desmiente. Si se confirma, la comparación teacher/students se apoya en batch 32, en MACs y en los parámetros, y se declara.
+
+### D55. Sesión de medida en una sola pasada (decisión de procedimiento)
+- Estado actual: 7W (ID 3) y `graphical.target`. MAXN_SUPER (ID 2) cambia el grupo de TPC y exige reinicio. En vez de seguir el flujo del README (primer reinicio al pasar a multi-user, segundo al cambiar el perfil), se fija todo ANTES de un único reinicio: `systemctl set-default multi-user.target` y `nvpmodel -m 2`. El lanzador aplica después jetson_clocks y el ventilador y verifica el perfil.
+- Deshacer: `bash P1/perfiles/restore.sh && sudo systemctl set-default graphical.target && sudo reboot` (README §4).
+- Sin SSH durante la medida (README §1): se trabaja en la consola de la placa y los resultados se suben con git push desde ahí.
+
 ---
 
 ## Pendientes
-- [ ] Resultados del Paso 4 en la Jetson (prueba de modelos.py con CUDA).
-- [ ] API completa de `medir.py`: adjuntar medir.py y medicion/README.md antes del Paso 5.
-- [ ] Procedimiento de P2 para pasar a multi-user.target y volver (README de medicion o informe P2).
-- [ ] Temperatura ambiente: registrarla en cada sesión de medida (A3).
+- [ ] Resultados del Paso 5 en la Jetson (tabla de dimensionado) y visto bueno a teacher y students (A6a).
+- [ ] Verificar en la salida del Paso 5 los flags de PyTorch (D53) y el nombre real del modo (MAXN_SUPER).
+- [ ] Temperatura ambiente: la pide dimensionado.py (aborta sin ella). Registrarla en cada sesión (A3).
 - [ ] Instalación segura de onnx/onnxruntime (Paso 8).
