@@ -1,0 +1,44 @@
+# Marcador de versión: EXP-P3-paso1-v1
+# EXP-P3 · Paso 1 de 9 · Decisiones de datos y reconocimiento del entorno
+# Nada de este paso modifica el sistema (ni sysfs, ni nvpmodel, ni /etc). Solo crea carpetas y ficheros en el repo.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo y comprobar que existen P1, P2 y medicion (si falla, PARA)
+REPO=/home/abaran/TFG && cd "$REPO" && ls -d Metodologia_Oficial/P1 Metodologia_Oficial/P2 Metodologia_Oficial/medicion
+
+# 2. Crear carpetas propias de P3 y compartidas P3-P8 (mkdir -p no toca las que ya existan)
+mkdir -p Metodologia_Oficial/P3/comandos Metodologia_Oficial/P3/analisis/figuras Metodologia_Oficial/P3/resultados Metodologia_Oficial/datos Metodologia_Oficial/modelos Metodologia_Oficial/engines Metodologia_Oficial/resultados
+
+# 3. .gitignore locales: los datos .npy y los engines nunca se suben (además de lo que diga el .gitignore raíz)
+printf '# EXP-P3-paso1-v1: los datos se generan en la Jetson; solo se versiona hashes.txt\n*.npy\n*.npz\n' > Metodologia_Oficial/datos/.gitignore
+printf '# EXP-P3-paso1-v1: los engines dependen del dispositivo y no se versionan\n*.engine\n*.plan\n*.trt\n' > Metodologia_Oficial/engines/.gitignore
+
+# 4. Marcadores para que git versione las carpetas vacías
+touch Metodologia_Oficial/modelos/.gitkeep Metodologia_Oficial/P3/analisis/figuras/.gitkeep Metodologia_Oficial/P3/resultados/.gitkeep
+
+# 5. Mover los ficheros descargados a su sitio
+mv ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/paso1_entorno.sh Metodologia_Oficial/P3/ && mv ~/Descargas/P3_paso1_reconocimiento.txt Metodologia_Oficial/P3/comandos/
+
+# 6. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso1-v1" Metodologia_Oficial/P3/analisis/EXP-P3_bitacora.md && grep -q "EXP-P3-paso1-v1" Metodologia_Oficial/P3/paso1_entorno.sh && grep -q "EXP-P3-paso1-v1" Metodologia_Oficial/P3/comandos/P3_paso1_reconocimiento.txt && echo "OK marcadores"
+
+# 7. Comprobar que el script no tiene errores de sintaxis (bash -n no lo ejecuta)
+bash -n Metodologia_Oficial/P3/paso1_entorno.sh && echo "OK sintaxis"
+
+# 8. Subir al repo
+git add Metodologia_Oficial/P3 Metodologia_Oficial/datos/.gitignore Metodologia_Oficial/engines/.gitignore Metodologia_Oficial/modelos/.gitkeep && git commit -m "EXP-P3 paso 1: decisiones de datos y reconocimiento del entorno" && git push
+
+# ======================= PARTE B — JETSON =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcador de versión del script (si falla, PARA)
+grep -q "EXP-P3-paso1-v1" Metodologia_Oficial/P3/paso1_entorno.sh && echo "OK marcador"
+
+# 3. Ejecutar el reconocimiento (solo lectura) y guardar la salida
+bash Metodologia_Oficial/P3/paso1_entorno.sh 2>&1 | tee Metodologia_Oficial/P3/resultados/P3_paso1_entorno.txt
+
+# 4. Subir la salida al repo (si en P2 subías desde la Jetson; si no, cópiala al PC y súbela desde allí)
+git add Metodologia_Oficial/P3/resultados/P3_paso1_entorno.txt && git commit -m "EXP-P3 paso 1: salida del reconocimiento" && git push

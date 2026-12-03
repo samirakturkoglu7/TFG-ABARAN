@@ -1,0 +1,3 @@
+# EXP-P3-paso1-v1: los datos se generan en la Jetson; solo se versiona hashes.txt
+*.npy
+*.npz

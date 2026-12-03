@@ -1,0 +1,4 @@
+# EXP-P3-paso1-v1: los engines dependen del dispositivo y no se versionan
+*.engine
+*.plan
+*.trt
