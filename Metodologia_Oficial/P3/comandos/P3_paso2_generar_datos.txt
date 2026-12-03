@@ -1,0 +1,49 @@
+# Marcador de versión: EXP-P3-paso2-v1
+# EXP-P3 · Paso 2 de 9 · Generación y verificación del dataset
+# No modifica el sistema (ni sysfs, ni nvpmodel, ni /etc). El perfil activo no influye en los datos.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados a su sitio (la bitácora sustituye a la del Paso 1)
+mv ~/Descargas/generar_datos.py ~/Descargas/verificar_datos.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso2_generar_datos.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso2-v1" Metodologia_Oficial/P3/generar_datos.py && grep -q "EXP-P3-paso2-v1" Metodologia_Oficial/P3/verificar_datos.py && grep -q "EXP-P3-paso2-v1" Metodologia_Oficial/P3/analisis/EXP-P3_bitacora.md && grep -q "EXP-P3-paso2-v1" Metodologia_Oficial/P3/comandos/P3_paso2_generar_datos.txt && echo "OK marcadores"
+
+# 4. .gitignore locales para logs crudos (D43)
+printf '# EXP-P3-paso2-v1: logs crudos fuera de git\n*.log\n' > Metodologia_Oficial/resultados/.gitignore && printf '# EXP-P3-paso2-v1: logs crudos fuera de git\n*.log\n' > Metodologia_Oficial/P3/resultados/.gitignore
+
+# 5. Prueba rápida en el PC con N reducido, en una carpeta temporal (estos datos NO son los oficiales; si falla, PARA)
+T=$(mktemp -d) && python3 Metodologia_Oficial/P3/generar_datos.py --n-train 300 --n-val 50 --n-test-por-snr 20 --dir-salida "$T/d" && python3 Metodologia_Oficial/P3/verificar_datos.py --dir-datos "$T/d" --dir-resultados "$T/r" --sin-figuras | tail -3
+
+# 6. Subir al repo
+git add Metodologia_Oficial/P3 Metodologia_Oficial/resultados/.gitignore && git commit -m "EXP-P3 paso 2: generador y verificador del dataset" && git push
+
+# ======================= PARTE B — JETSON =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso2-v1" Metodologia_Oficial/P3/generar_datos.py && grep -q "EXP-P3-paso2-v1" Metodologia_Oficial/P3/verificar_datos.py && echo "OK marcadores"
+
+# 3. Generar el dataset oficial (~823 MB en Metodologia_Oficial/datos/) y guardar la salida
+python3 Metodologia_Oficial/P3/generar_datos.py 2>&1 | tee Metodologia_Oficial/P3/resultados/P3_paso2_generacion.txt
+
+# 4. Verificar: hashes, SNR, potencias, banda ocupada y figuras
+python3 Metodologia_Oficial/P3/verificar_datos.py 2>&1 | tee Metodologia_Oficial/P3/resultados/P3_paso2_verificacion.txt
+
+# 5. Comprobar los hashes con una herramienta independiente de Python
+(cd Metodologia_Oficial/datos && sha256sum -c hashes.txt) 2>&1 | tee -a Metodologia_Oficial/P3/resultados/P3_paso2_verificacion.txt
+
+# 6. Reproducibilidad: generar otra vez en una carpeta temporal y comparar hashes (debe salir REPRODUCIBLE)
+D2=$(mktemp -d -p ~) && python3 Metodologia_Oficial/P3/generar_datos.py --dir-salida "$D2" > /dev/null && diff Metodologia_Oficial/datos/hashes.txt "$D2/hashes.txt" && echo "REPRODUCIBLE" | tee -a Metodologia_Oficial/P3/resultados/P3_paso2_verificacion.txt
+
+# 7. Borrar la copia temporal del paso 6 (solo esa carpeta temporal, ~823 MB)
+rm -rf "$D2"
+
+# 8. Subir hashes, metadatos, salidas y figuras (los .npy están ignorados)
+git add Metodologia_Oficial/datos/hashes.txt Metodologia_Oficial/datos/metadatos.json Metodologia_Oficial/P3/resultados Metodologia_Oficial/P3/analisis/figuras && git commit -m "EXP-P3 paso 2: dataset generado en la Jetson (hashes, verificación, figuras)" && git push

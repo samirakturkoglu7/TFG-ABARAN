@@ -1,9 +1,9 @@
-<!-- Marcador de versión: EXP-P3-paso1-v1 -->
+<!-- Marcador de versión: EXP-P3-paso2-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
 
-Identificador: EXP-P3. Perfil de trabajo: MAXN (nombre real pendiente de `nvpmodel -q`).
+Identificador: EXP-P3. Perfil de trabajo: MAXN (perfil "MAXN" de set_profile.sh; nombre nvpmodel real `MAXN_SUPER`, ID 2 [V]).
 
 Leyenda: [V] verificado con salida pegada · [E] estimación · [I] inferencia.
 Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31), así que P3 empieza en D32.
@@ -72,14 +72,44 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 ### D40. Ubicación de scripts
 - `generar_datos.py`, `modelos.py`, `entrenar.py` en `Metodologia_Oficial/P3/` (A1 prevalece sobre la ruta `datos/generar_datos.py` del enunciado). Los datos sí van en `Metodologia_Oficial/datos/`.
 
+### Reconocimiento del entorno (salida `P3/resultados/P3_paso1_entorno.txt`, 2026-12-03 11:45)
+- [V] L4T R36.4.7, kernel 5.15.148-tegra. Python 3.10.12. torch 2.5.0a0+872d972e41.nv24.08, CUDA disponible, dispositivo "Orin". TensorRT 10.3.0.
+- [V] Modos en `/etc/nvpmodel.conf`: ID 0 = 15W, 1 = 25W, 2 = MAXN_SUPER, 3 = 7W. Modo en el momento del reconocimiento: 7W (ID 3), con 4 CPU en línea (0-3).
+- [V] Objetivo de arranque por defecto: `graphical.target`. Hay que pasar a multi-user.target antes de cada sesión de medida (A3).
+- [V] Script de perfiles: `P1/perfiles/set_profile.sh` (existe también `restore.sh`).
+- [V] `medir.py` marca `P2-4c-v1`. Funciones disponibles: `iniciar_sesion`, `medir_inferencia`, `medir_entrenamiento`, `medir_etapas`, `esperar_enfriamiento`, `registrar_medicion`, `generar_run_id`, entre otras.
+- [V] `Metodologia_Oficial/resultados/` existe y está vacía (solo `.gitkeep`): mediciones.csv, etapas.csv y sesiones.csv aún no existen.
+- [V] Reposo propio de P2: 7W 5,568421 W; MAXN 7,340592 W.
+- [V] numpy 1.26.4, scipy 1.8.0 (con aviso de incompatibilidad con numpy), matplotlib 3.5.1, pandas 1.3.5. onnx, onnxruntime y tmux NO instalados.
+- [V] Disco: 75 GB libres. RAM: 7619 MB en total, 5771 MB disponibles.
+- [V] git ignora `datos/*.npy` y `engines/*.engine|*.plan` (los `.gitignore` locales del Paso 1). NO ignora `*.pth`, `*.onnx` ni `*.log`.
+
+### D41. Solo numpy para datos y referencia clásica
+- scipy 1.8.0 avisa de que no es compatible con numpy 1.26.4 [V]. Los filtros y la FFT se hacen con numpy, que además se puede reproducir bit a bit en la misma plataforma. No se usa pandas: CSV con el módulo `csv`.
+
+### D42. Lanzamientos desatendidos con nohup
+- tmux no está instalado [V]. Instalarlo con apt modifica el sistema sin necesidad: se usa `nohup` + `setsid` con salida a un `.log`.
+
+### D43. Logs crudos fuera de git
+- Se añade `*.log` a `.gitignore` locales en `Metodologia_Oficial/resultados/` y `Metodologia_Oficial/P3/resultados/`. Las salidas que se versionan se guardan como `.txt` o `.csv`.
+
+### D44. onnx / onnxruntime (aplazado al Paso 8)
+- No están instalados [V]. Riesgo [I]: un `pip install` sin cuidado puede actualizar numpy y romper el torch de NVIDIA. En el Paso 8 se instalará fijando numpy==1.26.4 y comprobando torch antes y después.
+
+---
+
+## Paso 2 de 9 — Generación del dataset
+- Scripts: `P3/generar_datos.py` (genera los .npy, `datos/hashes.txt` y `datos/metadatos.json`) y `P3/verificar_datos.py` (hashes, formas, SNR medido frente a nominal, potencias, banda ocupada, figuras).
+- Detalle de implementación: generación en bloques de 2000 ejemplos con un único generador PCG64 por partición. El tamaño de bloque es una constante del diseño, porque cambiarlo cambia los datos.
+- Prueba en el entorno de desarrollo (x86, numpy 2.5.3, N reducido; NO son los datos oficiales): verificación correcta, desviación típica del error de SNR por ejemplo ≈ 0,13-0,15 dB (coincide con la estimación de 0,14 dB de D35), 99,98 % de la potencia limpia dentro de la banda ocupada, dos ejecuciones con hashes idénticos.
+- Resultados en la Jetson: pendientes.
+
 ---
 
 ## Pendientes
-- [ ] Nombre real del modo máximo (MAXN o MAXN_SUPER) y su ID.
-- [ ] Nombre real del script de perfiles en `P1/perfiles/`.
-- [ ] Estado del `.gitignore` raíz (salida de `git check-ignore`).
-- [ ] Versiones de numpy, scipy, matplotlib, onnx, onnxruntime en la Jetson.
-- [ ] Espacio libre en disco y RAM libre.
-- [ ] API real de `medir.py` (adjuntar medir.py y medicion/README.md antes del Paso 5).
+- [ ] Resultados del Paso 2 en la Jetson (verificación y reproducibilidad).
+- [ ] API completa de `medir.py`: adjuntar medir.py y medicion/README.md antes del Paso 5.
+- [ ] Procedimiento de P2 para pasar a multi-user.target y volver (README de medicion o informe P2).
 - [ ] Temperatura ambiente: registrarla en cada sesión de medida (A3).
 - [ ] Definición exacta de PSNR para señal compleja (Paso 3).
+- [ ] Instalación segura de onnx/onnxruntime (Paso 8).
