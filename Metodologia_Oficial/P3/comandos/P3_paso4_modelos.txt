@@ -1,0 +1,34 @@
+# Marcador de versión: EXP-P3-paso4-v1
+# EXP-P3 · Paso 4 de 9 · modelos.py (UNet1D, hooks de atención, identidad) y prueba
+# No modifica el sistema. La prueba de la Jetson usa la GPU unos segundos; no es una medición.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (la bitácora sustituye a la anterior)
+mv ~/Descargas/modelos.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso4_modelos.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso4-v1" Metodologia_Oficial/P3/modelos.py && grep -q "EXP-P3-paso4-v1" Metodologia_Oficial/P3/analisis/EXP-P3_bitacora.md && grep -q "EXP-P3-paso4-v1" Metodologia_Oficial/P3/comandos/P3_paso4_modelos.txt && echo "OK marcadores"
+
+# 4. Prueba en el PC solo si tienes torch instalado (si no, sáltate este paso)
+python3 Metodologia_Oficial/P3/modelos.py --prueba --cpu | tail -3
+
+# 5. Subir al repo
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3 paso 4: modelos.py (UNet1D, hooks AKD, identidad)" && git push
+
+# ======================= PARTE B — JETSON =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcador de versión (si falla, PARA)
+grep -q "EXP-P3-paso4-v1" Metodologia_Oficial/P3/modelos.py && echo "OK marcador"
+
+# 3. Prueba en CUDA: formas, residual, hooks, parámetros y MACs
+python3 Metodologia_Oficial/P3/modelos.py --prueba 2>&1 | tee Metodologia_Oficial/P3/resultados/P3_paso4_modelos.txt
+
+# 4. Subir la salida
+git add Metodologia_Oficial/P3/resultados && git commit -m "EXP-P3 paso 4: prueba de modelos en la Jetson" && git push

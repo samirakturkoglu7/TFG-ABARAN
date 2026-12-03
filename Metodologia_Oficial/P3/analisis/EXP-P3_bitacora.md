@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso3-v1 -->
+<!-- Marcador de versión: EXP-P3-paso4-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -125,12 +125,47 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Elegido frente al umbral en frecuencia porque el Wiener es el estimador lineal de mínimo MSE. El umbral (pasa-banda ideal) es un caso particular suyo: fuera de la banda, el Wiener ya anula la señal.
 - "Ciego": por ejemplo y usando solo la entrada ruidosa, igual que la red. El ruido se estima con la potencia fuera de banda (|f| > 0,20·fs) y la señal restando ese ruido al espectro de la entrada suavizado con W bins. W se elige en val.
 - Se añaden dos filas de contexto: `identidad` (sin filtrar) y `clasico_oraculo` (Wiener con el SNR verdadero y el espectro medio de train; usa información que la red no tiene).
-- Prueba en x86 con datos reducidos (no oficiales): W = 33; mejora de SNR del ciego 5,1 dB en conjunto (6,6 dB a 0 dB, 3,9 dB a 20 dB). El ciego empata o supera ligeramente al oráculo [I: el ciego se adapta al espectro del canal de cada ejemplo y el oráculo solo conoce el espectro medio].
+- Prueba en x86 con datos reducidos (no oficiales, ya superada por los datos oficiales de abajo): W = 33; mejora de SNR del ciego 5,1 dB en conjunto (6,6 dB a 0 dB, 3,9 dB a 20 dB). El ciego empata o supera ligeramente al oráculo [I: el ciego se adapta al espectro del canal de cada ejemplo y el oráculo solo conoce el espectro medio].
+
+### Resultados oficiales del Paso 3 (Jetson, `P3/resultados/P3_paso3_referencia_clasica.txt`)
+- [V] W = 33 (mínimo MSE en val: 1,98e-2; W=65 da 1,99e-2, la curva es plana alrededor).
+- [V] Test, mejora de SNR del `clasico` (Wiener ciego): global 5,135 dB; a 0 dB 6,580; 5 dB 5,612; 10 dB 5,016; 15 dB 4,535; 20 dB 3,933. MSE global 2,20e-2 (identidad 8,72e-2).
+- [V] `clasico_oraculo`: global 5,056 dB, algo PEOR que el ciego en todos los grupos salvo 15 y 20 dB, donde es 0,01-0,02 dB mejor. [I] El ciego se adapta al espectro de cada ejemplo; el oráculo solo conoce el espectro medio del canal.
+- [V] `identidad`: mejora 0,0000 en todos los grupos (comprobación de coherencia).
+- Listón para la red: **5,14 dB de mejora global**; la red tiene que superarlo claramente (criterio de aceptación).
+
+---
+
+## Paso 4 de 9 — modelos.py
+
+### D47. Arquitectura fija; solo varía el ancho
+- Profundidad 4, kernel 5, Conv1d sin bias + BatchNorm1d + ReLU, dos capas por bloque. Canales: ancho·2^i en los encoders y ancho·16 en el bottleneck. Longitudes: 1024, 512, 256, 128 y 64 en el bottleneck.
+- Teacher y students comparten profundidad y kernel: así los mapas de AKD tienen la misma longitud en los dos y no hace falta interpolar.
+- Kernel 5 con profundidad 4: [E] el campo receptivo cubre bien la dispersión de retardo del canal (8 muestras) en todos los niveles. No se ha explorado otra combinación (limitación).
+- BatchNorm y no GroupNorm/LayerNorm: [I] más rápida en TensorRT (se funde con la convolución). Consecuencia: en el entrenamiento, batch pequeño empeora BN; con batch 64-128 no es problema. Se fija el batch en el Paso 6.
+
+### D48. Salida residual
+- La cabeza (Conv1d 1x1) estima el RUIDO y la salida es entrada − ruido estimado. La red parte de la identidad, y solo tiene que aprender la corrección. Comprobado: con la cabeza a cero, la salida es exactamente la entrada.
+
+### D49. Modelo identidad
+- `x.clone()`: 1 kernel de copia en GPU. Es un suelo de coste fijo, no es "cero": incluye llamada a PyTorch, lanzamiento del kernel y sincronización. Se usa para el cociente del Paso 5.
+
+### D50. Nomenclatura de kd (A9)
+- Valores de la columna `kd`: `no` (sin KD), `resp` (KD de respuesta) y `akd` (KD por atención), en `modelos.KD_VALORES`. El teacher es `kd=no`. Los modelos de calidad.csv y mediciones.csv usan los mismos valores.
+- Los modelos se llaman `unet<ancho>`; `tamano_bc` = ancho base.
+
+### D51. AKD: mapa de atención
+- Mapa de atención espacial: media sobre canales de |F|², aplanado en longitud y normalizado L2 (norma exactamente 1). Se toma en cada encoder y en el bottleneck: 5 mapas con profundidad 4. Con ReLU a la salida de cada bloque, los mapas no tienen valores negativos.
+- Corregido durante la prueba: con eps=1e-8 sumado a la norma, los mapas del bottleneck salían con norma 0,98; ahora se usa `F.normalize` y la norma es 1,0.
+
+### Prueba en x86 (CPU, torch 2.15; no es el entorno de medida)
+- [V en x86] Parámetros por ancho: 4: 67 566 · 8: 268 570 · 16: 1 070 898 · 32: 4 276 834 · 64: 17 093 826 · 96: 38 450 978. MACs batch 1 (M): 8,0 · 31,9 · 127,3 · 509,0 · 2035 · 4578. Los parámetros y las MACs son independientes de la plataforma; crecen ≈ x4 al duplicar el ancho.
+- [E] Tamaño en fp32: de 0,27 MB (ancho 4) a 153,8 MB (ancho 96). Con 153,8 MB el ancho 96 no se podría versionar en git como .pth (límite 100 MB por fichero).
 
 ---
 
 ## Pendientes
-- [ ] Resultados del Paso 3 en la Jetson.
+- [ ] Resultados del Paso 4 en la Jetson (prueba de modelos.py con CUDA).
 - [ ] API completa de `medir.py`: adjuntar medir.py y medicion/README.md antes del Paso 5.
 - [ ] Procedimiento de P2 para pasar a multi-user.target y volver (README de medicion o informe P2).
 - [ ] Temperatura ambiente: registrarla en cada sesión de medida (A3).
