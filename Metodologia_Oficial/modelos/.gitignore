@@ -1,0 +1,3 @@
+# EXP-P3-paso6-v1: checkpoints de reanudacion, no se versionan
+*.last.pt
+*.tmp

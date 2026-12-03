@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso5-v1 -->
+<!-- Marcador de versión: EXP-P3-paso6-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -195,10 +195,46 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Deshacer: `bash P1/perfiles/restore.sh && sudo systemctl set-default graphical.target && sudo reboot` (README §4).
 - Sin SSH durante la medida (README §1): se trabaja en la consola de la placa y los resultados se suben con git push desde ahí.
 
+### Resultados oficiales del Paso 5 (Jetson, 2026-12-03 ~13:10-13:20; `P3/resultados/P3_paso5_dimensionado.csv` y `P3_paso5_tabla.txt`)
+- [V] Condiciones: `NV Power Mode: MAXN_SUPER` (ID 2), `multi-user.target`, `display-manager` inactivo. T inicial 42,1-49,3 °C (todas <= 50), T máx 55,8 °C. 14 medidas, todas `AVISO:energia_en_modo_latencia` (esperado). Temperatura ambiente [E]: 23-24 °C dicha por el usuario, sin termómetro; se pasó 23,5. Pendiente verificar en sesiones.csv.
+- [V] Latencia p50 en ms, batch 1: identidad 0,0933 · ancho 4: 6,211 · 8: 6,355 · 16: 6,608 · 32: 6,837 · 64: 9,461 · 96: 17,835. Batch 32: identidad 0,0932 · 6,233 · 6,407 · 8,867 · 18,590 · 55,730 · 131,935. p95 a menos de ~1,5 % del p50 salvo ancho 8 batch 32 (6,81 frente a 6,41).
+- [V] D54 confirmado: en batch 1 la latencia sube 10 % de ancho 4 a 32 con 63 veces más parámetros; el criterio "teacher >= 5 x identidad" lo cumplen todos (66,6-191,2 x en batch 1) y no discrimina. Régimen limitado por cálculo desde el ancho 64 (batch 1) y el 32 (batch 32): del 64 al 96, MACs x2,25 y latencia x2,37 (batch 32).
+- [I] El suelo de ~6,2 ms depende de la CPU (lanzamiento de kernels desde PyTorch eager). En P8 (menos núcleos o MHz) los modelos pequeños cambiarán sobre todo por la CPU y los grandes por la GPU.
+- [I] Tasa efectiva en batch 32 = 2 x MACs x 32 / latencia: ancho 64: 2,34 TFLOP/s; ancho 96: 2,22. El pico FP32 por núcleos CUDA es 2,09 TFLOP/s (1024 núcleos x 2 x 1,02 GHz; cálculo propio). Supera el pico: la convolución no es FP32 puro; consistente con TF32 (D53) o con algoritmos que hacen menos operaciones que la convolución directa. Se confirma con la línea de flags de la consola (pendiente).
+- Nota: el fichero entregado como P3_paso5_consola.txt era en realidad la salida de la tabla; falta la consola real (flags, perfil, reposo).
+
+### D56. Teacher y students (visto bueno del usuario, A6a, 2026-12-03 13:26)
+- **Teacher: ancho 64** (17 093 826 parámetros; .pth de ~68 MB, versionable). **Students: anchos 4 (67 566) y 16 (1 070 898).** Opción 1 de las 3 presentadas.
+- Motivos: única opción con separación clara en batch 32 (el ancho 64 es 8,9 x el 4 y 6,3 x el 16); el ancho 96 queda descartado (17 h solo para el teacher con 3 semillas [E] y .pth de 154 MB > 100 MB de git). Los anchos 4 y 8 tienen la misma latencia (6,2 y 6,4 ms) en MAXN: se elige el 4 por barato y por tener más probabilidad de hueco de calidad que KD pueda rellenar [I].
+- Limitación declarada: en batch 1 la separación teacher/student es de solo 1,4-1,5 x (suelo de lanzamiento de la CPU). La comparación se apoya en batch 32, MACs y parámetros.
+
+---
+
+## Paso 6a de 9 — entrenar.py y prueba de duración
+
+### D57. Carga de datos (misma configuración en P8; A4)
+- Dataset completo en RAM de CPU (train 655 MB + val 82 MB). `DataLoader` con `num_workers=2`, `pin_memory=True`, `prefetch_factor=2`, `persistent_workers=True`. El dataset devuelve el lote entero por lista de índices (un `index_select` por lote, no un bucle por muestra).
+- Por qué 2 workers: el trabajo por lote es ligero (~1 MB) y el proceso principal ya ocupa un núcleo lanzando kernels (D54). Con 2 workers quedan núcleos libres en MAXN (6) y a la vez hay competencia real cuando P8 reduzca núcleos, que es lo que se quiere observar. No se ha medido el efecto de 1, 2 o 4 workers (amenaza a la validez).
+- La validación no usa workers (trozos de 250 muestras leídos del tensor en RAM). Es una parte de la etapa `validacion`.
+
+### D58. Pérdidas e hiperparámetros
+- Adam (lr 1e-3, valores por defecto de PyTorch: sin `fused`), MSE, batch 64 (625 pasos por época con drop_last), `ReduceLROnPlateau` (factor 0,5, paciencia 2, mínimo 1e-5), early stopping con paciencia 5 y mejora relativa mínima 0,1 %, máximo 40 épocas. FP32 sin AMP. Mismos flags de PyTorch que en el dimensionado (D53).
+- Métrica de early stopping: MSE por valor real en val, calculada igual para TODOS los modelos (con y sin KD), no la pérdida de entrenamiento: así es comparable.
+- KD de respuesta (`resp`): (1-alfa) * MSE(salida, objetivo) + alfa * MSE(salida, salida del teacher). AKD (`akd`): MSE(salida, objetivo) + beta * suma, sobre los 4 encoders y el bottleneck, de la distancia L2 al cuadrado entre los mapas de atención normalizados (media por lote). El teacher va en `eval()` y congelado.
+- [V en CPU, datos reducidos] El término de atención vale ~2 al inicio (suma de 5 niveles) frente a un MSE de ~0,2: con beta = 10 domina por un factor ~100. El barrido de beta debe ir por debajo de 1 (p. ej. 0,03, 0,1, 0,3), y se decide con un teacher real entrenado, no con valores de prueba.
+
+### D59. Reanudación, nombres y ficheros
+- Se guarda un checkpoint completo (`modelos/<run>.last.pt`: modelo, optimizador, scheduler, historial y contadores) al final de CADA época y los mejores pesos en `modelos/<run>.pth`. `--reanudar` continúa. [V en CPU] 4 épocas seguidas y 2 + reanudar a 4 dan el mismo MSE de val. Los `.last.pt` no se versionan (`modelos/.gitignore`).
+- Run: `unet<ancho>_<kd>[_a<alfa>|_b<beta>]_s<semilla>`. Curvas y resumen en `P3/resultados/entrenamiento/<run>.csv` y `.json` (el enunciado dice `<run_id>.csv`: aquí `run` no es el `run_id` de medir.py, que se genera al medir la rodaja).
+- Tiempo: se registra el tiempo de reloj real de cada época y el total (A4), no se mide con medir.py. La rodaja medida con el protocolo D20 se añadirá en el Paso 6b con la misma clase `Entrenador` (la época ya usa el patrón `with etapa(...)`).
+
 ---
 
 ## Pendientes
-- [ ] Resultados del Paso 5 en la Jetson (tabla de dimensionado) y visto bueno a teacher y students (A6a).
-- [ ] Verificar en la salida del Paso 5 los flags de PyTorch (D53) y el nombre real del modo (MAXN_SUPER).
+- [ ] Consola real del Paso 5 (flags de PyTorch, D53) y sesiones.csv (temperatura ambiente registrada).
+- [ ] Prueba de duración del Paso 6a en la Jetson (salida de P3_paso6_prueba.txt); con ella, estimación de duración y propuesta de rodaja (A6b).
+- [ ] Respuesta del profesor sobre el lanzamiento nocturno y horas de Jetson disponibles.
+- [ ] Barrido de alfa y beta (<= 6 configuraciones, en val, con teacher real).
+- [ ] Decidir cache de salidas del teacher, semillas del teacher y límite de épocas con las duraciones medidas.
 - [ ] Temperatura ambiente: la pide dimensionado.py (aborta sin ella). Registrarla en cada sesión (A3).
 - [ ] Instalación segura de onnx/onnxruntime (Paso 8).

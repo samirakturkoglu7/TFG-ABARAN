@@ -1,0 +1,49 @@
+# Marcador de versión: EXP-P3-paso6-v1
+# EXP-P3 · Paso 6a de 9 · entrenar.py y prueba de duración (1 época por configuración)
+# No modifica el sistema. Usa la GPU unos 12-15 minutos [E]. NO es una medición: solo estima cuánto tarda una época.
+# Ejecútala en la misma sesión de consola donde hiciste el Paso 5 (MAXN_SUPER, multi-user.target, jetson_clocks y ventilador ya aplicados).
+# Si has reiniciado desde entonces, vuelve a lanzar el procedimiento del Paso 5 (B2 y B3) antes de la prueba.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (la bitácora sustituye a la anterior)
+mv ~/Descargas/entrenar.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso6_prueba.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso6-v1" Metodologia_Oficial/P3/entrenar.py && grep -q "EXP-P3-paso6-v1" Metodologia_Oficial/P3/analisis/EXP-P3_bitacora.md && grep -q "EXP-P3-paso6-v1" Metodologia_Oficial/P3/comandos/P3_paso6_prueba.txt && echo "OK marcadores"
+
+# 4. Comprobar que compila
+python3 -m py_compile Metodologia_Oficial/P3/entrenar.py && echo "OK sintaxis"
+
+# 5. Los checkpoints de reanudación (.last.pt) no se versionan; la carpeta de curvas sí existe en el repo
+printf '# EXP-P3-paso6-v1: checkpoints de reanudacion, no se versionan\n*.last.pt\n*.tmp\n' > Metodologia_Oficial/modelos/.gitignore && mkdir -p Metodologia_Oficial/P3/resultados/entrenamiento && touch Metodologia_Oficial/P3/resultados/entrenamiento/.gitkeep
+
+# 6. Subir al repo
+git add Metodologia_Oficial/P3 Metodologia_Oficial/modelos/.gitignore && git commit -m "EXP-P3 paso 6a: entrenar.py (teacher, students, KD de respuesta, AKD)" && git push
+
+# ======================= PARTE B — JETSON (consola) =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso6-v1" Metodologia_Oficial/P3/entrenar.py && echo "OK marcador"
+
+# 3. Comprobar que los datos son los del Paso 2 (si falla, PARA; tarda unos 10-20 s)
+(cd Metodologia_Oficial/datos && sha256sum -c --quiet hashes.txt) && echo "OK datos"
+
+# 4. Estado de la placa antes de la prueba: modo, arranque, núcleos, memoria y frecuencias actuales de CPU y GPU (solo lectura)
+(date -Iseconds; nvpmodel -q; systemctl get-default; nproc; free -m; echo "cpu0 kHz: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq)"; echo "gpu Hz: $(cat /sys/class/devfreq/17000000.gpu/cur_freq)") 2>&1 | tee Metodologia_Oficial/P3/resultados/P3_paso6_estado.txt
+
+# 5. Prueba de 1 época por configuración. Orden: primero lo barato, para que un fallo salga pronto; el teacher va al final.
+#    Las configuraciones con KD usan un teacher ANCHO 64 ALEATORIO (solo sirve para estimar el coste). No se escribe nada en modelos/.
+for cfg in "4 no" "4 resp" "4 akd" "16 no" "16 resp" "16 akd" "64 no"; do set -- $cfg; python3 Metodologia_Oficial/P3/entrenar.py --prueba --ancho $1 --kd $2 --seed 1; done 2>&1 | tee Metodologia_Oficial/P3/resultados/P3_paso6_prueba.txt
+
+# 6. Resumen de la prueba (líneas clave)
+grep -E "RESUMEN|ESTIMACI|AVISO|Error|Traceback|flags" Metodologia_Oficial/P3/resultados/P3_paso6_prueba.txt
+
+# 7. Subir salidas (si git push falla desde la consola, hazlo al volver al escritorio)
+git add Metodologia_Oficial/P3/resultados && git commit -m "EXP-P3 paso 6a: prueba de duracion (1 epoca por configuracion)" && git push
