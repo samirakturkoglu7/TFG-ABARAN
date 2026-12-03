@@ -1,0 +1,127 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-03 14:34:59 ===
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-03T14:35:14+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5734
+  Temperaturas (°C): {'cpu-thermal': 39.09, 'gpu-thermal': 40.66, 'soc0-thermal': 38.34, 'soc1-thermal': 37.69, 'soc2-thermal': 38.78, 'tj-thermal': 40.5}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 40.437 °C
+--- Ejecutando: python3 P3/rebanadas.py (TFG_PERFIL=MAXN)
+[EXP-P3-paso6-v2] medir.py P2-4c-v1 · torch 2.5.0a0+872d972e41.nv24.08 · cudnn.allow_tf32=True cudnn.benchmark=False matmul.allow_tf32=False · cuda
+perfil: MAXN | nvpmodel: MAXN_SUPER (ID 2) | reposo: 7.340592 W (propio) | T ambiente: 23.5 °C
+AVISO: teacher ALEATORIO de ancho 64 (solo para estimar tiempo o medir coste).
+[1/21] unet64 kd=no s1: calibración 320.3 ms/paso -> n = 47 pasos (ventana ≈ 15.1 s)
+[1/21] unet64 kd=no s1: OK | 320.59 ms/paso · 200 muestras/s · ventana 15.1 s | E 114.3509 mJ/muestra (neta 77.5804) · P media 22.83 W | T ini 49.625 max 54.281 °C | CUDA max 1154 MB | suma etapas -0.1 % · coste de medir x1.01 | validación 7583 ms
+[2/21] unet64 kd=no s2: calibración 321.2 ms/paso -> n = 47 pasos (ventana ≈ 15.1 s)
+[2/21] unet64 kd=no s2: OK | 320.67 ms/paso · 200 muestras/s · ventana 15.1 s | E 114.3233 mJ/muestra (neta 77.5432) · P media 22.82 W | T ini 49.781 max 56.437 °C | CUDA max 1153 MB | suma etapas -0.2 % · coste de medir x1.01 | validación 7611 ms
+[3/21] unet64 kd=no s3: calibración 321.5 ms/paso -> n = 47 pasos (ventana ≈ 15.1 s)
+[3/21] unet64 kd=no s3: OK | 321.45 ms/paso · 199 muestras/s · ventana 15.1 s | E 114.5277 mJ/muestra (neta 77.6586) · P media 22.80 W | T ini 49.468 max 56.031 °C | CUDA max 1153 MB | suma etapas -0.1 % · coste de medir x1.01 | validación 7592 ms
+[4/21] unet4 kd=no s1: calibración 23.3 ms/paso -> n = 645 pasos (ventana ≈ 15.0 s)
+[4/21] unet4 kd=no s1: OK | 22.85 ms/paso · 2801 muestras/s · ventana 14.7 s | E 5.3865 mJ/muestra (neta 2.7654) · P media 15.09 W | T ini 49.781 max 51.937 °C | CUDA max 122 MB | suma etapas -1.6 % · coste de medir x1.17 | validación 434 ms
+[5/21] unet4 kd=no s2: calibración 23.5 ms/paso -> n = 638 pasos (ventana ≈ 15.0 s)
+[5/21] unet4 kd=no s2: OK | 22.48 ms/paso · 2847 muestras/s · ventana 14.3 s | E 5.3411 mJ/muestra (neta 2.7628) · P media 15.21 W | T ini 49.281 max 51.281 °C | CUDA max 122 MB | suma etapas -1.6 % · coste de medir x1.17 | validación 424 ms
+[6/21] unet4 kd=no s3: calibración 23.4 ms/paso -> n = 640 pasos (ventana ≈ 15.0 s)
+[6/21] unet4 kd=no s3: OK | 23.03 ms/paso · 2779 muestras/s · ventana 14.7 s | E 5.4037 mJ/muestra (neta 2.7625) · P media 15.02 W | T ini 49.75 max 51.218 °C | CUDA max 122 MB | suma etapas -1.6 % · coste de medir x1.15 | validación 424 ms
+[7/21] unet4 kd=resp s1: calibración 120.3 ms/paso -> n = 125 pasos (ventana ≈ 15.0 s)
+[7/21] unet4 kd=resp s1: OK | 120.18 ms/paso · 533 muestras/s · ventana 15.0 s | E 40.7050 mJ/muestra (neta 26.9211) · P media 21.68 W | T ini 49.718 max 55.406 °C | CUDA max 246 MB | suma etapas -0.4 % · coste de medir x1.07 | validación 425 ms
+[8/21] unet4 kd=resp s2: calibración 120.7 ms/paso -> n = 125 pasos (ventana ≈ 15.1 s)
+[8/21] unet4 kd=resp s2: OK | 120.32 ms/paso · 532 muestras/s · ventana 15.0 s | E 40.7237 mJ/muestra (neta 26.9234) · P media 21.66 W | T ini 50.0 max 55.625 °C | CUDA max 246 MB | suma etapas -0.4 % · coste de medir x1.07 | validación 425 ms
+[9/21] unet4 kd=resp s3: calibración 120.9 ms/paso -> n = 125 pasos (ventana ≈ 15.1 s)
+[9/21] unet4 kd=resp s3: OK | 120.52 ms/paso · 531 muestras/s · ventana 15.1 s | E 40.6953 mJ/muestra (neta 26.8726) · P media 21.61 W | T ini 50.0 max 55.5 °C | CUDA max 246 MB | suma etapas -0.4 % · coste de medir x1.07 | validación 425 ms
+[10/21] unet4 kd=akd s1: calibración 127.4 ms/paso -> n = 118 pasos (ventana ≈ 15.0 s)
+[10/21] unet4 kd=akd s1: OK | 127.28 ms/paso · 503 muestras/s · ventana 15.0 s | E 42.8015 mJ/muestra (neta 28.2028) · P media 21.52 W | T ini 49.937 max 55.343 °C | CUDA max 267 MB | suma etapas -0.4 % · coste de medir x1.09 | validación 425 ms
+[11/21] unet4 kd=akd s2: calibración 127.1 ms/paso -> n = 118 pasos (ventana ≈ 15.0 s)
+[11/21] unet4 kd=akd s2: OK | 126.94 ms/paso · 504 muestras/s · ventana 15.0 s | E 42.6384 mJ/muestra (neta 28.0789) · P media 21.50 W | T ini 49.843 max 55.093 °C | CUDA max 267 MB | suma etapas -0.4 % · coste de medir x1.09 | validación 425 ms
+[12/21] unet4 kd=akd s3: calibración 128.2 ms/paso -> n = 118 pasos (ventana ≈ 15.1 s)
+[12/21] unet4 kd=akd s3: OK | 127.83 ms/paso · 501 muestras/s · ventana 15.1 s | E 43.0102 mJ/muestra (neta 28.3480) · P media 21.53 W | T ini 49.593 max 55.125 °C | CUDA max 267 MB | suma etapas -0.4 % · coste de medir x1.09 | validación 425 ms
+[13/21] unet16 kd=no s1: calibración 54.5 ms/paso -> n = 276 pasos (ventana ≈ 15.0 s)
+[13/21] unet16 kd=no s1: OK | 54.12 ms/paso · 1183 muestras/s · ventana 14.9 s | E 17.4962 mJ/muestra (neta 11.2889) · P media 20.69 W | T ini 49.937 max 54.625 °C | CUDA max 290 MB | suma etapas -0.8 % · coste de medir x1.06 | validación 1220 ms
+[14/21] unet16 kd=no s2: calibración 54.5 ms/paso -> n = 276 pasos (ventana ≈ 15.1 s)
+[14/21] unet16 kd=no s2: OK | 54.14 ms/paso · 1182 muestras/s · ventana 14.9 s | E 17.5199 mJ/muestra (neta 11.3102) · P media 20.71 W | T ini 49.875 max 54.812 °C | CUDA max 290 MB | suma etapas -0.8 % · coste de medir x1.06 | validación 1217 ms
+[15/21] unet16 kd=no s3: calibración 54.6 ms/paso -> n = 275 pasos (ventana ≈ 15.0 s)
+[15/21] unet16 kd=no s3: OK | 54.22 ms/paso · 1180 muestras/s · ventana 14.9 s | E 17.5448 mJ/muestra (neta 11.3255) · P media 20.71 W | T ini 49.937 max 54.812 °C | CUDA max 290 MB | suma etapas -0.8 % · coste de medir x1.06 | validación 1217 ms
+[16/21] unet16 kd=resp s1: calibración 156.9 ms/paso -> n = 96 pasos (ventana ≈ 15.1 s)
+[16/21] unet16 kd=resp s1: OK | 156.57 ms/paso · 409 muestras/s · ventana 15.0 s | E 53.4408 mJ/muestra (neta 35.4830) · P media 21.84 W | T ini 49.937 max 55.25 °C | CUDA max 290 MB | suma etapas -0.3 % · coste de medir x1.02 | validación 1217 ms
+[17/21] unet16 kd=resp s2: calibración 157.2 ms/paso -> n = 96 pasos (ventana ≈ 15.1 s)
+[17/21] unet16 kd=resp s2: OK | 156.57 ms/paso · 409 muestras/s · ventana 15.0 s | E 53.3552 mJ/muestra (neta 35.3974) · P media 21.81 W | T ini 50.0 max 55.656 °C | CUDA max 290 MB | suma etapas -0.3 % · coste de medir x1.02 | validación 1215 ms
+[18/21] unet16 kd=resp s3: calibración 157.4 ms/paso -> n = 96 pasos (ventana ≈ 15.1 s)
+[18/21] unet16 kd=resp s3: OK | 156.97 ms/paso · 408 muestras/s · ventana 15.1 s | E 53.5493 mJ/muestra (neta 35.5448) · P media 21.83 W | T ini 49.812 max 55.375 °C | CUDA max 290 MB | suma etapas -0.3 % · coste de medir x1.02 | validación 1215 ms
+[19/21] unet16 kd=akd s1: calibración 168.0 ms/paso -> n = 90 pasos (ventana ≈ 15.1 s)
+[19/21] unet16 kd=akd s1: OK | 167.64 ms/paso · 382 muestras/s · ventana 15.1 s | E 56.9685 mJ/muestra (neta 37.7412) · P media 21.75 W | T ini 49.718 max 55.156 °C | CUDA max 421 MB | suma etapas -0.3 % · coste de medir x1.03 | validación 1219 ms
+[20/21] unet16 kd=akd s2: calibración 167.6 ms/paso -> n = 90 pasos (ventana ≈ 15.1 s)
+[20/21] unet16 kd=akd s2: OK | 167.34 ms/paso · 382 muestras/s · ventana 15.1 s | E 56.8415 mJ/muestra (neta 37.6477) · P media 21.74 W | T ini 49.75 max 55.093 °C | CUDA max 421 MB | suma etapas -0.3 % · coste de medir x1.03 | validación 1217 ms
+[21/21] unet16 kd=akd s3: calibración 167.1 ms/paso -> n = 90 pasos (ventana ≈ 15.0 s)
+[21/21] unet16 kd=akd s3: OK | 166.82 ms/paso · 384 muestras/s · ventana 15.0 s | E 56.6536 mJ/muestra (neta 37.5198) · P media 21.73 W | T ini 49.75 max 55.218 °C | CUDA max 421 MB | suma etapas -0.3 % · coste de medir x1.03 | validación 1217 ms
+RESUMEN: ok 21 · saltadas 0 · fallidas 0 de 21
+--- Comando terminado con código 0
+RESULTADO: OK

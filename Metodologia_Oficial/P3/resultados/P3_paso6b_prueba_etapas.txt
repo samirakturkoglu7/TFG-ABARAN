@@ -1,0 +1,9 @@
+[EXP-P3-paso6-v2] medir.py P2-4c-v1 · torch 2.5.0a0+872d972e41.nv24.08 · cudnn.allow_tf32=True cudnn.benchmark=False matmul.allow_tf32=False · cuda
+AVISO: teacher ALEATORIO de ancho 64 (solo para estimar tiempo o medir coste).
+[1/2] unet4 kd=no s1: calibración 23.1 ms/paso -> n = 433 pasos (ventana ≈ 10.0 s)
+   carga_datos 0.45 ms (1.7 %) | forward 10.10 ms (37.9 %) | backward 13.44 ms (50.4 %) | optim_step 2.23 ms (8.4 %) | total_extremo_a_extremo 11546.78 ms (100.0 %)
+   suma de etapas 11.352 s frente a total 11.547 s -> -1.69 %
+[2/2] unet4 kd=akd s1: calibración 127.6 ms/paso -> n = 79 pasos (ventana ≈ 10.1 s)
+   carga_datos 0.57 ms (0.4 %) | forward_teacher 102.92 ms (73.9 %) | forward 14.86 ms (10.7 %) | backward 18.15 ms (13.0 %) | optim_step 2.27 ms (1.6 %) | total_extremo_a_extremo 11004.78 ms (100.0 %)
+   suma de etapas 10.963 s frente a total 11.005 s -> -0.38 %
+RESUMEN: ok 0 · saltadas 0 · fallidas 0 de 2
