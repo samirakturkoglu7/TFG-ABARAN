@@ -1,0 +1,99 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-03 13:12:25 ===
+[0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-03T13:12:35+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5309
+  Temperaturas (°C): {'cpu-thermal': 46.09, 'gpu-thermal': 47.59, 'soc0-thermal': 45.09, 'soc1-thermal': 44.78, 'soc2-thermal': 46.28, 'tj-thermal': 47.59}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 42.968 °C
+--- Ejecutando: python3 P3/dimensionado.py (TFG_PERFIL=MAXN)
+[EXP-P3-paso5-v1] medir.py P2-4c-v1 · torch 2.5.0a0+872d972e41.nv24.08 · cudnn.allow_tf32=True cudnn.benchmark=False matmul.allow_tf32=False
+perfil: MAXN | nvpmodel: MAXN_SUPER (ID 2) | reposo: 7.340592 W (propio) | T ambiente: 23.5 °C
+[1/14] identidad b1: AVISO:energia_en_modo_latencia | p50 0.0933 ms  p95 0.0981 ms  media 0.0934 ms | n=77518 | T ini 42.687 °C  max 42.968 °C | CUDA max 0.0 MB
+[2/14] identidad b32: AVISO:energia_en_modo_latencia | p50 0.0932 ms  p95 0.0980 ms  media 0.0935 ms | n=77552 | T ini 42.531 °C  max 42.812 °C | CUDA max 0.5 MB
+[3/14] unet4 b1: AVISO:energia_en_modo_latencia | p50 6.2109 ms  p95 6.3160 ms  media 6.2213 ms | n=1596 | T ini 42.187 °C  max 42.593 °C | CUDA max 0.5 MB
+[4/14] unet4 b32: AVISO:energia_en_modo_latencia | p50 6.2331 ms  p95 6.3514 ms  media 6.2443 ms | n=1590 | T ini 42.062 °C  max 43.843 °C | CUDA max 5.6 MB
+[5/14] unet8 b1: AVISO:energia_en_modo_latencia | p50 6.3549 ms  p95 6.4618 ms  media 6.3639 ms | n=1560 | T ini 42.875 °C  max 42.937 °C | CUDA max 1.7 MB
+[6/14] unet8 b32: AVISO:energia_en_modo_latencia | p50 6.4065 ms  p95 6.8087 ms  media 6.4513 ms | n=1539 | T ini 42.593 °C  max 45.625 °C | CUDA max 12.5 MB
+[7/14] unet16 b1: AVISO:energia_en_modo_latencia | p50 6.6081 ms  p95 6.7318 ms  media 6.6189 ms | n=1500 | T ini 44.0 °C  max 43.937 °C | CUDA max 6.2 MB
+[8/14] unet16 b32: AVISO:energia_en_modo_latencia | p50 8.8674 ms  p95 8.9311 ms  media 8.8764 ms | n=1120 | T ini 43.531 °C  max 48.468 °C | CUDA max 27.2 MB
+[9/14] unet32 b1: AVISO:energia_en_modo_latencia | p50 6.8370 ms  p95 6.9600 ms  media 6.8473 ms | n=1451 | T ini 46.125 °C  max 46.25 °C | CUDA max 22.6 MB
+[10/14] unet32 b32: AVISO:energia_en_modo_latencia | p50 18.5900 ms  p95 18.6489 ms  media 18.5800 ms | n=537 | T ini 45.25 °C  max 50.562 °C | CUDA max 61.2 MB
+[11/14] unet64 b1: AVISO:energia_en_modo_latencia | p50 9.4609 ms  p95 9.5078 ms  media 9.4659 ms | n=1051 | T ini 47.718 °C  max 49.843 °C | CUDA max 91.9 MB
+[12/14] unet64 b32: AVISO:energia_en_modo_latencia | p50 55.7303 ms  p95 55.9662 ms  media 55.6963 ms | n=200 | T ini 48.312 °C  max 52.718 °C | CUDA max 164.5 MB
+[13/14] unet96 b1: AVISO:energia_en_modo_latencia | p50 17.8348 ms  p95 17.8846 ms  media 17.7649 ms | n=562 | T ini 49.25 °C  max 52.093 °C | CUDA max 205.9 MB
+[14/14] unet96 b32: AVISO:energia_en_modo_latencia | p50 131.9347 ms  p95 132.7977 ms  media 131.8157 ms | n=200 | T ini 49.218 °C  max 55.75 °C | CUDA max 304.2 MB
+[EXP-P3-paso5-v1] medidas OK/AVISO: 14 · saltadas: 0 · fallidas: 0
+mediciones: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/resultados/mediciones.csv
+--- Comando terminado con código 0
+RESULTADO: OK

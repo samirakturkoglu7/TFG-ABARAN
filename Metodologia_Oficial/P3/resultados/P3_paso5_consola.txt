@@ -1,0 +1,25 @@
+[EXP-P3-paso5-v1] perfil MAXN, repeticion 1, fuente /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/resultados/mediciones.csv
+
+--- batch 1 ---
+modelo         params  MACs b1 (M)    p50 ms    p95 ms x identidad  p50/ant  par/ant  CUDA MB  T max
+identidad           0          0.0    0.0933    0.0981         1.0        -        -      0.0 42.968
+unet4           67566          8.0    6.2109    6.3160        66.6        -        -      0.5 42.593
+unet8          268570         31.9    6.3549    6.4618        68.1     1.02     3.97      1.7 42.937
+unet16        1070898        127.3    6.6081    6.7318        70.8     1.04     3.99      6.2 43.937
+unet32        4276834        509.0    6.8370    6.9600        73.3     1.03     3.99     22.6  46.25
+unet64       17093826       2035.0    9.4609    9.5078       101.4     1.38     4.00     91.9 49.843
+unet96       38450978       4578.2   17.8348   17.8846       191.2     1.89     2.25    205.9 52.093
+
+--- batch 32 ---
+modelo         params  MACs b1 (M)    p50 ms    p95 ms x identidad  p50/ant  par/ant  CUDA MB  T max
+identidad           0          0.0    0.0932    0.0980         1.0        -        -      0.5 42.812
+unet4           67566          8.0    6.2331    6.3514        66.9        -        -      5.6 43.843
+unet8          268570         31.9    6.4065    6.8087        68.7     1.03     3.97     12.5 45.625
+unet16        1070898        127.3    8.8674    8.9311        95.1     1.38     3.99     27.2 48.468
+unet32        4276834        509.0   18.5900   18.6489       199.4     2.10     3.99     61.2 50.562
+unet64       17093826       2035.0   55.7303   55.9662       597.9     3.00     4.00    164.5 52.718
+unet96       38450978       4578.2  131.9347  132.7977      1415.4     2.37     2.25    304.2  55.75
+
+Batch 1, anchos con latencia p50 >= 5 x identidad: ['unet4', 'unet8', 'unet16', 'unet32', 'unet64', 'unet96']
+CSV: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/resultados/P3_paso5_dimensionado.csv
+figura: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/analisis/figuras/P3_paso5_dimensionado.png

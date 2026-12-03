@@ -1,0 +1,2 @@
+sesion_id,timestamp,host,perfil,temp_ambiente_c,escritorio,kernel,l4t,torch,tensorrt,git_commit,git_sucio,notas
+20261203_131346_MAXN,2026-12-03T13:13:46+01:00,eneko-desktop,MAXN,23.5,inactive,5.15.148-tegra,"# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: gener",2.5.0a0+872d972e41.nv24.08,10.3.0,a637dd2,0,EXP-P3 paso5 dimensionado; nvpmodel=MAXN_SUPER (ID 2); cudnn.allow_tf32=True cudnn.benchmark=False matmul.allow_tf32=False
