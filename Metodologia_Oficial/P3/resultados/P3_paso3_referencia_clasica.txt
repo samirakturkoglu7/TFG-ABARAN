@@ -1,0 +1,31 @@
+[EXP-P3-paso3-v1] ===== 1. Ajuste del suavizado W en VALIDACIÓN =====
+W=  1  MSE=3.301236e-02  mejora SNR=3.222 dB
+W=  3  MSE=2.527802e-02  mejora SNR=4.239 dB
+W=  5  MSE=2.310166e-02  mejora SNR=4.562 dB
+W=  9  MSE=2.145886e-02  mejora SNR=4.824 dB
+W= 17  MSE=2.039438e-02  mejora SNR=5.003 dB
+W= 33  MSE=1.982681e-02  mejora SNR=5.089 dB
+W= 65  MSE=1.994608e-02  mejora SNR=5.022 dB
+W elegido (mínimo MSE en val): 33
+[EXP-P3-paso3-v1] ===== 2. Evaluación en TEST =====
+modelo | snr_grupo | n | mse_media | psnr_media_db | snr_entrada_db | snr_salida_db | mejora_snr_media_db | mejora_snr_std_db
+identidad | todos | 5000 | 8.719810e-02 | 16.2237 | 10.0047 | 10.0047 | 0.0000 | 0.0000
+identidad | 0 | 1000 | 2.503155e-01 | 6.2554 | -0.0020 | -0.0020 | 0.0000 | 0.0000
+identidad | 5 | 1000 | 1.199450e-01 | 11.2107 | 5.0108 | 5.0108 | 0.0000 | 0.0000
+identidad | 10 | 1000 | 4.547768e-02 | 16.1986 | 10.0006 | 10.0006 | 0.0000 | 0.0000
+identidad | 15 | 1000 | 1.530802e-02 | 21.2357 | 15.0068 | 15.0068 | 0.0000 | 0.0000
+identidad | 20 | 1000 | 4.944209e-03 | 26.2181 | 20.0075 | 20.0075 | 0.0000 | 0.0000
+clasico | todos | 5000 | 2.201693e-02 | 21.3590 | 10.0047 | 15.1400 | 5.1353 | 0.9827
+clasico | 0 | 1000 | 5.525164e-02 | 12.8348 | -0.0020 | 6.5775 | 6.5795 | 0.3753
+clasico | 5 | 1000 | 3.305919e-02 | 16.8226 | 5.0108 | 10.6227 | 5.6119 | 0.3445
+clasico | 10 | 1000 | 1.435983e-02 | 21.2150 | 10.0006 | 15.0170 | 5.0164 | 0.2868
+clasico | 15 | 1000 | 5.401282e-03 | 25.7711 | 15.0068 | 19.5422 | 4.5354 | 0.3133
+clasico | 20 | 1000 | 2.012722e-03 | 30.1512 | 20.0075 | 23.9406 | 3.9331 | 0.5065
+clasico_oraculo | todos | 5000 | 2.278821e-02 | 21.2792 | 10.0047 | 15.0603 | 5.0555 | 0.8939
+clasico_oraculo | 0 | 1000 | 5.779139e-02 | 12.6334 | -0.0020 | 6.3761 | 6.3781 | 0.2800
+clasico_oraculo | 5 | 1000 | 3.419972e-02 | 16.6704 | 5.0108 | 10.4705 | 5.4597 | 0.2676
+clasico_oraculo | 10 | 1000 | 1.453589e-02 | 21.1604 | 10.0006 | 14.9624 | 4.9617 | 0.2489
+clasico_oraculo | 15 | 1000 | 5.407667e-03 | 25.7664 | 15.0068 | 19.5375 | 4.5307 | 0.3166
+clasico_oraculo | 20 | 1000 | 2.006372e-03 | 30.1655 | 20.0075 | 23.9550 | 3.9475 | 0.5090
+calidad.csv: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/modelos/calidad.csv
+[EXP-P3-paso3-v1] OK (W=33, F_RUIDO=0.2)
