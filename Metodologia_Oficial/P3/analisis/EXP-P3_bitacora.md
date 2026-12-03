@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso2-v1 -->
+<!-- Marcador de versión: EXP-P3-paso3-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -102,14 +102,36 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Scripts: `P3/generar_datos.py` (genera los .npy, `datos/hashes.txt` y `datos/metadatos.json`) y `P3/verificar_datos.py` (hashes, formas, SNR medido frente a nominal, potencias, banda ocupada, figuras).
 - Detalle de implementación: generación en bloques de 2000 ejemplos con un único generador PCG64 por partición. El tamaño de bloque es una constante del diseño, porque cambiarlo cambia los datos.
 - Prueba en el entorno de desarrollo (x86, numpy 2.5.3, N reducido; NO son los datos oficiales): verificación correcta, desviación típica del error de SNR por ejemplo ≈ 0,13-0,15 dB (coincide con la estimación de 0,14 dB de D35), 99,98 % de la potencia limpia dentro de la banda ocupada, dos ejecuciones con hashes idénticos.
-- Resultados en la Jetson: pendientes.
+- Resultados en la Jetson (`P3/resultados/P3_paso2_generacion.txt`, `P3_paso2_verificacion.txt`, `P3_paso2_verificacion_snr.csv`):
+  - [V] 15 ficheros, 822,8 MB, generación 18,1 s (la placa estaba en 7W; el perfil no influye en los datos).
+  - [V] Los 15 hashes son correctos con verificar_datos.py y con `sha256sum -c`. Regenerar en una carpeta temporal da hashes idénticos: REPRODUCIBLE.
+  - [V] SNR medido frente a nominal: desviación máxima de la media de un grupo = 0,0108 dB (test 5 dB), muy por debajo de ±0,2 dB. Desviación típica por ejemplo 0,133-0,138 dB; un 13-15 % de ejemplos sueltos supera 0,2 dB, como se preveía en D35.
+  - [V] Entrada normalizada con potencia 1,000000. Potencia limpia sin normalizar: media 0,99-1,01, p5 ≈ 0,19-0,20, p95 ≈ 2,46-2,52 (desvanecimiento Rayleigh).
+  - [V] El 99,982 % de la potencia limpia está en |f| <= 0,16875·fs, que es el 33,7 % de la banda.
+  - Criterio de aceptación "SNR medido = nominal (±0,2 dB)": CUMPLIDO.
+
+---
+
+## Paso 3 de 9 — Referencia clásica
+
+### D45. Métricas de calidad (comunes a P3-P8, en `P3/calidad.py`)
+- Todas se calculan por ejemplo, en el dominio normalizado, y después se resumen con media y desviación típica. Global = los 5000 ejemplos de test; además, una fila por grupo de SNR.
+- MSE: por valor real (I o Q), sobre los 2048 valores de la ventana.
+- SNR de salida = 10·log10(P_limpia / mean|salida − limpia|²). Mejora de SNR = SNR de salida − SNR de entrada.
+- PSNR = 10·log10(max|limpia|² / mean|salida − limpia|²), con el pico del módulo complejo de la propia ventana. Es igual a SNR de salida + PAPR de la ventana: no aporta información independiente y se mantiene solo porque lo pide el enunciado y lo usa la literatura de referencia. La métrica principal es la mejora de SNR.
+- `modelos/calidad.csv`: columnas fijas (`calidad.COLUMNAS_CALIDAD`). Reescribir un modelo sustituye sus filas en lugar de duplicarlas.
+
+### D46. Referencia clásica: Wiener ciego en frecuencia
+- Elegido frente al umbral en frecuencia porque el Wiener es el estimador lineal de mínimo MSE. El umbral (pasa-banda ideal) es un caso particular suyo: fuera de la banda, el Wiener ya anula la señal.
+- "Ciego": por ejemplo y usando solo la entrada ruidosa, igual que la red. El ruido se estima con la potencia fuera de banda (|f| > 0,20·fs) y la señal restando ese ruido al espectro de la entrada suavizado con W bins. W se elige en val.
+- Se añaden dos filas de contexto: `identidad` (sin filtrar) y `clasico_oraculo` (Wiener con el SNR verdadero y el espectro medio de train; usa información que la red no tiene).
+- Prueba en x86 con datos reducidos (no oficiales): W = 33; mejora de SNR del ciego 5,1 dB en conjunto (6,6 dB a 0 dB, 3,9 dB a 20 dB). El ciego empata o supera ligeramente al oráculo [I: el ciego se adapta al espectro del canal de cada ejemplo y el oráculo solo conoce el espectro medio].
 
 ---
 
 ## Pendientes
-- [ ] Resultados del Paso 2 en la Jetson (verificación y reproducibilidad).
+- [ ] Resultados del Paso 3 en la Jetson.
 - [ ] API completa de `medir.py`: adjuntar medir.py y medicion/README.md antes del Paso 5.
 - [ ] Procedimiento de P2 para pasar a multi-user.target y volver (README de medicion o informe P2).
 - [ ] Temperatura ambiente: registrarla en cada sesión de medida (A3).
-- [ ] Definición exacta de PSNR para señal compleja (Paso 3).
 - [ ] Instalación segura de onnx/onnxruntime (Paso 8).

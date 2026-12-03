@@ -1,0 +1,37 @@
+# Marcador de versión: EXP-P3-paso3-v1
+# EXP-P3 · Paso 3 de 9 · Referencia clásica (filtro de Wiener) en val y test
+# No modifica el sistema. Solo lee datos/ y escribe modelos/calidad.csv y P3/resultados/.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (la bitácora sustituye a la anterior)
+mv ~/Descargas/calidad.py ~/Descargas/referencia_clasica.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso3_referencia_clasica.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso3-v1" Metodologia_Oficial/P3/calidad.py && grep -q "EXP-P3-paso3-v1" Metodologia_Oficial/P3/referencia_clasica.py && grep -q "EXP-P3-paso3-v1" Metodologia_Oficial/P3/analisis/EXP-P3_bitacora.md && grep -q "EXP-P3-paso3-v1" Metodologia_Oficial/P3/comandos/P3_paso3_referencia_clasica.txt && echo "OK marcadores"
+
+# 4. Prueba en el PC con datos reducidos en carpeta temporal (NO oficiales; si falla, PARA)
+T=$(mktemp -d) && python3 Metodologia_Oficial/P3/generar_datos.py --n-train 500 --n-val 200 --n-test-por-snr 40 --dir-salida "$T/d" > /dev/null && python3 Metodologia_Oficial/P3/referencia_clasica.py --dir-datos "$T/d" --calidad "$T/calidad.csv" --dir-resultados "$T/r" | tail -2
+
+# 5. Subir al repo
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3 paso 3: métricas comunes y referencia clásica (Wiener)" && git push
+
+# ======================= PARTE B — JETSON =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcadores de versión (si falla, PARA)
+grep -q "EXP-P3-paso3-v1" Metodologia_Oficial/P3/calidad.py && grep -q "EXP-P3-paso3-v1" Metodologia_Oficial/P3/referencia_clasica.py && echo "OK marcadores"
+
+# 3. Comprobar que los datos son los del Paso 2 antes de usarlos (si falla, PARA)
+(cd Metodologia_Oficial/datos && sha256sum -c --quiet hashes.txt) && echo "OK datos"
+
+# 4. Ajustar W en val, evaluar en test y escribir modelos/calidad.csv
+python3 Metodologia_Oficial/P3/referencia_clasica.py 2>&1 | tee Metodologia_Oficial/P3/resultados/P3_paso3_referencia_clasica.txt
+
+# 5. Subir resultados
+git add Metodologia_Oficial/modelos/calidad.csv Metodologia_Oficial/P3/resultados && git commit -m "EXP-P3 paso 3: calidad de la referencia clásica en test" && git push
