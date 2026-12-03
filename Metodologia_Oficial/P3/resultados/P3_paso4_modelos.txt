@@ -1,0 +1,22 @@
+[EXP-P3-paso4-v1] torch 2.5.0a0+872d972e41.nv24.08, dispositivo cuda
+arquitectura: profundidad=4, kernel=5, longitud=1024
+forma unet16 batch 1: entrada (1, 2, 1024) -> salida (1, 2, 1024) OK
+forma unet16 batch 32: entrada (32, 2, 1024) -> salida (32, 2, 1024) OK
+residual con cabeza a cero: max|salida - entrada| = 0.000e+00 OK
+unet8: mapas [(3, 8, 1024), (3, 16, 512), (3, 32, 256), (3, 64, 128), (3, 128, 64)]
+unet8: atención [(3, 1024), (3, 512), (3, 256), (3, 128), (3, 64)], norma L2 media [1.0, 1.0, 1.0, 1.0, 1.0]
+unet8: hooks restantes tras el with = 0 OK
+unet32: mapas [(3, 32, 1024), (3, 64, 512), (3, 128, 256), (3, 256, 128), (3, 512, 64)]
+unet32: atención [(3, 1024), (3, 512), (3, 256), (3, 128), (3, 64)], norma L2 media [1.0, 1.0, 1.0, 1.0, 1.0]
+unet32: hooks restantes tras el with = 0 OK
+longitudes de mapas iguales entre anchos: OK
+identidad: igual a la entrada y en memoria distinta: OK
+ancho | parametros | MB_fp32 | MACs_batch1 (M)
+    4 |      67566 |    0.27 |        8.0
+    8 |     268570 |    1.07 |       31.9
+   16 |    1070898 |    4.28 |      127.3
+   32 |    4276834 |   17.11 |      509.0
+   64 |   17093826 |   68.38 |     2035.0
+   96 |   38450978 |  153.80 |     4578.2
+identidad | 0 | 0.00 | 0.0
+[EXP-P3-paso4-v1] PRUEBA OK
