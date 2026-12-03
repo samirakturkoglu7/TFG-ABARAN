@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 EXP-P3 · Paso 6 · Entrenamiento de la UNet1D (teacher, students sin KD, KD de respuesta y AKD).
-Marcador de versión: EXP-P3-paso6-v1
+Marcador de versión: EXP-P3-paso6-v2
 
 Un proceso = un entrenamiento (un modelo, un tipo de KD, una semilla):
     python3 Metodologia_Oficial/P3/entrenar.py --ancho 64 --kd no   --seed 1                  # teacher
@@ -14,8 +14,11 @@ Nombres (A9): kd = no | resp | akd. Run: unet<ancho>_<kd>[_a<alfa>|_b<beta>]_s<s
 Salidas: modelos/<run>.pth (mejores pesos en val), modelos/<run>.last.pt (para --reanudar; no se versiona),
          P3/resultados/entrenamiento/<run>.csv (curvas por época) y <run>.json (resumen y tiempo de reloj real).
 
-Este fichero NO mide con medir.py: entrena y registra el tiempo de reloj real de cada época (A4). La rodaja medida
-con el protocolo D20 se añadirá con la misma clase Entrenador (la época usa el patrón `with etapa(...)`).
+v2 (D60): con KD, las salidas (resp) o los mapas de atención normalizados (akd) del teacher se PRECALCULAN una vez
+sobre el conjunto de train (fijo; el teacher está congelado y en eval, así que es equivalente a calcularlas en cada
+paso) y se sirven desde RAM. --teacher-vivo desactiva la caché (teacher calculado en cada paso, que es el coste real
+del KD y lo que usa rebanadas.py para medir). Este fichero NO mide con medir.py: registra el tiempo de reloj real
+de cada época (A4). La rebanada medida con el protocolo D20 está en P3/rebanadas.py y usa la misma clase Entrenador.
 """
 import argparse
 import contextlib
@@ -37,7 +40,7 @@ DIR_BASE = DIR_P3.parent                      # Metodologia_Oficial/
 sys.path.insert(0, str(DIR_P3))
 import modelos  # noqa: E402
 
-VERSION = "EXP-P3-paso6-v1"
+VERSION = "EXP-P3-paso6-v2"
 
 # ---- Configuración FIJA de carga de datos (D56). Es la misma que se usará en P8 ----
 NUM_WORKERS = 2
@@ -62,13 +65,14 @@ class DatosEnRam(Dataset):
     def __init__(self, ruidosa, limpia):
         self.x = torch.from_numpy(ruidosa)
         self.y = torch.from_numpy(limpia)
+        self.extras = ()                           # tensores (N, ...) servidos junto al lote (caché del teacher)
 
     def __len__(self):
         return self.x.shape[0]
 
     def __getitem__(self, idx):
         idx = torch.as_tensor(idx, dtype=torch.long)
-        return self.x[idx], self.y[idx]
+        return (self.x[idx], self.y[idx]) + tuple(e[idx] for e in self.extras)
 
 
 class LotesAleatorios(Sampler):
@@ -122,6 +126,41 @@ def perdida_atencion(mapas_s, mapas_t):
     return total
 
 
+def perdida_atencion_cache(mapas_s, mapas_t_norm):
+    """Igual que perdida_atencion, pero los mapas del teacher ya vienen normalizados (precalculados)."""
+    total = 0.0
+    for fs, a_t in zip(mapas_s, mapas_t_norm):
+        total = total + ((modelos.mapa_atencion(fs) - a_t) ** 2).sum(dim=1).mean()
+    return total
+
+
+@torch.no_grad()
+def precalcular_teacher(teacher, x, kd, dev, lote=250):
+    """Salidas del teacher (kd=resp: una tupla con (N,2,L)) o mapas de atención normalizados por nivel (kd=akd: una
+    tupla de 5 tensores (N,L_i)) sobre TODO el conjunto de train, en el mismo orden. Devuelve tensores en CPU."""
+    teacher.eval()
+    n = x.shape[0]
+    salidas, niveles = [], None
+    ext = modelos.ExtractorMapas(teacher) if kd == "akd" else None
+    with (ext if ext is not None else contextlib.nullcontext()):
+        for i in range(0, n, lote):
+            xb = x[i:i + lote].to(dev)
+            if ext is not None:
+                ext.mapas = []
+            out = teacher(xb)
+            if kd == "resp":
+                salidas.append(out.cpu())
+            else:
+                m = [modelos.mapa_atencion(f).cpu() for f in ext.mapas]
+                if niveles is None:
+                    niveles = [[] for _ in m]
+                for lista, a in zip(niveles, m):
+                    lista.append(a)
+    if kd == "resp":
+        return (torch.cat(salidas),)
+    return tuple(torch.cat(lista) for lista in niveles)
+
+
 # =============================================================================
 # Entrenador
 # =============================================================================
@@ -132,6 +171,13 @@ class Entrenador:
 
     def __init__(self, args, dev, ds_train, xv, yv, teacher=None):
         self.args, self.dev, self.kd = args, dev, args.kd
+        self.cache_teacher, self.t_precalculo_s = False, 0.0
+        ds_train.extras = ()
+        if teacher is not None and not args.teacher_vivo:        # D60: teacher precalculado, no se calcula en el bucle
+            t0 = time.monotonic()
+            ds_train.extras = precalcular_teacher(teacher, ds_train.x, args.kd, dev)
+            self.t_precalculo_s = time.monotonic() - t0
+            self.cache_teacher, teacher = True, None             # libera el teacher (y sus hooks) de la GPU
         torch.manual_seed(args.seed)
         self.modelo = modelos.crear_modelo(f"unet{args.ancho}").to(dev)
         self.opt = torch.optim.Adam(self.modelo.parameters(), lr=args.lr)
@@ -145,7 +191,9 @@ class Entrenador:
         self.ext_s = self.ext_t = None
         if self.kd == "akd":
             self.ext_s = modelos.ExtractorMapas(self.modelo)
-            self.ext_t = modelos.ExtractorMapas(self.teacher)
+            if self.teacher is not None:
+                self.ext_t = modelos.ExtractorMapas(self.teacher)
+        self._k_lotes = 0
 
     @torch.no_grad()
     def validar(self, lote=250):
@@ -160,49 +208,86 @@ class Entrenador:
             tot += F.mse_loss(self.modelo(x), y, reduction="sum")
         return (tot / self.xv[:n].numel()).item()
 
+    def _hooks(self):
+        """Hooks de AKD activos solo durante el entrenamiento (no en la validación)."""
+        pila = contextlib.ExitStack()
+        for ext in (self.ext_s, self.ext_t):
+            if ext is not None:
+                pila.enter_context(ext)
+        return pila
+
+    def _paso(self, it, st):
+        """UN paso de optimización con el patrón de etapas canónicas. Devuelve [loss, mse, extra] (detached, en GPU)."""
+        dev, kd, a = self.dev, self.kd, self.args
+        with st("carga_datos"):
+            lote = next(it)
+            x, y = lote[0].to(dev, non_blocking=True), lote[1].to(dev, non_blocking=True)
+            ext = [t.to(dev, non_blocking=True) for t in lote[2:]]       # caché del teacher (vacío si no hay)
+        t_out = None
+        if self.teacher is not None:                                     # teacher en vivo
+            with st("forward_teacher"):
+                with torch.no_grad():
+                    if self.ext_t is not None:
+                        self.ext_t.mapas = []
+                    t_out = self.teacher(x)
+        elif ext and kd == "resp":
+            t_out = ext[0]
+        with st("forward"):
+            if self.ext_s is not None:
+                self.ext_s.mapas = []
+            out = self.modelo(x)
+            mse = F.mse_loss(out, y)
+            if kd == "resp":
+                extra = F.mse_loss(out, t_out)
+                loss = (1.0 - a.alfa) * mse + a.alfa * extra
+            elif kd == "akd":
+                if self.ext_t is not None:
+                    extra = perdida_atencion(self.ext_s.mapas, self.ext_t.mapas)
+                else:
+                    extra = perdida_atencion_cache(self.ext_s.mapas, ext)
+                loss = mse + a.beta * extra
+            else:
+                extra, loss = self.cero, mse
+        with st("backward"):
+            self.opt.zero_grad(set_to_none=True)
+            loss.backward()
+        with st("optim_step"):
+            self.opt.step()
+        return torch.stack([loss.detach(), mse.detach(), extra.detach()])
+
+    def _lotes_infinitos(self):
+        """Lotes de varias épocas seguidas (para las rebanadas medidas). Usa épocas de orden >= 10**6, que no se
+        usan en el entrenamiento real."""
+        while True:
+            self._k_lotes += 1
+            self.sampler.set_epoch(10 ** 6 + self._k_lotes)
+            yield from iter(self.loader)
+
+    def pasos(self, n, et=None):
+        """n pasos de entrenamiento (cambia el modelo y el optimizador: úsalo sobre un Entrenador desechable).
+        Hace el mismo trabajo con y sin cronómetro `et` (D20)."""
+        nada = contextlib.nullcontext()
+        st = (lambda nombre: et.etapa(nombre)) if et is not None else (lambda nombre: nada)
+        self.modelo.train()
+        acum = torch.zeros(3, device=self.dev)
+        it = self._lotes_infinitos()
+        with self._hooks():
+            for _ in range(n):
+                acum += self._paso(it, st)
+        return acum
+
     def epoca(self, e, et=None):
         """Una época. Devuelve dict con pérdidas medias de train, MSE de val y tiempos de reloj real (s)."""
-        dev, kd, a = self.dev, self.kd, self.args
         nada = contextlib.nullcontext()
         st = (lambda n: et.etapa(n)) if et is not None else (lambda n: nada)
         self.sampler.set_epoch(e)
         it = iter(self.loader)
         self.modelo.train()
-        acum = torch.zeros(3, device=dev)
+        acum = torch.zeros(3, device=self.dev)
         t0 = time.monotonic()
-        with contextlib.ExitStack() as pila:
-            if kd == "akd":                                  # hooks solo durante el entrenamiento (no en la validación)
-                pila.enter_context(self.ext_s)
-                pila.enter_context(self.ext_t)
+        with self._hooks():
             for _ in range(self.n_pasos):
-                with st("carga_datos"):
-                    x, y = next(it)
-                    x, y = x.to(dev, non_blocking=True), y.to(dev, non_blocking=True)
-                if self.teacher is not None:
-                    with st("forward_teacher"):
-                        with torch.no_grad():
-                            if self.ext_t is not None:
-                                self.ext_t.mapas = []
-                            t_out = self.teacher(x)
-                with st("forward"):
-                    if self.ext_s is not None:
-                        self.ext_s.mapas = []
-                    out = self.modelo(x)
-                    mse = F.mse_loss(out, y)
-                    if kd == "resp":
-                        extra = F.mse_loss(out, t_out)
-                        loss = (1.0 - a.alfa) * mse + a.alfa * extra
-                    elif kd == "akd":
-                        extra = perdida_atencion(self.ext_s.mapas, self.ext_t.mapas)
-                        loss = mse + a.beta * extra
-                    else:
-                        extra, loss = self.cero, mse
-                with st("backward"):
-                    self.opt.zero_grad(set_to_none=True)
-                    loss.backward()
-                with st("optim_step"):
-                    self.opt.step()
-                acum += torch.stack([loss.detach(), mse.detach(), extra.detach()])   # sin sincronizar por paso
+                acum += self._paso(it, st)                      # sin sincronizar por paso
         med = (acum / self.n_pasos).tolist()                  # .tolist() sincroniza: fin del entrenamiento de la época
         t_train = time.monotonic() - t0
         with st("validacion"):
@@ -259,14 +344,14 @@ def git_commit():
 
 
 def cargar_teacher(args, dev):
-    """Teacher congelado y en eval(). Con --prueba y sin --teacher: aleatorio (solo sirve para estimar el coste)."""
+    """Teacher congelado y en eval(). Con --prueba o --teacher-aleatorio y sin --teacher: aleatorio (solo estima/mide coste)."""
     t = modelos.crear_modelo(f"unet{args.ancho_teacher}").to(dev)
     if args.teacher:
         t.load_state_dict(torch.load(args.teacher, map_location=dev, weights_only=True))
-    elif args.prueba:
+    elif args.prueba or args.teacher_aleatorio:
         torch.manual_seed(999)
         t = modelos.crear_modelo(f"unet{args.ancho_teacher}").to(dev)
-        print(f"AVISO: --prueba sin --teacher: teacher ALEATORIO de ancho {args.ancho_teacher} (solo para estimar tiempo).")
+        print(f"AVISO: teacher ALEATORIO de ancho {args.ancho_teacher} (solo para estimar tiempo o medir coste).")
     else:
         raise SystemExit("ERROR: con --kd resp|akd hace falta --teacher <ruta .pth> (salvo con --prueba).")
     t.eval()
@@ -298,6 +383,9 @@ def entrenar(args):
     ent = Entrenador(args, dev, ds, xv, yv, teacher)
     print(f"parámetros del modelo: {modelos.contar_parametros(ent.modelo)} · pasos por época: {ent.n_pasos} "
           f"· muestras de train: {len(ds)} · val: {xv.shape[0]}")
+    if args.kd != "no":
+        print("teacher: " + (f"PRECALCULADO en {ent.t_precalculo_s:.1f} s (caché en RAM)" if ent.cache_teacher
+                             else "en vivo (se calcula en cada paso)"), flush=True)
 
     hist, mejor, mejor_ep, sin_mejora, seg_previos, e0 = [], float("inf"), 0, 0, 0.0, 1
     if args.reanudar and ruta_last.is_file():
@@ -314,6 +402,9 @@ def entrenar(args):
     emax = 1 if args.prueba else args.epocas_max
     t_ini = time.monotonic()
     parada = "epocas_max"
+    if sin_mejora >= args.paciencia:                           # checkpoint ya en parada por early stopping
+        e0 = emax + 1
+        parada = f"early_stopping (paciencia {args.paciencia})"
     for e in range(e0, emax + 1):
         r = ent.epoca(e)
         lr = ent.opt.param_groups[0]["lr"]
@@ -347,6 +438,7 @@ def entrenar(args):
                "epocas_hechas": len(hist), "mejor_epoca": mejor_ep, "mejor_mse_val": mejor, "parada": parada,
                "segundos_reloj_total": round(segundos, 1), "segundos_por_epoca_media": round(sum(t_ep) / len(t_ep), 2),
                "pasos_por_epoca": ent.n_pasos, "parametros": modelos.contar_parametros(ent.modelo),
+               "teacher_cache": ent.cache_teacher, "teacher_precalculo_s": round(ent.t_precalculo_s, 1),
                "torch": torch.__version__, "dispositivo": str(dev),
                "cudnn_allow_tf32": torch.backends.cudnn.allow_tf32, "cudnn_benchmark": torch.backends.cudnn.benchmark,
                "num_workers": NUM_WORKERS, "pin_memory": PIN_MEMORY, "git_commit": git_commit(),
@@ -361,7 +453,7 @@ def entrenar(args):
     return 0
 
 
-def main(argv=None):
+def construir_parser():
     ap = argparse.ArgumentParser(description="EXP-P3 paso 6: entrena una UNet1D (teacher / student, con o sin KD).")
     ap.add_argument("--ancho", type=int, required=True, help="ancho base del modelo a entrenar")
     ap.add_argument("--kd", choices=KD_VALORES, default="no", help="no | resp (KD de respuesta) | akd (KD por atención)")
@@ -379,7 +471,13 @@ def main(argv=None):
     ap.add_argument("--dir-datos", default=str(DIR_BASE / "datos"))
     ap.add_argument("--dir-modelos", default=str(DIR_BASE / "modelos"))
     ap.add_argument("--dir-resultados", default=str(DIR_P3 / "resultados" / "entrenamiento"))
-    args = ap.parse_args(argv)
+    ap.add_argument("--teacher-vivo", action="store_true", help="calcula el teacher en cada paso (sin caché; D60)")
+    ap.add_argument("--teacher-aleatorio", action="store_true", help="teacher con pesos aleatorios (solo medir coste)")
+    return ap
+
+
+def main(argv=None):
+    args = construir_parser().parse_args(argv)
     return entrenar(args)
 
 

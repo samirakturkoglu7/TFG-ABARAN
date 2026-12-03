@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso6-v1 -->
+<!-- Marcador de versión: EXP-P3-paso6-v2 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -185,7 +185,7 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 
 ### D53. Qué significa "fp32" en PyTorch (amenaza a la validez, a declarar)
 - Por defecto PyTorch permite TF32 en las convoluciones (`cudnn.allow_tf32=True`) y no en matmul. Si la GPU de la Orin lo usa, el "FP32" de las convoluciones es en realidad TF32 (mantisa de 10 bits). TensorRT también usa TF32 por defecto en Ampere si no se desactiva.
-- Decisión: NO se tocan los flags (comportamiento por defecto = el que tendría un usuario), y se registran en `sesiones.csv` (columna `notas`) y en la salida de cada ejecución. Hay que decir en la memoria "FP32 con TF32 permitido en convoluciones" y mantener los mismos flags en P4-P8. Estado [V] tras la salida de la Jetson: pendiente.
+- Decisión: NO se tocan los flags (comportamiento por defecto = el que tendría un usuario), y se registran en `sesiones.csv` (columna `notas`) y en la salida de cada ejecución. Hay que decir en la memoria "FP32 con TF32 permitido en convoluciones" y mantener los mismos flags en P4-P8. Estado [V] (consola del Paso 5): `cudnn.allow_tf32=True`, `cudnn.benchmark=False`, `matmul.allow_tf32=False`. Que cuDNN llegue a usar tensor cores sigue siendo [I].
 
 ### D54. El criterio "teacher >= 5 x identidad en batch 1" discrimina poco (aviso)
 - La identidad lanza 1 kernel; la UNet lanza [E] del orden de 100 (conv, BatchNorm, ReLU, pool, concatenación...). Con PyTorch eager en la CPU de la Orin, en batch 1 la latencia de una red pequeña está dominada por lanzar esos kernels, no por las operaciones [I]. Si es así, el cociente a la identidad cuenta sobre todo kernels y lo cumplirá cualquier ancho, y los anchos pequeños darán latencias casi iguales en batch 1. La tabla lo confirma o lo desmiente. Si se confirma, la comparación teacher/students se apoya en batch 32, en MACs y en los parámetros, y se declara.
@@ -200,8 +200,10 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - [V] Latencia p50 en ms, batch 1: identidad 0,0933 · ancho 4: 6,211 · 8: 6,355 · 16: 6,608 · 32: 6,837 · 64: 9,461 · 96: 17,835. Batch 32: identidad 0,0932 · 6,233 · 6,407 · 8,867 · 18,590 · 55,730 · 131,935. p95 a menos de ~1,5 % del p50 salvo ancho 8 batch 32 (6,81 frente a 6,41).
 - [V] D54 confirmado: en batch 1 la latencia sube 10 % de ancho 4 a 32 con 63 veces más parámetros; el criterio "teacher >= 5 x identidad" lo cumplen todos (66,6-191,2 x en batch 1) y no discrimina. Régimen limitado por cálculo desde el ancho 64 (batch 1) y el 32 (batch 32): del 64 al 96, MACs x2,25 y latencia x2,37 (batch 32).
 - [I] El suelo de ~6,2 ms depende de la CPU (lanzamiento de kernels desde PyTorch eager). En P8 (menos núcleos o MHz) los modelos pequeños cambiarán sobre todo por la CPU y los grandes por la GPU.
-- [I] Tasa efectiva en batch 32 = 2 x MACs x 32 / latencia: ancho 64: 2,34 TFLOP/s; ancho 96: 2,22. El pico FP32 por núcleos CUDA es 2,09 TFLOP/s (1024 núcleos x 2 x 1,02 GHz; cálculo propio). Supera el pico: la convolución no es FP32 puro; consistente con TF32 (D53) o con algoritmos que hacen menos operaciones que la convolución directa. Se confirma con la línea de flags de la consola (pendiente).
-- Nota: el fichero entregado como P3_paso5_consola.txt era en realidad la salida de la tabla; falta la consola real (flags, perfil, reposo).
+- [I] Tasa efectiva en batch 32 = 2 x MACs x 32 / latencia: ancho 64: 2,34 TFLOP/s; ancho 96: 2,22. El pico FP32 por núcleos CUDA es 2,09 TFLOP/s (1024 núcleos x 2 x 1,02 GHz; cálculo propio). Supera el pico: la convolución no es FP32 puro; consistente con TF32 (D53) o con algoritmos que hacen menos operaciones que la convolución directa. Flags confirmados en la consola real [V] (D53); el uso efectivo de tensor cores sigue siendo [I].
+- Nota: el primer fichero entregado como P3_paso5_consola.txt era la salida de la tabla; la consola real se recibió después.
+- [V] Condiciones de sesión (consola real + `sesiones.csv`): lanzador con perfil `MAXN_SUPER` (ID 2), 6 núcleos a 1728 MHz, GPU a 1020 MHz, 4 TPC, ventilador pwm1=255; resultado VÁLIDO; reposo propio 7,340592 W; `git_sucio=0`, commit `a637dd2`; `TFG_PERFIL=MAXN`.
+- [E] Temperatura ambiente 23,5 °C en `sesiones.csv`: estimación del usuario (23-24 °C), sin termómetro. Declararlo en la memoria.
 
 ### D56. Teacher y students (visto bueno del usuario, A6a, 2026-12-03 13:26)
 - **Teacher: ancho 64** (17 093 826 parámetros; .pth de ~68 MB, versionable). **Students: anchos 4 (67 566) y 16 (1 070 898).** Opción 1 de las 3 presentadas.
@@ -228,13 +230,48 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Run: `unet<ancho>_<kd>[_a<alfa>|_b<beta>]_s<semilla>`. Curvas y resumen en `P3/resultados/entrenamiento/<run>.csv` y `.json` (el enunciado dice `<run_id>.csv`: aquí `run` no es el `run_id` de medir.py, que se genera al medir la rodaja).
 - Tiempo: se registra el tiempo de reloj real de cada época y el total (A4), no se mide con medir.py. La rodaja medida con el protocolo D20 se añadirá en el Paso 6b con la misma clase `Entrenador` (la época ya usa el patrón `with etapa(...)`).
 
+### Resultados oficiales de la prueba de duración del Paso 6a (Jetson, 2026-12-03 ~13:41-13:55; `P3/resultados/P3_paso6_prueba.txt` y `P3_paso6_estado.txt`)
+- [V] Estado: `MAXN_SUPER` (ID 2), `multi-user.target`, 6 núcleos, CPU 1728 MHz, GPU 1020 MHz, RAM disponible 6493 MB. Flags: `cudnn.allow_tf32=True`, `cudnn.benchmark=False`. Batch 64, 625 pasos por época, 40000 muestras de train, 5000 de val.
+- [V] Segundos por época (1 época, con arranque en frío, `entrenar.py` v1, teacher aleatorio ancho 64 EN VIVO en los KD): ancho 4: sin KD 16,8 · resp 76,4 · akd 81,4. Ancho 16: sin KD 35,6 · resp 99,6 · akd 106,9. Ancho 64: sin KD 210,1.
+- [V] El teacher en vivo cuesta ~60-64 s por época (resp menos sin KD: 59,6 s en ancho 4 y 64,0 s en ancho 16): el 78 % del tiempo de un ancho 4 con KD. AKD añade 5-7 s más (hooks).
+- [V, solo 1 época] MSE de val tras la época 1 (sin KD): ancho 4: 0,02757 · ancho 16: 0,01983 · ancho 64: 0,01896. Entre ancho 16 y 64 solo hay un 4,5 % de diferencia. [I] Si se mantiene al converger, el KD en ancho 16 tendrá poco margen; el ancho 4 es donde más se debería notar.
+
+---
+
+## Paso 6b de 9 — Caché del teacher, rebanadas medidas y cola de entrenamientos (visto bueno A6b: 2026-12-03 14:03; el profesor autoriza dejar la Jetson encendida toda la noche)
+
+### D60. Salidas del teacher precalculadas (entrenamiento), teacher en vivo (rebanada medida)
+- El teacher está congelado y en `eval()`, y el conjunto de train es fijo (solo cambia el orden de los lotes): sus salidas (`resp`) o sus mapas de atención normalizados (`akd`, 5 niveles) se calculan UNA vez por teacher y se sirven desde RAM (~650 MB). Ahorra ~60 s por época en cada entrenamiento con KD: las 12 corridas finales bajan de ~12 h a ~4 h [E].
+- [V en CPU] Con un teacher aleatorio ancho 16, la época completa da el MISMO loss, mse, término extra y mse de val con caché y en vivo (diferencia relativa máxima 0,0), tanto en `resp` como en `akd`. En la Jetson (TF32, lotes distintos al calcular) puede haber ruido numérico de ~1e-6 [I].
+- Trade-off: el reloj de entrenamiento ya no incluye el coste del teacher. Por eso la rebanada medida (D61) usa el teacher EN VIVO: el coste de KD que se reporta es el real de un KD sin atajos. El tiempo y la energía del entrenamiento con caché no se miden: la energía total sería una extrapolación.
+- `--teacher-vivo` desactiva la caché. El `.json` de cada run guarda `teacher_cache` y `teacher_precalculo_s`.
+- Emparejado: el estudiante de semilla k usa el teacher de semilla k, de modo que la std entre semillas incluye la varianza del teacher.
+
+### D61. Rebanada medida de entrenamiento (D20) — qué se mide y cómo se rellenan las columnas
+- Script `P3/rebanadas.py`, dentro del lanzador (`p2_lanzar.sh MAXN`), exige temperatura ambiente. 7 configuraciones (w64 sin KD; w4 y w16 x no/resp/akd) x 3 semillas = 21 rebanadas. Reanudable.
+- Una rebanada = `n` pasos de entrenamiento reales (misma clase `Entrenador`, mismo DataLoader: 2 workers, pin_memory, persistentes) sobre un modelo recién inicializado y desechable. No toca `modelos/` ni el entrenamiento real. `n` se calibra (20 pasos de calentamiento y 30 cronometrados) para que la ventana dure ~15 s (mínimo exigido: 10 s; margen del 50 %).
+- Teacher de KD: pesos ALEATORIOS ancho 64, en vivo. [I] El tiempo por paso no depende de los valores; la potencia podría depender algo de ellos.
+- `medir_entrenamiento`: calentamiento >= 3 s con la GPU cargada, pasada 1 con `Etapas` (`sync_cada=1`, fuera de la ventana de energía) y pasada 2 sin cronometrar dentro de la ventana, tras `esperar_enfriamiento` (<= 50 °C).
+- `mediciones.csv`: `fase=train`, `runtime=pytorch`, `precision=fp32`, `modelo=unet<ancho>`, `tamano_bc=<ancho>`, `kd=no|resp|akd`, `batch=64`, `seed` y `repeticion` = semilla (el `run_id` no incluye la semilla; si no, las 3 semillas chocarían), `n_iter` = pasos, `lat_media_ms` = ms por PASO (no por muestra), `throughput_mps` = muestras/s, `energia_muestra_mj` y `energia_neta_muestra_mj` = mJ por muestra procesada, `cuda_max_alloc_mb` = pico de GPU.
+- `etapas.csv`: `carga_datos`, `forward`, `forward_teacher` (solo con KD), `backward`, `optim_step`, `total_extremo_a_extremo` (pasada 1) y `validacion` (1 pasada de val de 5000 muestras, media de 3; `n=3`, `porcentaje_total` vacío). Control: suma de etapas frente al total (límite +-5 %; [V en CPU] -0,5 % y -0,03 %). La consola imprime también el coste de medir (tiempo pasada 1 / tiempo pasada 2).
+- Límites: la validación y el guardado de checkpoints no están en la ventana de energía; energía total por entrenamiento = mJ/muestra x muestras vistas (épocas x 40000) [E]. Las rebanadas se miden ANTES de lanzar la cola, con el usuario presente y la temperatura ambiente conocida (23,5 °C [E]). No se miden de noche.
+
+### D62. Cola de entrenamientos y barrido de alfa y beta
+- `P3/cola.py` ejecuta secuencialmente procesos `entrenar.py --reanudar` (un fallo o la falta del teacher se anotan y se sigue). Orden de la noche: estudiantes sin KD (w4 y w16, 3 semillas), teacher w64 semilla 1, barrido (w4, semilla 1, teacher semilla 1), teacher w64 semillas 2 y 3. Tiempos máximos [E], con 40 épocas: 1,75 h + 2,3 h + 1,4 h + 4,7 h = 10,1 h (más ~0,7 h de rebanadas). Con early stopping probablemente menos [I].
+- Barrido provisional: KD de respuesta alfa en {0,3, 0,5, 0,7}; AKD beta en {0,03, 0,1, 0,3} (beta < 1, D58). Selección: menor MSE de val, regla fijada antes de ver resultados. Limitaciones: una sola semilla y solo ancho 4; el alfa y el beta elegidos se aplican también al ancho 16 (suposición). Si las diferencias entre configuraciones son menores que la std entre semillas, no se presentará un ganador.
+- Mañana: `cola.py --fase kd_final --alfa A --beta B` (12 KD: w4 y w16 x resp/akd x 3 semillas, ~4,2 h [E]) y Paso 7.
+- Los `.pth` de los 3 teachers pesan ~68 MB cada uno (< 100 MB de GitHub, pero > 50 MB: aviso al subir). No se hace `git add` de `modelos/unet64_*` hasta decidirlo.
+
+### D63. Operación desatendida
+- Lanzar con `setsid nohup` (no hay tmux; D42). La cola no espera enfriamiento: el entrenamiento real no se mide en energía. La temperatura de la GPU/CPU queda registrada al inicio de cada trabajo cuando `medir.py` la puede leer. El .log de cada entrenamiento no se versiona (D43).
+- Si el proceso se corta (apagón, reinicio), relanzar el mismo comando de la cola: salta lo terminado y reanuda el entrenamiento en curso desde el último checkpoint.
+
 ---
 
 ## Pendientes
-- [ ] Consola real del Paso 5 (flags de PyTorch, D53) y sesiones.csv (temperatura ambiente registrada).
-- [ ] Prueba de duración del Paso 6a en la Jetson (salida de P3_paso6_prueba.txt); con ella, estimación de duración y propuesta de rodaja (A6b).
-- [ ] Respuesta del profesor sobre el lanzamiento nocturno y horas de Jetson disponibles.
-- [ ] Barrido de alfa y beta (<= 6 configuraciones, en val, con teacher real).
-- [ ] Decidir cache de salidas del teacher, semillas del teacher y límite de épocas con las duraciones medidas.
-- [ ] Temperatura ambiente: la pide dimensionado.py (aborta sin ella). Registrarla en cada sesión (A3).
-- [ ] Instalación segura de onnx/onnxruntime (Paso 8).
+- [ ] Probar `entrenar.py` v2, `rebanadas.py` y `cola.py` en la Jetson (prueba corta, B2 del Paso 6b).
+- [ ] Rebanadas medidas (21) en la Jetson, con 23,5 °C [E] y antes de lanzar la cola.
+- [ ] Lanzar la cola nocturna; mañana: revisar resumen (`cola.py --fase resumen`), elegir alfa y beta con la regla de D62, lanzar `kd_final`.
+- [ ] Decidir si se versionan los `.pth` del teacher (68 MB cada uno).
+- [ ] Paso 7 (evaluación en test), Paso 8 (ONNX; instalar onnx/onnxruntime fijando numpy==1.26.4), Paso 9 (figuras).
+- [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, y que la energía del entrenamiento es una extrapolación desde rebanadas.
