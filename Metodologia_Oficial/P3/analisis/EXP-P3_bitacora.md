@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso6-v2 -->
+<!-- Marcador de versión: EXP-P3-paso6-v3 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -266,12 +266,76 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Lanzar con `setsid nohup` (no hay tmux; D42). La cola no espera enfriamiento: el entrenamiento real no se mide en energía. La temperatura de la GPU/CPU queda registrada al inicio de cada trabajo cuando `medir.py` la puede leer. El .log de cada entrenamiento no se versiona (D43).
 - Si el proceso se corta (apagón, reinicio), relanzar el mismo comando de la cola: salta lo terminado y reanuda el entrenamiento en curso desde el último checkpoint.
 
+### Resultados oficiales del Paso 6b (Jetson, 2026-12-03; `P3/resultados/P3_paso6b_prueba_cache.txt`, `P3_paso6b_prueba_etapas.txt`, `P3_paso6b_rebanadas.txt`)
+- [V] Caché del teacher (teacher aleatorio ancho 64): se calcula en 60,6 s (resp) y 63,3 s (akd). Época de un ancho 4 con caché: resp 15,6 s (con teacher en vivo eran 76,4 s) y akd 20,5 s (81,4 s).
+- [V] Prueba de etapas (`--seco`): ancho 4 sin KD: carga 1,7 %, forward 37,9 %, backward 50,4 %, optim_step 8,4 %; suma de etapas -1,69 % frente al total. Ancho 4 akd: forward_teacher 73,9 %; suma -0,38 %.
+- [V] Rebanadas: 21 de 21 OK, ninguna inválida. Sesión: perfil `MAXN` VÁLIDO (MAXN_SUPER ID 2), reposo propio 7,340592 W, T ambiente 23,5 °C [E] (estimación del usuario). Ventana 14,3-15,1 s en todas (mínimo 10 s). Duración total ~30 min (14:35-15:05). Suma de etapas entre -0,1 % y -1,6 % (límite ±5 %). Coste de medir (pasada 1 / pasada 2): x1,01 a x1,17.
+- [V] ms por paso / muestras por s / mJ por muestra (neta) / potencia media (media de 3 semillas; las semillas difieren menos de un 1 %):
+  - ancho 64 sin KD: 320,6 / 200 / 114,3 (77,6) / 22,8 W; CUDA max 1154 MB.
+  - ancho 4: sin KD 22,8 / 2800 / 5,39 (2,76) / 15,1 W · resp 120,2 / 533 / 40,7 (26,9) / 21,7 W · akd 127,3 / 503 / 42,8 (28,2) / 21,5 W; CUDA max 122 / 246 / 267 MB.
+  - ancho 16: sin KD 54,1 / 1182 / 17,5 (11,3) / 20,7 W · resp 156,6 / 409 / 53,4 (35,5) / 21,8 W · akd 167,6 / 382 / 56,9 (37,7) / 21,7 W; CUDA max 290 / 290 / 421 MB.
+  - Validación (1 pasada de 5000 muestras): ancho 4 0,43 s · ancho 16 1,22 s · ancho 64 7,6 s.
+- [V] Con teacher en vivo, entrenar un ancho 4 con KD cuesta ~7,5 x más energía por muestra que sin KD (resp 40,7 frente a 5,39 mJ). En ancho 16, ~3 x. Es el coste de KD sin el atajo de la caché (D60).
+- [V] Consistencia: ancho 64: 320,6 ms x 625 pasos + 7,6 s de validación = ~208 s por época, igual que los 210 s de la prueba de duración del Paso 6a.
+- [I] El ancho 4 sin KD (22,8 ms por paso) está limitado por lanzamiento de kernels de la CPU (como en D54), y por eso su potencia media es la más baja (15,1 W).
+- Aviso: la temperatura inicial de las rebanadas fue 49,3-50,0 °C (el protocolo exige <= 50 °C): cumple, pero en el límite, y es similar entre configuraciones. Temperatura máxima 51,2-56,4 °C. En el dimensionado (Paso 5) la inicial era 42,1-49,3 °C: no es la misma condición térmica de partida.
+- [V] Cola de la noche lanzada a las ~15:15 (`cola.py --fase noche`, 15 trabajos). El trabajo 1 empezó y el proceso estaba vivo (PID 15323); lecturas térmicas de algunas zonas no disponibles en B12, sin consecuencias; temperatura máxima leída ~51,7 °C.
+
+### Resultados oficiales de la cola nocturna (Jetson, lanzada 2026-12-03 ~15:15; `P3/resultados/P3_paso6_resumen.csv` y `P3/resultados/entrenamiento/*.json`)
+- [V] Los 15 trabajos terminaron (sin fallos). Reloj total 5,72 h (teachers 3,41 h, sweep 1,11 h, w16 0,77 h, w4 0,43 h) frente a las 10,1 h máximas estimadas: el early stopping paró mucho antes de las 40 épocas. Tiempo por época medido: w4 sin KD 14,1-14,5 s; w4 con KD (caché) 14,5-15,0 s resp y 19,7-20,8 s akd; w16 sin KD 35,2 s; w64 208,6-209,0 s.
+- [V] Mejor MSE de val (media de 3 semillas ± std muestral) y épocas hasta parar: teacher w64 0,016527 ± 0,000013 (18, 20 y 20 épocas; mejor época 13-15) · student w16 sin KD 0,016604 ± 0,000028 (22-34 épocas) · student w4 sin KD 0,018088 ± 0,000268 (32-39 épocas).
+- [V] Brechas: w16 frente a teacher +0,46 % (0,02 dB en MSE). w4 frente a teacher +9,4 % (0,39 dB); w4 frente a w16 +8,9 %. La std entre semillas del w4 sin KD es 1,5 % del valor.
+- [V] Barrido (ancho 4, semilla 1, teacher semilla 1; mejor val y diferencia frente a w4 sin KD semilla 1 = 0,017814): resp alfa 0,3: 0,017667 (-0,82 %; 40 épocas, tope) · alfa 0,5: 0,017817 (+0,02 %; paró) · alfa 0,7: 0,017880 (+0,37 %; paró). AKD beta 0,03: 0,018067 (+1,42 %; 40 épocas, tope) · beta 0,1: 0,018327 (+2,88 %; 40 épocas, tope, mejor época 40) · beta 0,3: 0,018887 (+6,02 %; paró).
+- [V] Tendencia monótona: más peso del teacher, peor resultado, tanto en resp como en akd. AKD empeora en todos los valores probados. El único valor mejor que sin KD es resp alfa 0,3 (-0,82 %), por debajo de la std entre semillas (1,5 %): no se puede afirmar que sea una mejora [I].
+- [I] Interpretación (hipótesis, no medida): en regresión de denoising la señal limpia ya es la supervisión óptima; la salida del teacher es una aproximación de esa misma señal (sin la información adicional que dan las probabilidades en clasificación), y el teacher apenas mejora al w16 (0,46 %). Los valores de alfa y beta más bajos solo se acercan al caso sin KD.
+- Límites: alfa 0,3 y beta 0,03 son los extremos de la rejilla (el óptimo podría estar fuera, aunque la tendencia monótona indica que sería el caso sin KD); una semilla; los runs que llegaron a 40 épocas (resp 0,3; akd 0,03 y 0,1) se pararon por el tope, no por early stopping, y pueden estar truncados (su mejor época era 36-40).
+
+### D64. Extender el tope de épocas a 60 y elección automática de alfa y beta (propuesta del 2026-12-04, pendiente de visto bueno del usuario)
+- Los runs sin KD (los 9 estudiantes y teachers) pararon por early stopping antes de la época 40 (máximo 39): con un tope de 60 habrían dado exactamente lo mismo. Subir el tope a 60 solo afecta a los runs que llegarían a 40, y trata igual a todos los modelos. Los 3 runs del barrido que llegaron al tope se continúan hasta 60 épocas con `--reanudar` (`cola.py --fase barrido_ext --epocas-max 60`, <= ~17 min [E]).
+- Regla de elección (fijada en D62, sin cambios): alfa y beta con menor MSE de val del barrido (`cola.py --fase kd_final --auto`). La salida imprime la tabla completa y la elección. Con los números actuales saldrían alfa 0,3 y beta 0,03, pero el barrido extendido puede cambiarlo.
+- Los 12 KD finales: `cola.py --fase kd_final --auto --epocas-max 60`. Los runs de semilla 1 del ancho 4 que coinciden con la elección no se repiten (ya están hechos y extendidos). Estimación [E]: ~3,2 h realistas, ~6 h como máximo; más ~10 min de cálculo de caché del teacher.
+- Resultado esperado [I]: KD sin mejora significativa en ancho 4 y sin margen en ancho 16 (brecha 0,46 %). Se ejecuta igualmente con 3 semillas para poder decirlo con media y std en la memoria.
+
+---
+
+## Preguntas de tribunal por paso (con respuesta breve)
+Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o hipótesis.
+
+### Paso 1 — Reconocimiento del entorno
+1. **¿Por qué empezar con un script de solo lectura?** Para conocer las versiones reales antes de decidir nada (torch 2.5.0a0 nv24.08, TensorRT 10.3.0, numpy 1.26.4, scipy 1.8.0, sin onnx, onnxruntime ni tmux) y no romper el entorno de la Jetson. De ahí salen D41-D44.
+2. **¿Por qué no se usa scipy?** La versión de la Jetson (1.8.0) es incompatible con numpy 1.26.4, así que los datos y la referencia clásica usan solo numpy (D41).
+
+### Paso 2 — Generación del conjunto de datos
+1. **¿Cómo garantizas que el dataset es reproducible?** Semilla maestra 2026 con `SeedSequence` y una rama por partición, generación en bloques de 2000 (cambiar el bloque cambiaría los datos), y hashes sha256 en `hashes.txt` verificados en la Jetson [V]. Los `.npy` no se versionan: se generan solo en la Jetson.
+2. **¿Por qué normalizas por el RMS de la entrada ruidosa y defines el SNR por ventana?** En despliegue el modelo solo ve la señal ruidosa, no la limpia. El SNR por ventana (potencia limpia entre varianza del ruido) da un SNR real por ejemplo, y el test en 5 grupos de 1000 ejemplos (SNR 0, 5, 10, 15 y 20 dB) permite curvas de calidad por SNR.
+
+### Paso 3 — Referencia clásica y métricas
+1. **¿Por qué comparar con un Wiener ciego y no solo con la identidad?** Es un listón clásico razonable: mejora el SNR 5,135 dB de media [V]. Si la red no lo supera, su coste no se justifica. El Wiener oráculo es una cota superior clásica y la identidad es el suelo. El ancho de ventana (W=33) se eligió en validación, no en test.
+2. **¿Por qué la mejora de SNR es la métrica principal?** Es interpretable en dB y comparable entre SNR de entrada. El PSNR no es independiente (es el SNR de salida más el PAPR) y el MSE depende del nivel de la señal.
+
+### Paso 4 — Arquitectura (modelos.py)
+1. **¿Por qué la salida es residual?** La red estima el ruido y se resta de la entrada: parte de la identidad (mejora 0 dB) y solo aprende la corrección, lo que facilita la optimización (D48).
+2. **¿Por qué los mapas de atención de teacher y student son comparables aunque tengan distinto ancho?** Son la media de |F|² sobre los canales, normalizada en L2, así que su forma solo depende de la longitud (1024, 512, 256, 128, 64), que es la misma al tener la misma profundidad (D51). La norma es exactamente 1 [V en CPU].
+
+### Paso 5 — Dimensionado en MAXN
+1. **¿Por qué teacher de ancho 64 y no de 96?** Es la única opción con separación clara en batch 32 (8,9 veces el w4 [V]). El w96 costaría ~17 h solo para el teacher con 3 semillas [E] y su `.pth` de 154 MB supera los 100 MB de git (D56).
+2. **¿Por qué el ancho 4 y el 8 tienen casi la misma latencia (6,2 y 6,4 ms en batch 1 [V])?** Hay un suelo de ~6,2 ms por el lanzamiento de kernels desde la CPU en PyTorch eager [I]; hasta el ancho 32 el cálculo cabe en ese suelo. Por eso la latencia de los modelos pequeños depende de la CPU y la de los grandes de la GPU.
+3. **¿Qué significa "FP32" aquí?** FP32 con TF32 permitido en convoluciones (`cudnn.allow_tf32=True` [V]); que cuDNN use realmente tensor cores es [I]. Se declara en la memoria y no se cambia (D53).
+
+### Paso 6 — Entrenamiento, rebanadas y KD
+1. **¿Por qué mides una rebanada de ~15 s y no el entrenamiento completo?** El coste por paso es constante (misma forma y lote). La ventana de 15 s caracteriza el paso con energía y desglose por etapas bajo condiciones controladas (T inicial <= 50 °C, ambiente conocido); la energía total del entrenamiento es una extrapolación (mJ por muestra por muestras vistas) y se declara como tal (D61).
+2. **¿Por qué precalculas las salidas del teacher?** Está congelado y en eval, y el train es fijo: es equivalente y ahorra ~60 s por época (la época de un w4 con KD pasa de 76 a 15,6 s [V]). El coste real del KD se reporta con la rebanada con el teacher en vivo, no con el atajo (D60).
+3. **¿Por qué el early stopping se decide con el MSE de validación y no con la pérdida de entrenamiento?** La pérdida de un modelo con KD incluye otros términos y no es comparable; el MSE de validación es la misma métrica para todos los modelos (D58).
+4. **¿Qué concluyes del KD, y invalida el experimento un resultado negativo?** En ancho 4 el KD de respuesta no mejora de forma distinguible (mejor caso -0,82 %, menor que la std entre semillas del 1,5 %) y AKD empeora cuanto mayor es beta (hasta +6 %) [V]. En ancho 16 casi no hay margen: el teacher solo mejora al w16 un 0,46 % [V]. No invalida el experimento: se ha medido con barrido, 3 semillas y regla fijada de antemano. La explicación (la señal limpia ya es la mejor supervisión en regresión) es una hipótesis [I].
+5. **¿Qué limitaciones tiene el barrido?** Una semilla, solo ancho 4, 6 configuraciones, óptimo en el borde de la rejilla y tres runs parados por el tope de 40 épocas (D64 propone subirlo a 60).
+
 ---
 
 ## Pendientes
-- [ ] Probar `entrenar.py` v2, `rebanadas.py` y `cola.py` en la Jetson (prueba corta, B2 del Paso 6b).
-- [ ] Rebanadas medidas (21) en la Jetson, con 23,5 °C [E] y antes de lanzar la cola.
-- [ ] Lanzar la cola nocturna; mañana: revisar resumen (`cola.py --fase resumen`), elegir alfa y beta con la regla de D62, lanzar `kd_final`.
+- [x] Probar `entrenar.py` v2, `rebanadas.py` y `cola.py` en la Jetson. Hecho.
+- [x] Rebanadas medidas (21), con 23,5 °C [E]. Hecho.
+- [x] Cola nocturna terminada (5,72 h).
+- [ ] Visto bueno a D64; lanzar `barrido_ext` y `kd_final --auto` (cola.py v3).
 - [ ] Decidir si se versionan los `.pth` del teacher (68 MB cada uno).
 - [ ] Paso 7 (evaluación en test), Paso 8 (ONNX; instalar onnx/onnxruntime fijando numpy==1.26.4), Paso 9 (figuras).
 - [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, y que la energía del entrenamiento es una extrapolación desde rebanadas.

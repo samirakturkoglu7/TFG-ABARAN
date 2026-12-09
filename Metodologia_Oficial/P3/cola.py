@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
 EXP-P3 · Paso 6 · Cola de entrenamientos desatendida (secuencial, reanudable).
-Marcador de versión: EXP-P3-paso6-v2
+Marcador de versión: EXP-P3-paso6-v3
 
     python3 P3/cola.py --fase noche              # estudiantes sin KD, teacher s1, barrido alfa/beta (w4, s1), teacher s2 y s3
+    python3 P3/cola.py --fase barrido_ext --epocas-max 60    # continúa hasta N épocas los runs del barrido que pararon por el tope
     python3 P3/cola.py --fase kd_final --alfa A --beta B    # 12 KD finales: w4 y w16 x {resp, akd} x 3 semillas
+    python3 P3/cola.py --fase kd_final --auto --epocas-max 60    # alfa y beta = los de menor MSE de val del barrido (regla de D62)
     python3 P3/cola.py --fase resumen            # tabla de lo entrenado (no entrena nada)
     --lista: solo enseña los trabajos y cuáles están hechos.
 
@@ -28,7 +30,7 @@ DIR_BASE = DIR_P3.parent
 sys.path.insert(0, str(DIR_P3))
 import entrenar  # noqa: E402
 
-VERSION = "EXP-P3-paso6-v2"
+VERSION = "EXP-P3-paso6-v3"
 ALFAS = (0.3, 0.5, 0.7)          # barrido KD de respuesta (provisional, D62)
 BETAS = (0.03, 0.1, 0.3)         # barrido AKD (provisional, D62)
 SEMILLAS = (1, 2, 3)
@@ -36,6 +38,34 @@ SEMILLAS = (1, 2, 3)
 
 def ruta_teacher(dir_modelos, seed):
     return Path(dir_modelos) / f"unet64_no_s{seed}.pth"
+
+
+def trabajos_barrido(dm):
+    """Barrido de alfa y beta: ancho 4, semilla 1, teacher de semilla 1."""
+    t = []
+    th = ruta_teacher(dm, 1)
+    for a in ALFAS:
+        t.append((["--ancho", "4", "--kd", "resp", "--alfa", f"{a:g}", "--seed", "1", "--teacher", str(th)], th))
+    for b in BETAS:
+        t.append((["--ancho", "4", "--kd", "akd", "--beta", f"{b:g}", "--seed", "1", "--teacher", str(th)], th))
+    return t
+
+
+def elegir_barrido(dir_res):
+    """alfa y beta con menor MSE de val en el barrido (ancho 4, semilla 1). Devuelve (alfa, beta, filas)."""
+    filas = []
+    for j in sorted(Path(dir_res).glob("unet4_*_s1.json")):
+        d = json.loads(j.read_text())
+        if d.get("prueba") or d["kd"] not in ("resp", "akd"):
+            continue
+        filas.append(d)
+    mejor = {}
+    for d in filas:
+        if d["kd"] not in mejor or d["mejor_mse_val"] < mejor[d["kd"]]["mejor_mse_val"]:
+            mejor[d["kd"]] = d
+    if "resp" not in mejor or "akd" not in mejor:
+        raise SystemExit("ERROR: faltan runs del barrido (resp o akd) para elegir alfa y beta.")
+    return mejor["resp"]["alfa"], mejor["akd"]["beta"], filas
 
 
 def construir_trabajos(args):
@@ -47,17 +77,20 @@ def construir_trabajos(args):
             for s in SEMILLAS:
                 t.append((["--ancho", str(ancho), "--kd", "no", "--seed", str(s)], None))
         t.append((["--ancho", "64", "--kd", "no", "--seed", "1"], None))
-        for a in ALFAS:
-            t.append((["--ancho", "4", "--kd", "resp", "--alfa", f"{a:g}", "--seed", "1",
-                       "--teacher", str(ruta_teacher(dm, 1))], ruta_teacher(dm, 1)))
-        for b in BETAS:
-            t.append((["--ancho", "4", "--kd", "akd", "--beta", f"{b:g}", "--seed", "1",
-                       "--teacher", str(ruta_teacher(dm, 1))], ruta_teacher(dm, 1)))
+        t.extend(trabajos_barrido(dm))
         for s in (2, 3):
             t.append((["--ancho", "64", "--kd", "no", "--seed", str(s)], None))
+    elif args.fase == "barrido_ext":
+        t.extend(trabajos_barrido(dm))
     elif args.fase == "kd_final":
+        if args.auto:
+            args.alfa, args.beta, filas = elegir_barrido(args.dir_resultados)
+            print("ELECCIÓN AUTOMÁTICA (menor MSE de val, ancho 4, semilla 1):")
+            for d in sorted(filas, key=lambda d: (d["kd"], d["mejor_mse_val"])):
+                print(f"   {d['run']:24s} épocas {d['epocas_hechas']:3d} · mejor val {d['mejor_mse_val']:.6e} · {d['parada'][:14]}")
+            print(f"   -> alfa = {args.alfa:g} · beta = {args.beta:g}")
         if args.alfa is None or args.beta is None:
-            raise SystemExit("ERROR: --fase kd_final exige --alfa y --beta (los elegidos en el barrido).")
+            raise SystemExit("ERROR: --fase kd_final exige --alfa y --beta, o --auto.")
         for s in SEMILLAS:
             for ancho in (4, 16):
                 th = ruta_teacher(dm, s)
@@ -112,7 +145,8 @@ def resumen(dir_res):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="EXP-P3 paso 6: cola de entrenamientos.")
-    ap.add_argument("--fase", choices=("noche", "kd_final", "resumen"), required=True)
+    ap.add_argument("--fase", choices=("noche", "barrido_ext", "kd_final", "resumen"), required=True)
+    ap.add_argument("--auto", action="store_true", help="kd_final: alfa y beta del barrido por la regla de D62")
     ap.add_argument("--alfa", type=float, default=None)
     ap.add_argument("--beta", type=float, default=None)
     ap.add_argument("--lista", action="store_true")
@@ -149,10 +183,25 @@ def main(argv=None):
     if args.lista:
         return 0
 
+    if args.fase == "barrido_ext" and args.epocas_max is None:
+        raise SystemExit("ERROR: --fase barrido_ext exige --epocas-max N (p. ej. 60).")
+
+    def terminado(run):
+        """barrido_ext: terminado si no paró por el tope de épocas o si ya llegó a N."""
+        j = Path(args.dir_resultados) / f"{run}.json"
+        if not j.is_file():
+            return False
+        d = json.loads(j.read_text())
+        return d.get("prueba", False) or not d["parada"].startswith("epocas_max") or d["epocas_hechas"] >= args.epocas_max
+
     t0, fallos, saltados = time.monotonic(), [], []
     for i, (run, argv_t, th) in enumerate(plan, 1):
         marca = f"[{i}/{len(plan)}] {run}"
-        if hecho(run, args.dir_resultados):
+        if args.fase == "barrido_ext":
+            if terminado(run):
+                print(f"{marca}: no hace falta extender (paró por early stopping o ya tiene {args.epocas_max} épocas).", flush=True)
+                continue
+        elif hecho(run, args.dir_resultados):
             print(f"{marca}: ya hecho, se salta.", flush=True)
             continue
         if th is not None and not Path(th).is_file():
@@ -168,7 +217,7 @@ def main(argv=None):
             rc = subprocess.run([sys.executable, str(DIR_P3 / "entrenar.py"), "--reanudar"] + argv_t,
                                 stdout=fh, stderr=subprocess.STDOUT).returncode
         dur = (time.monotonic() - ts) / 60
-        if rc == 0 and hecho(run, args.dir_resultados):
+        if rc == 0 and (hecho(run, args.dir_resultados) or args.fase == "barrido_ext"):
             ultimo = [l for l in log.read_text().splitlines() if l.startswith("RESUMEN")]
             print(f"{marca}: OK en {dur:.1f} min · {ultimo[-1] if ultimo else ''}", flush=True)
         else:

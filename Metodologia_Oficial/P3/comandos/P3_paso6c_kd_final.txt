@@ -1,0 +1,46 @@
+# Marcador de versión: EXP-P3-paso6-v3
+# EXP-P3 · Paso 6c de 9 · extender los runs del barrido que pararon por el tope de épocas y entrenar los 12 KD finales
+# MODIFICA: entrena modelos en segundo plano durante unas 3-4 horas [E] (tope ~6 h) y escribe en modelos/ y P3/resultados/entrenamiento/.
+# NO cambia ajustes del sistema. NO se mide energía en esta parte. Usa la misma consola/placa de ayer (MAXN_SUPER, multi-user.target).
+# Si has reiniciado la Jetson desde ayer, no hace falta repetir nada para entrenar: el entrenamiento no es una medición.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (cola.py y la bitácora sustituyen a los anteriores)
+mv -f ~/Descargas/cola.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso6c_kd_final.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si sale algún FALTA, PARA)
+for f in P3/cola.py P3/analisis/EXP-P3_bitacora.md P3/comandos/P3_paso6c_kd_final.txt; do grep -q "EXP-P3-paso6-v3" Metodologia_Oficial/$f || echo "FALTA marcador en $f"; done; echo "comprobación terminada"
+
+# 4. Comprobar que compila
+python3 -m py_compile Metodologia_Oficial/P3/cola.py && echo "OK sintaxis"
+
+# 5. Subir al repo (incluye las salidas de la cola de la noche si ya las subiste desde la Jetson)
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3 paso 6c: cola.py v3 (barrido_ext, kd_final auto) y resultados de la noche" && git push
+
+# ======================= PARTE B — JETSON (consola) =======================
+
+# 1. Actualizar el repo (si git pull se queja de cambios locales, no lo fuerces: pégame el mensaje)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar el marcador (si falla, PARA)
+cd Metodologia_Oficial && grep -q "EXP-P3-paso6-v3" P3/cola.py && echo "OK marcador"
+
+# 3. Ver qué hará la cola sin entrenar nada: debe salir la tabla de la elección automática y 12 trabajos (los de semilla 1 del ancho 4 marcados HECHO)
+python3 P3/cola.py --fase kd_final --auto --epocas-max 60 --lista
+
+# 4. LANZAR en segundo plano, en cadena: primero se continúan hasta 60 épocas los runs del barrido que pararon por el tope
+#    (unos 15 min), y solo si eso acaba bien se entrenan los 12 KD finales con el alfa y beta de menor MSE de val.
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && setsid nohup sh -c 'python3 P3/cola.py --fase barrido_ext --epocas-max 60 && python3 P3/cola.py --fase kd_final --auto --epocas-max 60' > P3/resultados/cola_kd_final.log 2>&1 < /dev/null &
+
+# 5. Comprobar a los 2 minutos que va (debe verse el trabajo 1 del barrido en marcha)
+sleep 120; tail -n 5 P3/resultados/cola_kd_final.log; pgrep -af "entrenar.py" | cut -c1-140
+
+# ======================= Para seguir o pararla (solo si hace falta) =======================
+#   cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && tail -n 8 P3/resultados/cola_kd_final.log && python3 P3/cola.py --fase resumen
+#   Parar (se puede reanudar con el mismo comando del paso 4): pkill -f cola.py; pkill -f entrenar.py
+
+# Qué pegarme: la salida de B3 (la elección automática y la lista) y la de B5. Cuando termine, el .csv y el .txt de `--fase resumen` (por git, como ayer).
