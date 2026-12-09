@@ -1,0 +1,72 @@
+# Marcador de versión: EXP-P3-paso6-v2
+# EXP-P3 · Paso 6b de 9 · entrenar.py v2 (caché del teacher), rebanadas medidas (D20) y cola de entrenamientos de la noche
+# MODIFICA: escribe en resultados/mediciones.csv, etapas.csv y sesiones.csv (B3) y deja entrenamientos largos en segundo plano (B5).
+# NO cambia ningún ajuste del sistema. Ejecútala en la misma consola del Paso 5 (MAXN_SUPER, multi-user.target, jetson_clocks y ventilador ya aplicados).
+# Si has reiniciado desde entonces, repite antes el procedimiento del Paso 5 (B2 y B3 de P3_paso5_dimensionado.txt).
+# Duración estimada [E]: B2 unos 5 min, B3 entre 30 y 60 min, B5 lanza la cola y vuelve al instante.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (entrenar.py y la bitácora sustituyen a los anteriores)
+mv -f ~/Descargas/entrenar.py Metodologia_Oficial/P3/ && mv ~/Descargas/rebanadas.py ~/Descargas/cola.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso6b_rebanadas_y_cola.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si falla, PARA)
+for f in P3/entrenar.py P3/rebanadas.py P3/cola.py P3/analisis/EXP-P3_bitacora.md P3/comandos/P3_paso6b_rebanadas_y_cola.txt; do grep -q "EXP-P3-paso6-v2" Metodologia_Oficial/$f || echo "FALTA marcador en $f"; done; echo "comprobación de marcadores terminada (si no ha salido ningún FALTA, está bien)"
+
+# 4. Comprobar que compilan
+python3 -m py_compile Metodologia_Oficial/P3/entrenar.py Metodologia_Oficial/P3/rebanadas.py Metodologia_Oficial/P3/cola.py && echo "OK sintaxis"
+
+# 5. Subir al repo
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3 paso 6b: cache del teacher, rebanadas D20 y cola de entrenamientos" && git push
+
+# ======================= PARTE B — JETSON (consola) =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcadores de versión (si falla, PARA)
+cd Metodologia_Oficial && for f in P3/entrenar.py P3/rebanadas.py P3/cola.py; do grep -q "EXP-P3-paso6-v2" $f && echo "OK $f" || echo "FALTA marcador en $f -> PARA"; done
+
+# 3. Estado de la placa (solo lectura): modo, arranque, núcleos, memoria y frecuencias actuales de CPU y GPU
+(date -Iseconds; nvpmodel -q; systemctl get-default; nproc; free -m; echo "cpu0 kHz: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq)"; echo "gpu Hz: $(cat /sys/class/devfreq/17000000.gpu/cur_freq)") 2>&1 | tee P3/resultados/P3_paso6b_estado.txt
+
+# 4. PRUEBA CORTA A: entrenar.py v2 con caché del teacher (teacher aleatorio, no escribe en modelos/). Unos 3 minutos.
+#    Debe salir la línea "teacher: PRECALCULADO en X s" y una época de ~17-25 s en cada una.
+for kd in resp akd; do python3 P3/entrenar.py --prueba --ancho 4 --kd $kd --seed 1; done 2>&1 | tee P3/resultados/P3_paso6b_prueba_cache.txt
+
+# 5. PRUEBA CORTA B: desglose por etapas de un paso de entrenamiento, SIN protocolo ni CSV (--seco). Un par de minutos.
+python3 P3/rebanadas.py --seco --solo 4:no 4:akd --semillas 1 --seg-ventana 10 2>&1 | tee P3/resultados/P3_paso6b_prueba_etapas.txt
+
+# 6. Ver la lista de trabajos de la cola (no entrena nada). Deben salir 15 trabajos, todos pendientes.
+python3 P3/cola.py --fase noche --lista
+
+# 7. REBANADAS MEDIDAS (21: 7 configuraciones x 3 semillas). Dentro del lanzador. Entre 30 y 60 minutos [E]; no toques la placa mientras corre.
+#    La temperatura ambiente es tu estimación (23,5 °C); si la sala ha cambiado, pon el valor nuevo.
+export TFG_TEMP_AMBIENTE=23.5
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P3/rebanadas.py 2>&1 | tee P3/resultados/P3_paso6b_rebanadas.txt
+
+# 8. Resumen de las rebanadas (líneas clave): debe haber 21 "OK"/"AVISO" y ninguna INVALIDA, ABORTADA ni PARADA
+grep -E "^\[|RESUMEN|INVALIDA|ABORTADA|PARADA|ERROR|Traceback" P3/resultados/P3_paso6b_rebanadas.txt | cut -c1-260
+
+# 9. Subir mediciones y sesión antes de lanzar la cola (si git push falla por red, sigue con el paso 10 y súbelo mañana)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/resultados Metodologia_Oficial/P3/resultados && git commit -m "EXP-P3 paso 6b: rebanadas medidas de entrenamiento" && git push
+
+# 10. LANZAR LA COLA DE LA NOCHE en segundo plano (sobrevive al cierre de la consola; si se corta, se puede relanzar el mismo comando)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && setsid nohup python3 P3/cola.py --fase noche > P3/resultados/cola_noche.log 2>&1 < /dev/null &
+
+# 11. Comprobar a los 2 minutos que va (debe verse el trabajo 1 en marcha y su fichero de salida creciendo)
+sleep 120; tail -n 5 P3/resultados/cola_noche.log; tail -n 3 P3/resultados/entrenamiento/unet4_no_s1.log
+
+# 12. Comprobar que hay un solo proceso de entrenamiento en marcha y la temperatura (debe salir 1 línea de entrenar.py)
+pgrep -af "entrenar.py" | cut -c1-120; cat /sys/class/thermal/thermal_zone*/temp | sort -n | tail -n 1
+
+# ======================= Para seguir la cola o pararla (solo si hace falta) =======================
+# Ver avance y tabla de lo ya entrenado:
+#   cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && tail -n 8 P3/resultados/cola_noche.log && python3 P3/cola.py --fase resumen
+# Parar (se puede reanudar después con el mismo comando del paso 10; no se pierde más que la época en curso):
+#   pkill -f cola.py; pkill -f entrenar.py
+
+# Qué pegarme: la salida de B4, B5 y B6 (o los 3 .txt de P3/resultados/), el .txt de las rebanadas (B7) y lo que salga en B11 y B12.

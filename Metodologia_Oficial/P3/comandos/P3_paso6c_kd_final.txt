@@ -2,7 +2,8 @@
 # EXP-P3 · Paso 6c de 9 · extender los runs del barrido que pararon por el tope de épocas y entrenar los 12 KD finales
 # MODIFICA: entrena modelos en segundo plano durante unas 3-4 horas [E] (tope ~6 h) y escribe en modelos/ y P3/resultados/entrenamiento/.
 # NO cambia ajustes del sistema. NO se mide energía en esta parte. Usa la misma consola/placa de ayer (MAXN_SUPER, multi-user.target).
-# Si has reiniciado la Jetson desde ayer, no hace falta repetir nada para entrenar: el entrenamiento no es una medición.
+# Funciona igual con la Jetson en modo escritorio o en modo terminal: abre una terminal y ejecuta los pasos desde ella (no cierres la sesión mientras entrena).
+# El entrenamiento no es una medición, pero SÍ importa el modo de potencia: en 7W va unas 3 veces más lento (paso 2b). Los resultados de los modelos no cambian, solo el tiempo.
 
 # ======================= PARTE A — PC =======================
 
@@ -29,6 +30,12 @@ cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
 # 2. Comprobar el marcador (si falla, PARA)
 cd Metodologia_Oficial && grep -q "EXP-P3-paso6-v3" P3/cola.py && echo "OK marcador"
 
+# 2b. Comprobar el modo de potencia: debe decir MAXN_SUPER. Si dice otro (por ejemplo 7W), aplica el perfil antes de seguir
+#     (modifica el sistema: potencia máxima, relojes fijos y ventilador al máximo; tarda ~1,5 min y puede pedir la contraseña de sudo;
+#     se deshace con: bash P1/perfiles/restore.sh). "true" solo sirve para aplicar el perfil.
+nvpmodel -q
+bash P2/scripts/p2_lanzar.sh MAXN -- true
+
 # 3. Ver qué hará la cola sin entrenar nada: debe salir la tabla de la elección automática y 12 trabajos (los de semilla 1 del ancho 4 marcados HECHO)
 python3 P3/cola.py --fase kd_final --auto --epocas-max 60 --lista
 
@@ -38,6 +45,13 @@ cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && setsid nohup sh -c 'python
 
 # 5. Comprobar a los 2 minutos que va (debe verse el trabajo 1 del barrido en marcha)
 sleep 120; tail -n 5 P3/resultados/cola_kd_final.log; pgrep -af "entrenar.py" | cut -c1-140
+
+# ======================= Si la cola va lenta o se ha cortado: parar y relanzar =======================
+# a) Parar (primero cola.py para que no lance el siguiente trabajo; el trabajo en curso continúa desde su último checkpoint y solo pierde la época en curso)
+#   pkill -f cola.py; sleep 2; pkill -f entrenar.py; pgrep -af "entrenar.py|cola.py"      (el último no debe sacar ninguna línea)
+# b) Aplicar el perfil (paso 2b) y relanzar con el mismo comando del paso 4, cambiando el nombre del log para no pisar el anterior:
+#   cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && setsid nohup sh -c 'python3 P3/cola.py --fase barrido_ext --epocas-max 60 && python3 P3/cola.py --fase kd_final --auto --epocas-max 60' > P3/resultados/cola_kd_final_2.log 2>&1 < /dev/null &
+# c) Velocidad esperada por época en MAXN: w4 ~15 s (resp) o ~20 s (akd); w16 ~38 s. Si el w16 va a ~128 s, sigue en 7W.
 
 # ======================= Para seguir o pararla (solo si hace falta) =======================
 #   cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && tail -n 8 P3/resultados/cola_kd_final.log && python3 P3/cola.py --fase resumen
