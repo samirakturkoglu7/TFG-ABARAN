@@ -1,3 +1,5 @@
 # EXP-P3-paso6-v1: checkpoints de reanudacion, no se versionan
 *.last.pt
 *.tmp
+# EXP-P3-paso8-v1: el ONNX del teacher no se versiona
+unet64_*.onnx

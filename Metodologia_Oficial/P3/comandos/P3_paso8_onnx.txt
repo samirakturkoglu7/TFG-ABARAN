@@ -1,0 +1,53 @@
+# Marcador de versión: EXP-P3-paso8-v1
+# EXP-P3 · Paso 8 de 9 · Exportar a ONNX los 7 modelos finales y comprobarlos frente a PyTorch
+# MODIFICA EL ENTORNO: instala dos paquetes de Python (onnx y onnxruntime) en tu usuario (pip --user), con numpy fijado a 1.26.4.
+# No toca el sistema ni la potencia, no mide tiempo ni energía y no necesita la GPU. Funciona con la Jetson en escritorio o terminal.
+# Cómo deshacer la instalación: ver el paso 5 de la parte B.
+# Duración estimada [E]: 5-10 min (la instalación depende de la red).
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (la bitácora sustituye a la anterior)
+mv ~/Descargas/exportar_onnx.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso8_onnx.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si sale algún FALTA, PARA)
+for f in P3/exportar_onnx.py P3/analisis/EXP-P3_bitacora.md P3/comandos/P3_paso8_onnx.txt; do grep -q "EXP-P3-paso8-v1" Metodologia_Oficial/$f || echo "FALTA marcador en $f"; done; echo "comprobación terminada"
+
+# 4. Comprobar que compila
+python3 -m py_compile Metodologia_Oficial/P3/exportar_onnx.py && echo "OK sintaxis"
+
+# 5. El .onnx del teacher (~65 MB) no se versiona; los pequeños sí
+printf '# EXP-P3-paso8-v1: el ONNX del teacher no se versiona\nunet64_*.onnx\n' >> Metodologia_Oficial/modelos/.gitignore
+
+# 6. Subir al repo
+git add Metodologia_Oficial/P3 Metodologia_Oficial/modelos/.gitignore && git commit -m "EXP-P3 paso 8: exportar_onnx.py; bitacora con resultados de test" && git push
+
+# ======================= PARTE B — JETSON =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcador (si falla, PARA)
+cd Metodologia_Oficial && grep -q "EXP-P3-paso8-v1" P3/exportar_onnx.py && echo "OK marcador"
+
+# 3. Estado ANTES de instalar (solo lectura): versiones clave y lista completa de paquetes para poder deshacer
+python3 -c "import numpy, torch; print('numpy', numpy.__version__, '· torch', torch.__version__)"; python3 -m pip --version; python3 -m pip freeze > P3/resultados/P3_paso8_pip_antes.txt; wc -l P3/resultados/P3_paso8_pip_antes.txt
+
+# 4. INSTALAR onnx y onnxruntime en tu usuario, con numpy fijado a 1.26.4 para que pip no lo cambie (necesita internet; unos minutos)
+echo "numpy==1.26.4" > /tmp/restr_numpy.txt && python3 -m pip install --user -c /tmp/restr_numpy.txt onnx onnxruntime 2>&1 | tail -n 15
+
+# 5. Estado DESPUÉS: qué ha cambiado exactamente (deben aparecer onnx, onnxruntime y poco más; numpy NO debe aparecer en el diff).
+#    Si el diff muestra que ha cambiado OTRO paquete existente (distinto de los nuevos), PARA y pégamelo.
+#    Para deshacer: python3 -m pip uninstall -y onnx onnxruntime  (y los paquetes nuevos que aparezcan en el diff con ">")
+python3 -m pip freeze > P3/resultados/P3_paso8_pip_despues.txt; diff P3/resultados/P3_paso8_pip_antes.txt P3/resultados/P3_paso8_pip_despues.txt; python3 -c "import numpy, torch, onnx, onnxruntime; print('numpy', numpy.__version__, '· onnx', onnx.__version__, '· onnxruntime', onnxruntime.__version__)"
+
+# 6. EXPORTAR y COMPROBAR los 7 modelos (guarda la salida). Debe acabar con "[EXP-P3-paso8-v1] OK: 7 modelos exportados y comprobados"
+python3 P3/exportar_onnx.py 2>&1 | tee P3/resultados/P3_paso8_exportacion.txt
+
+# 7. Subir resultados (los .onnx pequeños y el manifiesto; el del teacher no se sube)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P3/resultados Metodologia_Oficial/modelos/modelos_onnx.json Metodologia_Oficial/modelos/unet16_*.onnx Metodologia_Oficial/modelos/unet4_*.onnx && git commit -m "EXP-P3 paso 8: ONNX de los modelos finales y comprobacion" && git push
+
+# Qué pegarme: la salida de B3, B4 (últimas líneas), B5 (el diff y la línea final) y B6 completa (por git: P3_paso8_exportacion.txt, P3_paso8_onnx.csv y modelos_onnx.json).

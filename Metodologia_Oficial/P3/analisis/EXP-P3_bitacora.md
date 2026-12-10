@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso7-v1 -->
+<!-- Marcador de versión: EXP-P3-paso8-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -313,7 +313,7 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 ### D65. Conclusión del Paso 6
 - Se mantienen los 21 modelos finales (teacher w64, w16 y w4 con tres variantes, 3 semillas), alfa = 0,3 y beta = 0,03. Los runs del barrido distintos de estos (alfa 0,5 y 0,7; beta 0,1 y 0,3) solo se usan para la figura del barrido y no se evalúan en test.
 
-## Paso 7 de 9 — Evaluación en test (evaluar.py y tabla_calidad.py; marcador EXP-P3-paso7-v1)
+## Paso 7 de 9 — Evaluación en test (evaluar.py y tabla_calidad.py; marcador EXP-P3-paso7-v1; resultados oficiales más abajo)
 
 ### D66. Protocolo de evaluación
 - El test se usa una sola vez y no interviene en ninguna elección: alfa, beta, W del Wiener y parada temprana se fijaron con validación.
@@ -321,9 +321,26 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Métricas de D45 por grupo de SNR de entrada (0, 5, 10, 15, 20 dB) y global, en `modelos/calidad.csv`, `particion=test`, runtime pytorch (vuelve a ejecutarse sin duplicar filas).
 - Comprobación interna: el modelo identidad por la misma tubería da 0,0000 dB. Si no, el script se detiene.
 - Agregación: media ± std muestral entre semillas y diferencias con y sin KD de la misma semilla (`P3_paso7_calidad_agregada.csv`, `P3_paso7_diferencias_kd.csv`). Con 3 semillas la std es orientativa: se enseñan siempre las 3 diferencias.
-- [V en sandbox] Con modelos de pesos aleatorios, `evaluar.py` y `tabla_calidad.py` funcionan, la identidad da 0 dB y reejecutar no duplica (126 filas). Aún no hay resultados oficiales de test.
+- [V en sandbox] Con modelos de pesos aleatorios, `evaluar.py` y `tabla_calidad.py` funcionaban, la identidad daba 0 dB y reejecutar no duplicaba (126 filas). Los resultados oficiales de test están más abajo.
 
 ---
+
+### Resultados oficiales del Paso 7 (Jetson, 2026-12-10; `P3/resultados/P3_paso7_evaluacion.txt`, `P3_paso7_tabla.txt`, `P3_paso7_calidad_agregada.csv`, `P3_paso7_diferencias_kd.csv`; `modelos/calidad.csv`)
+- [V] La tubería de evaluación dio 0,000000 dB con el modelo identidad. 21 modelos evaluados sobre 5000 ejemplos de test (5 grupos de 1000: SNR de entrada 0, 5, 10, 15 y 20 dB); 126 filas en `calidad.csv`.
+- [V] Mejora de SNR global en test (dB), media ± std muestral entre 3 semillas: identidad 0 · Wiener ciego 5,135 · Wiener oráculo 5,056 · teacher w64 6,044 ± 0,049 · w16 sin KD 6,000 ± 0,017 · w16 KD respuesta 6,030 ± 0,007 · w16 AKD 5,980 ± 0,053 · w4 sin KD 5,432 ± 0,105 · w4 KD respuesta 5,458 ± 0,154 · w4 AKD 5,411 ± 0,100.
+- [V] Frente al Wiener ciego: teacher +0,91 dB; w16 +0,85 a +0,90 dB; w4 +0,28 a +0,32 dB. Por grupo de SNR (0, 5, 10, 15, 20 dB) el w16 sin KD gana al Wiener en todos (+0,55, +0,77, +0,93, +1,06 y +1,02 dB). El w4 sin KD gana en 0-15 dB (+0,19, +0,46, +0,54, +0,40 dB) y pierde 0,10 dB a 20 dB (3,833 frente a 3,933), diferencia menor que su std entre semillas (0,26 dB).
+- [V] Diferencia con KD menos sin KD (dB, misma semilla; semillas 1, 2, 3; media; semillas con mejora): w16 respuesta +0,040 +0,017 +0,034 → +0,030 (3/3) · w16 AKD +0,024 -0,101 +0,017 → -0,020 (2/3) · w4 respuesta +0,062 -0,037 +0,053 → +0,026 (2/3) · w4 AKD -0,070 -0,039 +0,046 → -0,021 (1/3).
+- [I] Lectura: el test confirma lo visto en validación. El KD de respuesta mejora de forma consistente solo al w16 (3 de 3 semillas, +0,03 dB; también en los grupos de 5, 10 y 15 dB), un efecto muy pequeño en términos absolutos. En el w4 y con AKD no hay efecto distinguible del ruido entre semillas. El efecto del tamaño es mucho mayor: del w64 al w16 se pierde 0,044 dB (con ~16 veces menos parámetros) y del w16 al w4 se pierden 0,57 dB.
+- [I] El Wiener "oráculo" (conoce el SNR y la forma media del espectro) no es una cota superior de los clásicos: su media global (5,056) es menor que la del ciego (5,135), cuya ventana de suavizado se ajustó en validación.
+- Decisión de reporte: con 3 semillas la std es orientativa; se muestran siempre las 3 diferencias. No se declara significativo nada con solo 3 semillas.
+
+### D67. Exportación a ONNX (Paso 8; protocolo; sin resultados todavía)
+- 7 configuraciones (teacher w64; w16 y w4 sin KD, respuesta y AKD). De cada una se exporta la semilla más representativa: la que tiene la mejora de SNR en test más cercana a la media de sus 3 semillas (no la mejor; ante un empate, la semilla menor). Es una elección sobre test que solo sirve para escoger un modelo típico; no cambia ninguna cifra reportada.
+- opset 17, entrada `entrada` (N, 2, 1024) float32, salida `salida` (N, 2, 1024), batch dinámico (1 a 32). Exportador clásico (TorchScript), `dynamo=False` cuando el parámetro existe.
+- Comprobación: `onnx.checker`, opset = 17, y ONNX Runtime (CPU) frente a PyTorch (CPU, fp32) con 160 ejemplos reales de test (32 por SNR) en lotes de 1, 7 y 32: diferencia absoluta máxima < 1e-4. Se compara en CPU en ambos lados porque en la GPU TF32 introduce diferencias de ~1e-3 que no vienen del ONNX [I].
+- Salidas: `modelos/<run>.onnx`, `modelos/modelos_onnx.json` (manifiesto con sha256) y `P3/resultados/P3_paso8_onnx.csv`. El `.onnx` del teacher (~65 MB) no se versiona (`modelos/.gitignore`).
+- Instalación de `onnx` y `onnxruntime` en la Jetson con `pip install --user` y la restricción `numpy==1.26.4`, guardando `pip freeze` antes y después (D44). Deshacer: `pip uninstall -y onnx onnxruntime` y los paquetes nuevos que muestre el `diff`.
+- [V en sandbox, torch 2.15, numpy 2.5.3] Con pesos aleatorios, los 7 modelos se exportan y la diferencia máxima es ~2e-7. Aún no hay resultados oficiales de la Jetson.
 
 ## Preguntas de tribunal por paso (con respuesta breve)
 Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o hipótesis.
@@ -359,13 +376,20 @@ Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o
 
 ### Paso 7 — Evaluación en test
 1. **¿Por qué se evalúa en test una sola vez y al final?** Porque alfa, beta, la ventana del Wiener y la parada temprana se eligieron con validación. Si se eligiera algo mirando el test, el resultado sería optimista. Aquí el test no decide nada: solo informa.
-2. **¿Qué garantiza que la tubería de evaluación está bien?** Pasar el modelo identidad por la misma tubería debe dar 0,0000 dB de mejora; si no, el script se detiene. Además las referencias clásicas (Wiener, 5,135 dB) se calcularon con las mismas métricas sobre el mismo test.
+2. **¿Qué garantiza que la tubería de evaluación está bien?** Pasar el modelo identidad por la misma tubería debe dar 0,0000 dB de mejora; si no, el script se detiene [V: dio 0,000000]. Además las referencias clásicas (Wiener, 5,135 dB) se calcularon con las mismas métricas sobre el mismo test.
+3. **¿Qué aporta el KD según el test?** Solo el KD de respuesta en el w16: +0,030 dB de media, con mejora en las 3 semillas [V]. En el w4 y con AKD no hay efecto distinguible del ruido entre semillas. El efecto es mucho menor que el del tamaño del modelo (0,57 dB del w16 al w4).
+4. **¿Es mejor la red que el método clásico?** Sí en todos los casos con margen en el w16 (+0,85 a +0,90 dB frente al Wiener ciego) y con menos margen en el w4 (+0,28 a +0,32 dB), que a 20 dB de SNR queda 0,10 dB por debajo, dentro de su ruido entre semillas [V].
+
+### Paso 8 — Exportación a ONNX
+1. **¿Por qué se exporta a ONNX y por qué se compara en CPU?** ONNX es un formato intercambiable que luego consumirán TensorRT y otros runtimes. Se comprueba que el modelo exportado da lo mismo que el original (diferencia máxima < 1e-4). Se compara en CPU en ambos lados porque en la GPU TF32 mete diferencias de ~1e-3 que no son del formato.
+2. **¿Por qué una semilla "representativa" y no la mejor?** Elegir la mejor sobre test sobreestimaría el rendimiento típico; la semilla más cercana a la media representa el comportamiento esperado de esa configuración.
 
 ---
 
 ## Pendientes
 - [x] Rebanadas medidas (21), cola de la noche y KD finales (25 entrenamientos): hechos.
-- [ ] Paso 7: ejecutar `evaluar.py` y `tabla_calidad.py` en la Jetson, subir `modelos/calidad.csv` y los dos CSV agregados.
-- [ ] Paso 8 (ONNX; instalar onnx/onnxruntime fijando numpy==1.26.4; elegir la semilla más cercana a la media), Paso 9 (figuras).
+- [x] Paso 7 (evaluación en test): hecho.
+- [ ] Paso 8: instalar onnx y onnxruntime (numpy==1.26.4 fijado), ejecutar `exportar_onnx.py` y subir `P3_paso8_onnx.csv` y `modelos_onnx.json`.
+- [ ] Paso 9 (figuras).
 - [ ] Decidir si se versionan los `.pth` del teacher (68 MB cada uno).
 - [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, que la energía del entrenamiento es una extrapolación desde rebanadas, y el incidente de potencia (entrenamiento en 25 W).
