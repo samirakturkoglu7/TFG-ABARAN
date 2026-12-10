@@ -1,14 +1,24 @@
 run,ancho,kd,alfa,beta,seed,epocas_hechas,mejor_epoca,mejor_mse_val,parada,segundos_por_epoca_media,segundos_reloj_total,teacher_cache
+unet16_akd_b0.03_s1,16,akd,0.5,0.03,1,29,24,0.016556795686483383,early_stopping (paciencia 5),41.96,1221.2,True
+unet16_akd_b0.03_s2,16,akd,0.5,0.03,2,30,25,0.016649771481752396,early_stopping (paciencia 5),42.7,1285.4,True
+unet16_akd_b0.03_s3,16,akd,0.5,0.03,3,27,22,0.016588563099503517,early_stopping (paciencia 5),41.33,1119.8,True
 unet16_no_s1,16,no,0.5,1.0,1,23,18,0.01662929728627205,early_stopping (paciencia 5),35.15,810.9,False
 unet16_no_s2,16,no,0.5,1.0,2,34,29,0.016573680564761162,early_stopping (paciencia 5),35.15,1198.2,False
 unet16_no_s3,16,no,0.5,1.0,3,22,17,0.016608161851763725,early_stopping (paciencia 5),35.17,776.0,False
-unet4_akd_b0.03_s1,4,akd,0.5,0.03,1,40,36,0.018067043274641037,epocas_max,20.78,833.7,True
-unet4_akd_b0.1_s1,4,akd,0.5,0.1,1,40,40,0.018327094614505768,epocas_max,19.66,788.9,True
+unet16_resp_a0.3_s1,16,resp,0.3,1.0,1,35,30,0.016546117141842842,early_stopping (paciencia 5),68.68,2409.3,True
+unet16_resp_a0.3_s2,16,resp,0.3,1.0,2,40,35,0.01646689884364605,early_stopping (paciencia 5),37.23,1495.1,True
+unet16_resp_a0.3_s3,16,resp,0.3,1.0,3,30,25,0.016521241515874863,early_stopping (paciencia 5),37.27,1122.5,True
+unet4_akd_b0.03_s1,4,akd,0.5,0.03,1,41,36,0.018067043274641037,early_stopping (paciencia 5),21.9,900.4,True
+unet4_akd_b0.03_s2,4,akd,0.5,0.03,2,41,36,0.018454918637871742,early_stopping (paciencia 5),42.87,1761.7,True
+unet4_akd_b0.03_s3,4,akd,0.5,0.03,3,54,49,0.018112365156412125,early_stopping (paciencia 5),42.43,2296.0,True
+unet4_akd_b0.1_s1,4,akd,0.5,0.1,1,45,40,0.018327094614505768,early_stopping (paciencia 5),24.4,1101.1,True
 unet4_akd_b0.3_s1,4,akd,0.5,0.3,1,32,27,0.01888664811849594,early_stopping (paciencia 5),19.67,631.4,True
 unet4_no_s1,4,no,0.5,1.0,1,32,27,0.01781361550092697,early_stopping (paciencia 5),14.4,462.7,False
 unet4_no_s2,4,no,0.5,1.0,2,39,34,0.01834898628294468,early_stopping (paciencia 5),14.52,568.7,False
 unet4_no_s3,4,no,0.5,1.0,3,36,31,0.01810029335319996,early_stopping (paciencia 5),14.09,509.6,False
-unet4_resp_a0.3_s1,4,resp,0.3,1.0,1,40,40,0.017666861414909363,epocas_max,15.0,602.7,True
+unet4_resp_a0.3_s1,4,resp,0.3,1.0,1,55,50,0.01760890893638134,early_stopping (paciencia 5),25.31,1396.5,True
+unet4_resp_a0.3_s2,4,resp,0.3,1.0,2,42,37,0.018724408000707626,early_stopping (paciencia 5),31.07,1309.4,True
+unet4_resp_a0.3_s3,4,resp,0.3,1.0,3,42,37,0.01795203424990177,early_stopping (paciencia 5),30.92,1302.6,True
 unet4_resp_a0.5_s1,4,resp,0.5,1.0,1,39,34,0.017817389219999313,early_stopping (paciencia 5),14.54,569.6,True
 unet4_resp_a0.7_s1,4,resp,0.7,1.0,1,39,34,0.01788049004971981,early_stopping (paciencia 5),14.64,573.5,True
 unet64_no_s1,64,no,0.5,1.0,1,18,13,0.016514526680111885,early_stopping (paciencia 5),208.95,3813.0,False

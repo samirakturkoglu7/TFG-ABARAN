@@ -1,0 +1,28 @@
+run                          épocas mejor  mejor val mse                     parada  s/época  horas
+unet16_akd_b0.03_s1              29    24   1.655680e-02 early_stopping (paciencia      42.0   0.34
+unet16_akd_b0.03_s2              30    25   1.664977e-02 early_stopping (paciencia      42.7   0.36
+unet16_akd_b0.03_s3              27    22   1.658856e-02 early_stopping (paciencia      41.3   0.31
+unet16_no_s1                     23    18   1.662930e-02 early_stopping (paciencia      35.1   0.23
+unet16_no_s2                     34    29   1.657368e-02 early_stopping (paciencia      35.1   0.33
+unet16_no_s3                     22    17   1.660816e-02 early_stopping (paciencia      35.2   0.22
+unet16_resp_a0.3_s1              35    30   1.654612e-02 early_stopping (paciencia      68.7   0.67
+unet16_resp_a0.3_s2              40    35   1.646690e-02 early_stopping (paciencia      37.2   0.42
+unet16_resp_a0.3_s3              30    25   1.652124e-02 early_stopping (paciencia      37.3   0.31
+unet4_akd_b0.03_s1               41    36   1.806704e-02 early_stopping (paciencia      21.9   0.25
+unet4_akd_b0.03_s2               41    36   1.845492e-02 early_stopping (paciencia      42.9   0.49
+unet4_akd_b0.03_s3               54    49   1.811237e-02 early_stopping (paciencia      42.4   0.64
+unet4_akd_b0.1_s1                45    40   1.832709e-02 early_stopping (paciencia      24.4   0.31
+unet4_akd_b0.3_s1                32    27   1.888665e-02 early_stopping (paciencia      19.7   0.18
+unet4_no_s1                      32    27   1.781362e-02 early_stopping (paciencia      14.4   0.13
+unet4_no_s2                      39    34   1.834899e-02 early_stopping (paciencia      14.5   0.16
+unet4_no_s3                      36    31   1.810029e-02 early_stopping (paciencia      14.1   0.14
+unet4_resp_a0.3_s1               55    50   1.760891e-02 early_stopping (paciencia      25.3   0.39
+unet4_resp_a0.3_s2               42    37   1.872441e-02 early_stopping (paciencia      31.1   0.36
+unet4_resp_a0.3_s3               42    37   1.795203e-02 early_stopping (paciencia      30.9   0.36
+unet4_resp_a0.5_s1               39    34   1.781739e-02 early_stopping (paciencia      14.5   0.16
+unet4_resp_a0.7_s1               39    34   1.788049e-02 early_stopping (paciencia      14.6   0.16
+unet64_no_s1                     18    13   1.651453e-02 early_stopping (paciencia     208.9   1.06
+unet64_no_s2                     20    15   1.652677e-02 early_stopping (paciencia     208.8   1.18
+unet64_no_s3                     20    15   1.654042e-02 early_stopping (paciencia     208.6   1.18
+total: 25 entrenamientos, 10.31 h de reloj
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/resultados/P3_paso6_resumen.csv
