@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso8-v2 -->
+<!-- Marcador de versión: EXP-P3-paso9-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -354,6 +354,15 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - [I] El w4 sin KD (s3) acumula en fp32 un error ~100 veces mayor que los otros 6 modelos (4,6e-4 frente a ≤ 2,1e-5), a pesar de ser el más pequeño. Una causa posible es la amplificación de BatchNorm con varianzas pequeñas, pero no se ha comprobado. Conviene vigilar su sensibilidad cuando se pruebe FP16 o INT8 en TensorRT (fase posterior).
 - Los .onnx de unet4 y unet16 se versionan. El de unet64 (~65 MB) no.
 
+## Paso 9 de 9 — Figuras (figuras.py; marcador EXP-P3-paso9-v1)
+
+### D69. Figuras a partir de los CSV
+- Las figuras se generan solo con los CSV ya versionados (`P3_paso7_calidad_agregada.csv`, `P3_paso7_diferencias_kd.csv`, `P3_paso6_resumen.csv`), sin la Jetson ni los datos. Salida en `P3/resultados/figuras/` (PNG a 200 dpi y PDF vectorial).
+- Fig. 1: mejora de SNR en test según el SNR de entrada, absoluta y relativa al Wiener ciego (w4, w16 y w64 sin KD). Fig. 2: efecto del KD por semilla (test, global). Fig. 3: barrido de alfa y beta en validación (ancho 4, semilla 1). Fig. 4: mejora global en test frente al número de parámetros.
+- Convenciones: color = ancho de la red (azul w64, naranja w16, turquesa w4) y gris discontinuo = Wiener; en las figuras 2 y 3 el color es el tipo de KD (violeta = respuesta, verde = AKD). Paleta validada (separación CVD y visión normal: PASS; el contraste de naranja y turquesa sobre blanco queda bajo 3:1, compensado con marcadores, etiquetas y leyenda).
+- Cada figura lleva su advertencia en el propio gráfico (3 semillas, una sola semilla en el barrido).
+- No hay figura de tiempo ni energía por muestra: las medidas de latencia y energía de inferencia corresponden a fases posteriores. Las de entrenamiento (rebanadas) están en tabla en el Paso 6b.
+
 ## Preguntas de tribunal por paso (con respuesta breve)
 Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o hipótesis.
 
@@ -399,11 +408,18 @@ Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o
 
 ---
 
+### Paso 9 — Figuras
+1. **¿Por qué la figura 1 tiene un panel con la diferencia respecto al Wiener?** Porque en el panel absoluto las curvas de w16 y w64 casi se superponen; restando el Wiener se ve cuánto gana cada red y que el w4 pierde 0,10 dB a 20 dB (dentro de su desviación entre semillas).
+2. **¿Por qué se dibuja cada semilla y no solo la media?** Con 3 semillas la desviación típica es poco fiable; ver los 3 puntos y cuántos mejoran evita sobreinterpretar un efecto de 0,03 dB.
+
+---
+
 ## Pendientes
 - [x] Rebanadas medidas (21), cola de la noche y KD finales (25 entrenamientos): hechos.
 - [x] Paso 7 (evaluación en test): hecho.
 - [x] Paso 8 (ONNX): hecho; 6 modelos OK y 1 OK_FP32 (D68).
 - [ ] Memoria: declarar el cambio de protobuf al instalar onnx (versiones antes y después en `P3_paso8_pip_*.txt`).
-- [ ] Paso 9 (figuras).
+- [x] Paso 9 (figuras): script entregado; hay que ejecutarlo en el PC y versionar `P3/resultados/figuras/`.
+- [ ] Informe final: solo cuando se pida "Genera el informe de resultados de EXP-P3".
 - [ ] Decidir si se versionan los `.pth` del teacher (68 MB cada uno).
 - [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, que la energía del entrenamiento es una extrapolación desde rebanadas, y el incidente de potencia (entrenamiento en 25 W).

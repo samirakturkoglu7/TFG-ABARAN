@@ -1,0 +1,32 @@
+# Marcador de versión: EXP-P3-paso9-v1
+# EXP-P3 · Paso 9 de 9 · Figuras a partir de los CSV (todo en el PC; no hace falta la Jetson)
+# No modifica el sistema salvo, si falta, instalar matplotlib en tu usuario (pip --user; deshacer: python3 -m pip uninstall matplotlib).
+
+# 1. Ir al repo y bajar lo último
+cd /home/abaran/TFG && git pull
+
+# 2. Mover los ficheros descargados (la bitácora sustituye a la anterior)
+mv ~/Descargas/figuras.py Metodologia_Oficial/P3/ && mv ~/Descargas/P3_paso9_figuras.txt Metodologia_Oficial/P3/comandos/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/
+
+# 3. Comprobar marcadores (si sale algún FALTA, PARA)
+for f in P3/figuras.py P3/comandos/P3_paso9_figuras.txt P3/analisis/EXP-P3_bitacora.md; do grep -q "EXP-P3-paso9-v1" Metodologia_Oficial/$f || echo "FALTA marcador en $f"; done; echo "comprobación terminada"
+
+# 4. Comprobar que están los 3 CSV de entrada (deben salir los 3; si falta alguno, PARA)
+ls Metodologia_Oficial/P3/resultados/P3_paso7_calidad_agregada.csv Metodologia_Oficial/P3/resultados/P3_paso7_diferencias_kd.csv Metodologia_Oficial/P3/resultados/P3_paso6_resumen.csv
+
+# 5. Comprobar matplotlib (si da error, instalar con el paso 5b)
+python3 -c "import matplotlib; print('matplotlib', matplotlib.__version__)"
+
+# 5b. SOLO si el paso 5 falló: instalar matplotlib en tu usuario
+python3 -m pip install --user matplotlib
+
+# 6. Generar las figuras (debe acabar con "OK: 4 figuras")
+python3 Metodologia_Oficial/P3/figuras.py
+
+# 7. Abrir y mirar las 4 figuras (si algo se ve mal, dime cuál)
+ls Metodologia_Oficial/P3/resultados/figuras/
+
+# 8. Subir al repo
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3 paso 9: figuras" && git push
+
+# Qué pegarme: la salida del paso 6 y, si algo se ve mal en alguna figura, su nombre y qué falla.
