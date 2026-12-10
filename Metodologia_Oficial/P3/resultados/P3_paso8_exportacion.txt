@@ -1,0 +1,13 @@
+[0;93m2026-12-10 16:14:57.146079981 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card1/device/vendor"[m
+[EXP-P3-paso8-v1] torch 2.5.0a0+872d972e41.nv24.08 · numpy 1.26.4 · onnx 1.23.2 · onnxruntime 1.23.2 · opset 17
+archivo                      semilla      KB     dif b1     dif b7    dif b32  estado
+unet64_no_s2.onnx                  2   66759   5.96e-07   2.77e-06   2.98e-06  OK
+unet16_no_s1.onnx                  1    4187   1.31e-06   1.43e-06   5.54e-06  OK
+unet16_resp_a0.3_s1.onnx           1    4187   1.43e-06   2.06e-05   1.62e-05  OK
+unet16_akd_b0.03_s3.onnx           3    4187   1.01e-06   5.27e-06   7.63e-06  OK
+unet4_no_s3.onnx                   3     272   2.50e-06   1.01e-04   9.45e-05  FALLA
+unet4_resp_a0.3_s3.onnx            3     272   2.44e-06   2.44e-06   3.10e-06  OK
+unet4_akd_b0.03_s3.onnx            3     272   3.22e-06   3.22e-06   1.36e-05  OK
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/modelos/modelos_onnx.json
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/resultados/P3_paso8_onnx.csv
+[EXP-P3-paso8-v1] FALLAN 1 de 7 modelos (diferencia >= 0.0001 u opset distinto). PARA.

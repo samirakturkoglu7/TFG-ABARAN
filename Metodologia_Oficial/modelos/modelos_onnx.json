@@ -1,0 +1,67 @@
+{
+  "version": "EXP-P3-paso8-v1",
+  "fecha": "2026-12-10T16:15:26+0100",
+  "opset": 17,
+  "entrada": "entrada (N, 2, 1024) float32",
+  "salida": "salida (N, 2, 1024) float32",
+  "batch_dinamico": "1-32",
+  "tolerancia": 0.0001,
+  "modelos": {
+    "unet64_no": {
+      "archivo": "unet64_no_s2.onnx",
+      "run": "unet64_no_s2",
+      "seed": 2,
+      "opset": 17,
+      "sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706",
+      "mejora_test_db": 6.0537
+    },
+    "unet16_no": {
+      "archivo": "unet16_no_s1.onnx",
+      "run": "unet16_no_s1",
+      "seed": 1,
+      "opset": 17,
+      "sha256": "14ba6c40912d092c7c5f94259e9fbd4e3e717a899d65b50e292fe303f22c85e4",
+      "mejora_test_db": 5.9909
+    },
+    "unet16_resp": {
+      "archivo": "unet16_resp_a0.3_s1.onnx",
+      "run": "unet16_resp_a0.3_s1",
+      "seed": 1,
+      "opset": 17,
+      "sha256": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec",
+      "mejora_test_db": 6.0306
+    },
+    "unet16_akd": {
+      "archivo": "unet16_akd_b0.03_s3.onnx",
+      "run": "unet16_akd_b0.03_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "35e628b9d2293a158918c8eb622ad4ef2e2df03754e4c1997d0c4615f2c8bb34",
+      "mejora_test_db": 6.006
+    },
+    "unet4_no": {
+      "archivo": "unet4_no_s3.onnx",
+      "run": "unet4_no_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444",
+      "mejora_test_db": 5.4175
+    },
+    "unet4_resp": {
+      "archivo": "unet4_resp_a0.3_s3.onnx",
+      "run": "unet4_resp_a0.3_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "dfe7bb7a8ef3d828c70cc6dd9a7c074f43a9213e5fa901ab128e2d20dcc9bb85",
+      "mejora_test_db": 5.4705
+    },
+    "unet4_akd": {
+      "archivo": "unet4_akd_b0.03_s3.onnx",
+      "run": "unet4_akd_b0.03_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "01eaaa736612618010e64245cb1249afe3966ccfcdb1b8459957ed9814bc0ebc",
+      "mejora_test_db": 5.4638
+    }
+  }
+}

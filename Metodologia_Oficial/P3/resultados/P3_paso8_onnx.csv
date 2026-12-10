@@ -1,0 +1,8 @@
+modelo,kd,run,seed,mejora_test_db,media_semillas_db,dif_a_media_db,archivo,tamano_kb,opset,dif_max_b1,dif_max_b7,dif_max_b32,estado
+unet64,no,unet64_no_s2,2,6.0537,6.0438,+0.0099,unet64_no_s2.onnx,66759,17,5.960e-07,2.772e-06,2.980e-06,OK
+unet16,no,unet16_no_s1,1,5.9909,6.0000,-0.0091,unet16_no_s1.onnx,4187,17,1.311e-06,1.431e-06,5.543e-06,OK
+unet16,resp,unet16_resp_a0.3_s1,1,6.0306,6.0302,+0.0004,unet16_resp_a0.3_s1.onnx,4187,17,1.431e-06,2.056e-05,1.615e-05,OK
+unet16,akd,unet16_akd_b0.03_s3,3,6.0060,5.9796,+0.0264,unet16_akd_b0.03_s3.onnx,4187,17,1.013e-06,5.268e-06,7.629e-06,OK
+unet4,no,unet4_no_s3,3,5.4175,5.4318,-0.0143,unet4_no_s3.onnx,272,17,2.503e-06,1.013e-04,9.453e-05,FALLA
+unet4,resp,unet4_resp_a0.3_s3,3,5.4705,5.4578,+0.0127,unet4_resp_a0.3_s3.onnx,272,17,2.444e-06,2.444e-06,3.099e-06,OK
+unet4,akd,unet4_akd_b0.03_s3,3,5.4638,5.4108,+0.0530,unet4_akd_b0.03_s3.onnx,272,17,3.219e-06,3.219e-06,1.359e-05,OK
