@@ -340,7 +340,19 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Comprobación: `onnx.checker`, opset = 17, y ONNX Runtime (CPU) frente a PyTorch (CPU, fp32) con 160 ejemplos reales de test (32 por SNR) en lotes de 1, 7 y 32: diferencia absoluta máxima < 1e-4. Se compara en CPU en ambos lados porque en la GPU TF32 introduce diferencias de ~1e-3 que no vienen del ONNX [I].
 - Salidas: `modelos/<run>.onnx`, `modelos/modelos_onnx.json` (manifiesto con sha256) y `P3/resultados/P3_paso8_onnx.csv`. El `.onnx` del teacher (~65 MB) no se versiona (`modelos/.gitignore`).
 - Instalación de `onnx` y `onnxruntime` en la Jetson con `pip install --user` y la restricción `numpy==1.26.4`, guardando `pip freeze` antes y después (D44). Deshacer: `pip uninstall -y onnx onnxruntime` y los paquetes nuevos que muestre el `diff`.
-- [V en sandbox, torch 2.15, numpy 2.5.3] Con pesos aleatorios, los 7 modelos se exportan y la diferencia máxima es ~2e-7. Aún no hay resultados oficiales de la Jetson.
+- [V en sandbox, torch 2.15, numpy 2.5.3] Con pesos aleatorios, los 7 modelos se exportan y la diferencia máxima es ~2e-7.
+
+### Resultados oficiales del Paso 8 (Jetson, 2026-12-10; `P3/resultados/P3_paso8_exportacion.txt`, `P3_paso8_onnx.csv`, `modelos/modelos_onnx.json`)
+- [V] Entorno: torch 2.5.0a0+872d972e41.nv24.08, numpy 1.26.4 (sin cambios), onnx 1.23.2, onnxruntime 1.23.2, opset 17. La instalación añadió coloredlogs, flatbuffers, humanfriendly, ml_dtypes, onnx y onnxruntime, y cambió la versión de protobuf (`P3_paso8_pip_antes.txt` y `P3_paso8_pip_despues.txt`). [V] `import torch` y el script funcionan con el protobuf nuevo. El aviso "GPU device discovery failed" de onnxruntime es inocuo (se usa solo CPU).
+- [V] Semillas exportadas (la más cercana a la media de 3 semillas): w64 sin KD s2; w16 sin KD s1, respuesta s1, AKD s3; w4 sin KD s3, respuesta s3, AKD s3. Las 7 pasan `onnx.checker` con opset 17.
+- [V] Diferencia absoluta máxima ONNX Runtime frente a PyTorch (CPU, fp32, 160 ejemplos de test, lotes 1, 7 y 32): 6 de los 7 modelos quedan por debajo de 1e-4 (máximo 2,06e-5). El w4 sin KD (s3) da 2,5e-6 con lote 1 y 1,01e-4 y 9,45e-5 con lotes 7 y 32, por encima del umbral.
+- [V] Diagnóstico con referencia en float64 para ese modelo: el error de PyTorch fp32 frente a fp64 es 4,60e-4 y el de ONNX Runtime fp32 es 3,65e-4 (escala de la salida: 2,12). ONNX Runtime no se aleja más que PyTorch de la referencia, así que la diferencia es redondeo fp32 y no un fallo de la exportación.
+
+### D68. Criterio de aceptación del ONNX (decidido tras ver el dato)
+- El umbral estricto de 1e-4 sigue siendo el criterio principal. Los modelos que lo superan se diagnostican contra fp64: se aceptan como `OK_FP32` si el error de ONNX Runtime no supera el doble del de PyTorch y ambos son < 1e-3. Es un criterio que se añadió después de ver que un modelo superaba 1e-4, por eso queda declarado aquí. El resultado de cada modelo está en el CSV (columnas `err_torch_vs_fp64`, `err_ort_vs_fp64`).
+- [V] Un error de ~4e-4 sobre una salida de escala ~2 es de ~2e-4 en relación, sin efecto práctico sobre la mejora de SNR.
+- [I] El w4 sin KD (s3) acumula en fp32 un error ~100 veces mayor que los otros 6 modelos (4,6e-4 frente a ≤ 2,1e-5), a pesar de ser el más pequeño. Una causa posible es la amplificación de BatchNorm con varianzas pequeñas, pero no se ha comprobado. Conviene vigilar su sensibilidad cuando se pruebe FP16 o INT8 en TensorRT (fase posterior).
+- Los .onnx de unet4 y unet16 se versionan. El de unet64 (~65 MB) no.
 
 ## Preguntas de tribunal por paso (con respuesta breve)
 Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o hipótesis.
@@ -383,13 +395,15 @@ Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o
 ### Paso 8 — Exportación a ONNX
 1. **¿Por qué se exporta a ONNX y por qué se compara en CPU?** ONNX es un formato intercambiable que luego consumirán TensorRT y otros runtimes. Se comprueba que el modelo exportado da lo mismo que el original (diferencia máxima < 1e-4). Se compara en CPU en ambos lados porque en la GPU TF32 mete diferencias de ~1e-3 que no son del formato.
 2. **¿Por qué una semilla "representativa" y no la mejor?** Elegir la mejor sobre test sobreestimaría el rendimiento típico; la semilla más cercana a la media representa el comportamiento esperado de esa configuración.
+3. **Un modelo superó 1e-4. ¿Cómo sabes que el ONNX está bien?** Se midió el error de ambos frente a una referencia en float64: ONNX Runtime (3,65e-4) no se aleja más que PyTorch (4,60e-4), así que es redondeo fp32 y no fallo del formato [V]. El criterio extra se añadió tras ver el dato y está declarado (D68).
 
 ---
 
 ## Pendientes
 - [x] Rebanadas medidas (21), cola de la noche y KD finales (25 entrenamientos): hechos.
 - [x] Paso 7 (evaluación en test): hecho.
-- [ ] Paso 8: instalar onnx y onnxruntime (numpy==1.26.4 fijado), ejecutar `exportar_onnx.py` y subir `P3_paso8_onnx.csv` y `modelos_onnx.json`.
+- [x] Paso 8 (ONNX): hecho; 6 modelos OK y 1 OK_FP32 (D68).
+- [ ] Memoria: declarar el cambio de protobuf al instalar onnx (versiones antes y después en `P3_paso8_pip_*.txt`).
 - [ ] Paso 9 (figuras).
 - [ ] Decidir si se versionan los `.pth` del teacher (68 MB cada uno).
 - [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, que la energía del entrenamiento es una extrapolación desde rebanadas, y el incidente de potencia (entrenamiento en 25 W).
