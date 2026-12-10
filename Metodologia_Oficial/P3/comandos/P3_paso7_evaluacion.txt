@@ -1,0 +1,50 @@
+# Marcador de versión: EXP-P3-paso7-v1
+# EXP-P3 · Paso 7 de 9 · Evaluación de los 21 modelos en el conjunto de TEST (una sola vez)
+# No modifica el sistema ni mide tiempo o energía. Usa la GPU un par de minutos [E]. Escribe filas en modelos/calidad.csv
+# (volver a ejecutarla sustituye esas filas, no duplica). Funciona con la Jetson en modo escritorio o terminal y en cualquier modo de potencia.
+# Hace falta que no haya ningún entrenamiento en marcha.
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo
+REPO=/home/abaran/TFG && cd "$REPO"
+
+# 2. Mover los ficheros descargados (la bitácora sustituye a la anterior)
+mv ~/Descargas/evaluar.py ~/Descargas/tabla_calidad.py Metodologia_Oficial/P3/ && mv -f ~/Descargas/EXP-P3_bitacora.md Metodologia_Oficial/P3/analisis/ && mv ~/Descargas/P3_paso7_evaluacion.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores de versión (si sale algún FALTA, PARA)
+for f in P3/evaluar.py P3/tabla_calidad.py P3/analisis/EXP-P3_bitacora.md P3/comandos/P3_paso7_evaluacion.txt; do grep -q "EXP-P3-paso7-v1" Metodologia_Oficial/$f || echo "FALTA marcador en $f"; done; echo "comprobación terminada"
+
+# 4. Comprobar que compilan
+python3 -m py_compile Metodologia_Oficial/P3/evaluar.py Metodologia_Oficial/P3/tabla_calidad.py && echo "OK sintaxis"
+
+# 5. Subir al repo
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3 paso 7: evaluar.py y tabla_calidad.py; bitacora con KD finales" && git push
+
+# ======================= PARTE B — JETSON =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcadores (si falla, PARA)
+cd Metodologia_Oficial && for f in P3/evaluar.py P3/tabla_calidad.py; do grep -q "EXP-P3-paso7-v1" $f && echo "OK $f" || echo "FALTA marcador en $f -> PARA"; done
+
+# 3. Comprobar que no hay entrenamientos en marcha (no debe salir ninguna línea)
+pgrep -af "entrenar.py|cola.py"
+
+# 4. Comprobar que los datos siguen siendo los del Paso 2 (si falla, PARA; unos 10-20 s)
+(cd datos && sha256sum -c --quiet hashes.txt) && echo "OK datos"
+
+# 5. Comprobar que están los 21 pesos finales (debe salir 21)
+ls modelos/unet64_no_s?.pth modelos/unet16_no_s?.pth modelos/unet16_resp_a0.3_s?.pth modelos/unet16_akd_b0.03_s?.pth modelos/unet4_no_s?.pth modelos/unet4_resp_a0.3_s?.pth modelos/unet4_akd_b0.03_s?.pth | wc -l
+
+# 6. EVALUAR en test los 21 modelos (guarda la salida en un .txt). Debe acabar con "[EXP-P3-paso7-v1] OK" y la comprobación de la identidad en 0.000000 dB
+python3 P3/evaluar.py 2>&1 | tee P3/resultados/P3_paso7_evaluacion.txt
+
+# 7. Tabla agregada: media ± std entre semillas y diferencias con y sin KD
+python3 P3/tabla_calidad.py 2>&1 | tee P3/resultados/P3_paso7_tabla.txt
+
+# 8. Subir los resultados (calidad.csv está en modelos/; los .pth no se suben)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/modelos/calidad.csv Metodologia_Oficial/P3/resultados && git commit -m "EXP-P3 paso 7: calidad en test de los 21 modelos" && git push
+
+# Qué pegarme: P3_paso7_evaluacion.txt y P3_paso7_tabla.txt (por git: en el PC haz git pull en /home/abaran/TFG y adjúntalos), más P3_paso7_calidad_agregada.csv y P3_paso7_diferencias_kd.csv.

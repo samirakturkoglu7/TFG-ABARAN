@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso6-v3 -->
+<!-- Marcador de versión: EXP-P3-paso7-v1 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**
@@ -290,11 +290,38 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - [I] Interpretación (hipótesis, no medida): en regresión de denoising la señal limpia ya es la supervisión óptima; la salida del teacher es una aproximación de esa misma señal (sin la información adicional que dan las probabilidades en clasificación), y el teacher apenas mejora al w16 (0,46 %). Los valores de alfa y beta más bajos solo se acercan al caso sin KD.
 - Límites: alfa 0,3 y beta 0,03 son los extremos de la rejilla (el óptimo podría estar fuera, aunque la tendencia monótona indica que sería el caso sin KD); una semilla; los runs que llegaron a 40 épocas (resp 0,3; akd 0,03 y 0,1) se pararon por el tope, no por early stopping, y pueden estar truncados (su mejor época era 36-40).
 
-### D64. Extender el tope de épocas a 60 y elección automática de alfa y beta (propuesta del 2026-12-04, pendiente de visto bueno del usuario)
+### D64. Extender el tope de épocas a 60 y elección automática de alfa y beta (propuesta 2026-12-04; visto bueno del usuario y ejecución el 2026-12-09)
 - Los runs sin KD (los 9 estudiantes y teachers) pararon por early stopping antes de la época 40 (máximo 39): con un tope de 60 habrían dado exactamente lo mismo. Subir el tope a 60 solo afecta a los runs que llegarían a 40, y trata igual a todos los modelos. Los 3 runs del barrido que llegaron al tope se continúan hasta 60 épocas con `--reanudar` (`cola.py --fase barrido_ext --epocas-max 60`, <= ~17 min [E]).
 - Regla de elección (fijada en D62, sin cambios): alfa y beta con menor MSE de val del barrido (`cola.py --fase kd_final --auto`). La salida imprime la tabla completa y la elección. Con los números actuales saldrían alfa 0,3 y beta 0,03, pero el barrido extendido puede cambiarlo.
 - Los 12 KD finales: `cola.py --fase kd_final --auto --epocas-max 60`. Los runs de semilla 1 del ancho 4 que coinciden con la elección no se repiten (ya están hechos y extendidos). Estimación [E]: ~3,2 h realistas, ~6 h como máximo; más ~10 min de cálculo de caché del teacher.
-- Resultado esperado [I]: KD sin mejora significativa en ancho 4 y sin margen en ancho 16 (brecha 0,46 %). Se ejecuta igualmente con 3 semillas para poder decirlo con media y std en la memoria.
+- Resultado esperado [I] (antes de ejecutar): KD sin mejora en ancho 4 y poco margen en ancho 16. El resultado real está en D65.
+
+### Resultados oficiales de los KD finales (Jetson, 2026-12-09 y 2026-12-10; `P3/resultados/P3_paso6_resumen.csv` y `.txt`)
+- [V] 25 entrenamientos en total, 10,31 h de reloj. Barrido extendido a 60 épocas: la elección sigue siendo alfa 0,3 y beta 0,03 (mejor val de cada tipo; alfa 0,3 pasó de 0,017667 a 0,017609 en 55 épocas). Todos los runs finales pararon por early stopping (27-55 épocas).
+- [V] Mejor MSE de validación, media ± std muestral entre las 3 semillas (semilla k del alumno con el teacher de semilla k): teacher w64 0,016527 ± 0,000013 · w16 sin KD 0,016604 ± 0,000028 · w16 KD respuesta (alfa 0,3) 0,016511 ± 0,000041 · w16 AKD (beta 0,03) 0,016598 ± 0,000047 · w4 sin KD 0,018088 ± 0,000268 · w4 KD respuesta 0,018095 ± 0,000571 · w4 AKD 0,018211 ± 0,000212.
+- [V] Diferencia con KD menos sin KD, misma semilla (% de MSE de validación; semillas 1, 2, 3 y media):
+  - w16 KD respuesta: -0,50 %, -0,64 %, -0,52 % (media -0,56 %, unos -0,024 dB). Mejora en 3 de 3 semillas; t pareado -12,6 con 2 g.l. (indicativo con n = 3). Su MSE medio (0,016511) iguala al del teacher (0,016527; diferencia menor que 1,3 veces la std del teacher).
+  - w16 AKD: -0,44 %, +0,46 %, -0,12 % (media -0,03 %). Sin efecto.
+  - w4 KD respuesta: -1,15 %, +2,05 %, -0,82 % (media +0,04 %). Sin efecto; la std entre semillas sube de 1,5 % (sin KD) a 3,2 %.
+  - w4 AKD: +1,42 %, +0,58 %, +0,07 % (media +0,68 %). Ligeramente peor, no significativo (t = 1,76).
+- [I] Lectura: el KD de respuesta ayuda de forma consistente al w16, que tiene capacidad para imitar a un teacher casi igual de bueno (brecha 0,46 %); no ayuda al w4, cuya brecha con el teacher es del 9,4 %. AKD no ayuda en ningún ancho. El mecanismo (por ejemplo, regularización por tener un objetivo más suave) es hipótesis, no medido. La ganancia absoluta es pequeña (0,56 % de MSE).
+- Sesgo posible: alfa se eligió en el ancho 4 con validación; no se ajustó al w16, así que la mejora del w16 no viene de haberlo seleccionado en él. Todo esto es en VALIDACIÓN: el test (Paso 7) es la comprobación.
+- [V] Incidente de potencia (2026-12-09): la placa estaba en modo 7 W (épocas del w16 a 128 s en vez de 38 s). Aplicar MAXN con `jetson_clocks` produjo avisos "System throttled due to Over-current" repetidos (fuente de alimentación). Se pasó a 25 W sin `jetson_clocks`; los avisos pararon y el w16 quedó a ~40-46 s por época. [I] El MAXN sostenido no es viable con esta fuente en entrenamiento largo; las rebanadas (tramos de 15 s en MAXN) no mostraron el problema.
+- Los segundos por época de los runs hechos el 9 de diciembre (7 W, 25 W) no son comparables con los de MAXN (por ejemplo unet16_resp_a0.3_s1 68,7 s por época, unet4_resp s2/s3 ~31 s frente a 14,5 s en MAXN). Los datos oficiales de tiempo y energía son los de las rebanadas (MAXN, 2026-12-03).
+- Revisión de D56 y D62: el resultado de que "KD no mejora" era válido solo para el ancho 4.
+
+### D65. Conclusión del Paso 6
+- Se mantienen los 21 modelos finales (teacher w64, w16 y w4 con tres variantes, 3 semillas), alfa = 0,3 y beta = 0,03. Los runs del barrido distintos de estos (alfa 0,5 y 0,7; beta 0,1 y 0,3) solo se usan para la figura del barrido y no se evalúan en test.
+
+## Paso 7 de 9 — Evaluación en test (evaluar.py y tabla_calidad.py; marcador EXP-P3-paso7-v1)
+
+### D66. Protocolo de evaluación
+- El test se usa una sola vez y no interviene en ninguna elección: alfa, beta, W del Wiener y parada temprana se fijaron con validación.
+- 21 modelos (teacher w64; w16 y w4 sin KD, KD de respuesta y AKD; 3 semillas) con los mejores pesos en validación (`modelos/<run>.pth`), fp32, mismo flag TF32 de cuDNN que en el entrenamiento.
+- Métricas de D45 por grupo de SNR de entrada (0, 5, 10, 15, 20 dB) y global, en `modelos/calidad.csv`, `particion=test`, runtime pytorch (vuelve a ejecutarse sin duplicar filas).
+- Comprobación interna: el modelo identidad por la misma tubería da 0,0000 dB. Si no, el script se detiene.
+- Agregación: media ± std muestral entre semillas y diferencias con y sin KD de la misma semilla (`P3_paso7_calidad_agregada.csv`, `P3_paso7_diferencias_kd.csv`). Con 3 semillas la std es orientativa: se enseñan siempre las 3 diferencias.
+- [V en sandbox] Con modelos de pesos aleatorios, `evaluar.py` y `tabla_calidad.py` funcionan, la identidad da 0 dB y reejecutar no duplica (126 filas). Aún no hay resultados oficiales de test.
 
 ---
 
@@ -326,16 +353,19 @@ Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o
 1. **¿Por qué mides una rebanada de ~15 s y no el entrenamiento completo?** El coste por paso es constante (misma forma y lote). La ventana de 15 s caracteriza el paso con energía y desglose por etapas bajo condiciones controladas (T inicial <= 50 °C, ambiente conocido); la energía total del entrenamiento es una extrapolación (mJ por muestra por muestras vistas) y se declara como tal (D61).
 2. **¿Por qué precalculas las salidas del teacher?** Está congelado y en eval, y el train es fijo: es equivalente y ahorra ~60 s por época (la época de un w4 con KD pasa de 76 a 15,6 s [V]). El coste real del KD se reporta con la rebanada con el teacher en vivo, no con el atajo (D60).
 3. **¿Por qué el early stopping se decide con el MSE de validación y no con la pérdida de entrenamiento?** La pérdida de un modelo con KD incluye otros términos y no es comparable; el MSE de validación es la misma métrica para todos los modelos (D58).
-4. **¿Qué concluyes del KD, y invalida el experimento un resultado negativo?** En ancho 4 el KD de respuesta no mejora de forma distinguible (mejor caso -0,82 %, menor que la std entre semillas del 1,5 %) y AKD empeora cuanto mayor es beta (hasta +6 %) [V]. En ancho 16 casi no hay margen: el teacher solo mejora al w16 un 0,46 % [V]. No invalida el experimento: se ha medido con barrido, 3 semillas y regla fijada de antemano. La explicación (la señal limpia ya es la mejor supervisión en regresión) es una hipótesis [I].
-5. **¿Qué limitaciones tiene el barrido?** Una semilla, solo ancho 4, 6 configuraciones, óptimo en el borde de la rejilla y tres runs parados por el tope de 40 épocas (D64 propone subirlo a 60).
+4. **¿Qué concluyes del KD?** Con 3 semillas y validación [V]: el KD de respuesta mejora de forma consistente al w16 (-0,56 % de MSE, 3 de 3 semillas, unos 0,024 dB: pequeña pero constante) y lo deja a la altura del teacher; no mejora al w4 (+0,04 %, con mucha dispersión entre semillas) y AKD no mejora en ningún ancho. El mecanismo es una hipótesis [I]. Faltaría confirmarlo en test (Paso 7).
+5. **¿Qué limitaciones tiene el barrido?** Una semilla, solo ancho 4, 6 configuraciones y óptimo en el borde de la rejilla (alfa 0,3 y beta 0,03 son los valores menores probados). Los tres runs que habían parado en el tope de 40 épocas se continuaron hasta 60 (D64). El alfa elegido en el ancho 4 se aplicó sin reajustar al ancho 16.
+6. **¿Por qué se entrenó en 25 W y no en MAXN?** El MAXN sostenido disparaba avisos de sobrecorriente de la fuente. No altera los resultados de calidad (entrenar no es medir), pero hace que los tiempos por época de esos runs no sean comparables. Las medidas oficiales de tiempo y energía son las rebanadas, tomadas en MAXN con ventanas de 15 s.
+
+### Paso 7 — Evaluación en test
+1. **¿Por qué se evalúa en test una sola vez y al final?** Porque alfa, beta, la ventana del Wiener y la parada temprana se eligieron con validación. Si se eligiera algo mirando el test, el resultado sería optimista. Aquí el test no decide nada: solo informa.
+2. **¿Qué garantiza que la tubería de evaluación está bien?** Pasar el modelo identidad por la misma tubería debe dar 0,0000 dB de mejora; si no, el script se detiene. Además las referencias clásicas (Wiener, 5,135 dB) se calcularon con las mismas métricas sobre el mismo test.
 
 ---
 
 ## Pendientes
-- [x] Probar `entrenar.py` v2, `rebanadas.py` y `cola.py` en la Jetson. Hecho.
-- [x] Rebanadas medidas (21), con 23,5 °C [E]. Hecho.
-- [x] Cola nocturna terminada (5,72 h).
-- [ ] Visto bueno a D64; lanzar `barrido_ext` y `kd_final --auto` (cola.py v3).
+- [x] Rebanadas medidas (21), cola de la noche y KD finales (25 entrenamientos): hechos.
+- [ ] Paso 7: ejecutar `evaluar.py` y `tabla_calidad.py` en la Jetson, subir `modelos/calidad.csv` y los dos CSV agregados.
+- [ ] Paso 8 (ONNX; instalar onnx/onnxruntime fijando numpy==1.26.4; elegir la semilla más cercana a la media), Paso 9 (figuras).
 - [ ] Decidir si se versionan los `.pth` del teacher (68 MB cada uno).
-- [ ] Paso 7 (evaluación en test), Paso 8 (ONNX; instalar onnx/onnxruntime fijando numpy==1.26.4), Paso 9 (figuras).
-- [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, y que la energía del entrenamiento es una extrapolación desde rebanadas.
+- [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, que la energía del entrenamiento es una extrapolación desde rebanadas, y el incidente de potencia (entrenamiento en 25 W).
