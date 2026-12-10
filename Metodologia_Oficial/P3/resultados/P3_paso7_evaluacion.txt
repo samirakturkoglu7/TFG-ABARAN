@@ -1,0 +1,28 @@
+[EXP-P3-paso7-v1] dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08 · alfa 0.3 · beta 0.03
+21 modelos listos (esperados 21).
+test: 5000 ejemplos · SNR de entrada: [0.0, 5.0, 10.0, 15.0, 20.0]
+comprobación: modelo identidad por la misma tubería -> mejora de SNR +0.000000 dB (debe ser 0)
+modelo                      mejora SNR (dB)     MSE test
+unet64_no_s1                         6.0870 1.867970e-02
+unet64_no_s2                         6.0537 1.871621e-02
+unet64_no_s3                         5.9906 1.866847e-02
+unet16_no_s1                         5.9909 1.878836e-02
+unet16_no_s2                         6.0198 1.872031e-02
+unet16_no_s3                         5.9894 1.875634e-02
+unet16_resp_a0.3_s1                  6.0306 1.873103e-02
+unet16_resp_a0.3_s2                  6.0365 1.859679e-02
+unet16_resp_a0.3_s3                  6.0234 1.864363e-02
+unet16_akd_b0.03_s1                  6.0145 1.870023e-02
+unet16_akd_b0.03_s2                  5.9184 1.881473e-02
+unet16_akd_b0.03_s3                  6.0060 1.871471e-02
+unet4_no_s1                          5.5434 2.009657e-02
+unet4_no_s2                          5.3346 2.080130e-02
+unet4_no_s3                          5.4175 2.047818e-02
+unet4_resp_a0.3_s1                   5.6050 1.985313e-02
+unet4_resp_a0.3_s2                   5.2980 2.118807e-02
+unet4_resp_a0.3_s3                   5.4705 2.029383e-02
+unet4_akd_b0.03_s1                   5.4732 2.039677e-02
+unet4_akd_b0.03_s2                   5.2955 2.090143e-02
+unet4_akd_b0.03_s3                   5.4638 2.045384e-02
+escritas 126 filas en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/modelos/calidad.csv
+[EXP-P3-paso7-v1] OK
