@@ -1,6 +1,6 @@
 {
-  "version": "EXP-P3-paso8-v1",
-  "fecha": "2026-12-10T16:15:26+0100",
+  "version": "EXP-P3-paso8-v2",
+  "fecha": "2026-12-10T16:22:35+0100",
   "opset": 17,
   "entrada": "entrada (N, 2, 1024) float32",
   "salida": "salida (N, 2, 1024) float32",
