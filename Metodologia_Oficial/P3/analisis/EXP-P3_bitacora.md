@@ -1,4 +1,4 @@
-<!-- Marcador de versión: EXP-P3-paso8-v1 -->
+<!-- Marcador de versión: EXP-P3-paso8-v2 -->
 # EXP-P3 — Bitácora
 
 **Experimento 3: Generación del conjunto de datos sintético, diseño de los modelos de denoising y entrenamiento de referencia con Knowledge Distillation en NVIDIA Jetson Orin Nano**

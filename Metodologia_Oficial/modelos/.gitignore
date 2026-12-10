@@ -3,3 +3,5 @@
 *.tmp
 # EXP-P3-paso8-v1: el ONNX del teacher no se versiona
 unet64_*.onnx
+# EXP-P3-paso8-v2: el ONNX del teacher no se versiona
+unet64_*.onnx

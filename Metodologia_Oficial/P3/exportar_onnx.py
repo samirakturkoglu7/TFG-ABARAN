@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 EXP-P3 · Paso 8 · Exportación a ONNX de los modelos finales y comprobación frente a PyTorch.
-Marcador de versión: EXP-P3-paso8-v1
+Marcador de versión: EXP-P3-paso8-v2
 
 Para cada una de las 7 configuraciones finales (teacher w64 sin KD; w16 y w4 sin KD / KD de respuesta / AKD) se exporta UNA
 semilla: la más REPRESENTATIVA, es decir, la cuya mejora de SNR en test (modelos/calidad.csv, grupo "todos") está más
@@ -10,10 +10,14 @@ Exportación: opset 17, entrada "entrada" (N, 2, 1024) float32, salida "salida" 
 Comprobación: onnx.checker + ONNX Runtime (CPU) frente a PyTorch (CPU, fp32) con ejemplos reales de test (32 por cada SNR),
 en lotes de 1, 7 y 32. Criterio: diferencia absoluta máxima < 1e-4. Se compara en CPU en ambos lados: en la GPU, TF32
 introduce diferencias de ~1e-3 que no son del ONNX.
+Si un modelo supera 1e-4, se diagnostica con una referencia en float64 (PyTorch .double()): se mide cuánto se aleja de ella
+PyTorch fp32 y cuánto ONNX Runtime fp32. Si ONNX Runtime no se aleja más del doble que PyTorch (y ambos < 1e-3), la diferencia es
+ruido de redondeo fp32 y el modelo se marca OK_FP32 (se declara en la bitácora); si no, FALLA.
 Salidas: modelos/<run>.onnx, modelos/modelos_onnx.json (manifiesto: configuración -> archivo, semilla, sha256) y
 P3/resultados/P3_paso8_onnx.csv. Los .onnx del teacher (~68 MB) no se versionan.
 """
 import argparse
+import copy
 import csv
 import hashlib
 import inspect
@@ -31,7 +35,7 @@ DIR_BASE = DIR_P3.parent
 sys.path.insert(0, str(DIR_P3))
 import modelos  # noqa: E402
 
-VERSION = "EXP-P3-paso8-v1"
+VERSION = "EXP-P3-paso8-v2"
 OPSET = 17
 LOTES = (1, 7, 32)
 TOLERANCIA = 1e-4
@@ -69,6 +73,7 @@ def exportar(modelo, ruta):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="EXP-P3 paso 8: exportar a ONNX y comprobar.")
+    ap.add_argument("--tolerancia", type=float, default=TOLERANCIA)
     ap.add_argument("--alfa", type=float, default=0.3)
     ap.add_argument("--beta", type=float, default=0.03)
     ap.add_argument("--dir-datos", type=Path, default=DIR_BASE / "datos")
@@ -123,26 +128,40 @@ def main(argv=None):
         onnx.checker.check_model(m)
         opset = max(o.version for o in m.opset_import if o.domain in ("", "ai.onnx"))
         sesion = ort.InferenceSession(str(ruta), providers=["CPUExecutionProvider"])
-        difs = []
+        difs, err_t, err_o, escala = [], [], [], 0.0
+        red64 = copy.deepcopy(red).double()
         for b in LOTES:
             x = xs[:b]
             with torch.no_grad():
                 ref = red(torch.from_numpy(x)).numpy()
+                ref64 = red64(torch.from_numpy(x).double()).numpy()
             out = sesion.run(["salida"], {"entrada": x})[0]
             if out.shape != ref.shape:
-                difs.append(float("inf"))
+                difs.append(float("inf")); err_t.append(float("inf")); err_o.append(float("inf"))
             else:
                 difs.append(float(np.max(np.abs(out - ref))))
-        ok = all(d < TOLERANCIA for d in difs) and opset == OPSET
+                err_t.append(float(np.max(np.abs(ref - ref64))))
+                err_o.append(float(np.max(np.abs(out - ref64))))
+                escala = max(escala, float(np.max(np.abs(ref64))))
+        estricto = all(d < args.tolerancia for d in difs) and opset == OPSET
+        et, eo = max(err_t), max(err_o)
+        if estricto:
+            estado = "OK"
+        elif opset == OPSET and eo <= 2 * et and max(et, eo) < 1e-3:
+            estado = "OK_FP32"
+        else:
+            estado = "FALLA"
+        ok = estado != "FALLA"
         mal += (not ok)
         kb = ruta.stat().st_size / 1024
-        print(f"{ruta.name:28s} {seed:7d} {kb:7.0f} " + " ".join(f"{d:10.2e}" for d in difs) + ("  OK" if ok else "  FALLA"),
-              flush=True)
+        print(f"{ruta.name:28s} {seed:7d} {kb:7.0f} " + " ".join(f"{d:10.2e}" for d in difs) + "  " + estado
+              + ("" if estado == "OK" else f"  [vs fp64: torch {et:.2e}, ort {eo:.2e}, escala {escala:.2f}]"), flush=True)
         filas.append({"modelo": modelo, "kd": kd, "run": run, "seed": seed, "mejora_test_db": f"{mej:.4f}",
                       "media_semillas_db": f"{media:.4f}", "dif_a_media_db": f"{mej - media:+.4f}",
                       "archivo": ruta.name, "tamano_kb": f"{kb:.0f}", "opset": opset,
                       "dif_max_b1": f"{difs[0]:.3e}", "dif_max_b7": f"{difs[1]:.3e}", "dif_max_b32": f"{difs[2]:.3e}",
-                      "estado": "OK" if ok else "FALLA"})
+                      "err_torch_vs_fp64": f"{et:.3e}", "err_ort_vs_fp64": f"{eo:.3e}", "escala_salida": f"{escala:.3f}",
+                      "estado": estado})
         manifiesto[f"{modelo}_{kd}"] = {"archivo": ruta.name, "run": run, "seed": seed, "opset": opset,
                                         "sha256": sha256(ruta), "mejora_test_db": round(mej, 4)}
 
@@ -158,9 +177,9 @@ def main(argv=None):
         w.writerows(filas)
     print(f"escrito {args.dir_modelos / 'modelos_onnx.json'}\nescrito {ruta_csv}")
     if mal:
-        print(f"[{VERSION}] FALLAN {mal} de {len(filas)} modelos (diferencia >= {TOLERANCIA:g} u opset distinto). PARA.")
+        print(f"[{VERSION}] FALLAN {mal} de {len(filas)} modelos (diferencia >= {args.tolerancia:g} no explicada por fp32, u opset distinto). PARA.")
         return 1
-    print(f"[{VERSION}] OK: {len(filas)} modelos exportados y comprobados (dif < {TOLERANCIA:g}).")
+    print(f"[{VERSION}] OK: {len(filas)} modelos exportados y comprobados (OK_FP32 = diferencia explicada por redondeo fp32, ver arriba).")
     return 0
 
 
