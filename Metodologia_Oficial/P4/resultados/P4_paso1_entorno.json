@@ -1,0 +1,900 @@
+{
+  "version_script": "EXP-P4-paso1-v1",
+  "fecha": "2026-12-11T12:05:12+0100",
+  "base": "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial",
+  "comprobaciones": [
+    {
+      "nombre": "numpy fijado",
+      "estado": "OK",
+      "detalle": "1.26.4 (esperado 1.26.4)"
+    },
+    {
+      "nombre": "tensorrt version",
+      "estado": "OK",
+      "detalle": "10.3.0 (esperado 10.3.x)"
+    },
+    {
+      "nombre": "torch importa",
+      "estado": "OK",
+      "detalle": "2.5.0a0+872d972e41.nv24.08"
+    },
+    {
+      "nombre": "onnx importa",
+      "estado": "OK",
+      "detalle": "1.23.2"
+    },
+    {
+      "nombre": "onnxruntime importa",
+      "estado": "OK",
+      "detalle": "1.23.2"
+    },
+    {
+      "nombre": "google.protobuf importa",
+      "estado": "OK",
+      "detalle": "7.37.0"
+    },
+    {
+      "nombre": "polygraphy (opcional)",
+      "estado": "AVISO",
+      "detalle": "no instalado (no se instala en este paso)"
+    },
+    {
+      "nombre": "onnx_graphsurgeon (opcional)",
+      "estado": "AVISO",
+      "detalle": "no instalado (no se instala en este paso)"
+    },
+    {
+      "nombre": "modelopt (opcional)",
+      "estado": "AVISO",
+      "detalle": "no instalado (no se instala en este paso)"
+    },
+    {
+      "nombre": "trtexec",
+      "estado": "OK",
+      "detalle": "/usr/src/tensorrt/bin/trtexec"
+    },
+    {
+      "nombre": "disco libre",
+      "estado": "OK",
+      "detalle": "77.1 GB libres en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial"
+    },
+    {
+      "nombre": "torch CUDA",
+      "estado": "OK",
+      "detalle": "GPU=Orin cc=8.7"
+    },
+    {
+      "nombre": "qnnpack disponible (Paso 9)",
+      "estado": "OK",
+      "detalle": "supported_engines=['qnnpack', 'none']"
+    },
+    {
+      "nombre": "BuilderFlag.FP16",
+      "estado": "OK",
+      "detalle": "presente"
+    },
+    {
+      "nombre": "BuilderFlag.INT8",
+      "estado": "OK",
+      "detalle": "presente"
+    },
+    {
+      "nombre": "BuilderFlag.TF32",
+      "estado": "OK",
+      "detalle": "presente"
+    },
+    {
+      "nombre": "pool WORKSPACE",
+      "estado": "OK",
+      "detalle": "['DLA_GLOBAL_DRAM', 'DLA_LOCAL_DRAM', 'DLA_MANAGED_SRAM', 'TACTIC_DRAM', 'TACTIC_SHARED_MEMORY', 'WORKSPACE']"
+    },
+    {
+      "nombre": "entradas con sha256 en el manifiesto",
+      "estado": "OK",
+      "detalle": "7 (esperadas 7)"
+    },
+    {
+      "nombre": "sha256 unet64_no_s2.onnx",
+      "estado": "OK",
+      "detalle": "65.195 MB, coincide"
+    },
+    {
+      "nombre": "parser TensorRT unet64_no_s2.onnx",
+      "estado": "OK",
+      "detalle": "374 capas; errores=ninguno"
+    },
+    {
+      "nombre": "sha256 unet16_no_s1.onnx",
+      "estado": "OK",
+      "detalle": "4.089 MB, coincide"
+    },
+    {
+      "nombre": "parser TensorRT unet16_no_s1.onnx",
+      "estado": "OK",
+      "detalle": "374 capas; errores=ninguno"
+    },
+    {
+      "nombre": "sha256 unet16_resp_a0.3_s1.onnx",
+      "estado": "OK",
+      "detalle": "4.089 MB, coincide"
+    },
+    {
+      "nombre": "parser TensorRT unet16_resp_a0.3_s1.onnx",
+      "estado": "OK",
+      "detalle": "374 capas; errores=ninguno"
+    },
+    {
+      "nombre": "sha256 unet16_akd_b0.03_s3.onnx",
+      "estado": "OK",
+      "detalle": "4.089 MB, coincide"
+    },
+    {
+      "nombre": "parser TensorRT unet16_akd_b0.03_s3.onnx",
+      "estado": "OK",
+      "detalle": "374 capas; errores=ninguno"
+    },
+    {
+      "nombre": "sha256 unet4_no_s3.onnx",
+      "estado": "OK",
+      "detalle": "0.266 MB, coincide"
+    },
+    {
+      "nombre": "parser TensorRT unet4_no_s3.onnx",
+      "estado": "OK",
+      "detalle": "374 capas; errores=ninguno"
+    },
+    {
+      "nombre": "sha256 unet4_resp_a0.3_s3.onnx",
+      "estado": "OK",
+      "detalle": "0.266 MB, coincide"
+    },
+    {
+      "nombre": "parser TensorRT unet4_resp_a0.3_s3.onnx",
+      "estado": "OK",
+      "detalle": "374 capas; errores=ninguno"
+    },
+    {
+      "nombre": "sha256 unet4_akd_b0.03_s3.onnx",
+      "estado": "OK",
+      "detalle": "0.266 MB, coincide"
+    },
+    {
+      "nombre": "parser TensorRT unet4_akd_b0.03_s3.onnx",
+      "estado": "OK",
+      "detalle": "374 capas; errores=ninguno"
+    },
+    {
+      "nombre": "onnx en modelos/ fuera del manifiesto",
+      "estado": "OK",
+      "detalle": "ninguno"
+    },
+    {
+      "nombre": "sha256 test_canal.npy",
+      "estado": "OK",
+      "detalle": "0.31 MB forma=[5000, 8] dtype=complex64"
+    },
+    {
+      "nombre": "sha256 test_escala.npy",
+      "estado": "OK",
+      "detalle": "0.02 MB forma=[5000] dtype=float32"
+    },
+    {
+      "nombre": "sha256 test_limpia.npy",
+      "estado": "OK",
+      "detalle": "39.06 MB forma=[5000, 2, 1024] dtype=float32"
+    },
+    {
+      "nombre": "sha256 test_ruidosa.npy",
+      "estado": "OK",
+      "detalle": "39.06 MB forma=[5000, 2, 1024] dtype=float32"
+    },
+    {
+      "nombre": "sha256 test_snr_db.npy",
+      "estado": "OK",
+      "detalle": "0.02 MB forma=[5000] dtype=float32"
+    },
+    {
+      "nombre": "sha256 train_canal.npy",
+      "estado": "OK",
+      "detalle": "2.44 MB forma=[40000, 8] dtype=complex64"
+    },
+    {
+      "nombre": "sha256 train_escala.npy",
+      "estado": "OK",
+      "detalle": "0.15 MB forma=[40000] dtype=float32"
+    },
+    {
+      "nombre": "sha256 train_limpia.npy",
+      "estado": "OK",
+      "detalle": "312.5 MB forma=[40000, 2, 1024] dtype=float32"
+    },
+    {
+      "nombre": "sha256 train_ruidosa.npy",
+      "estado": "OK",
+      "detalle": "312.5 MB forma=[40000, 2, 1024] dtype=float32"
+    },
+    {
+      "nombre": "sha256 train_snr_db.npy",
+      "estado": "OK",
+      "detalle": "0.15 MB forma=[40000] dtype=float32"
+    },
+    {
+      "nombre": "sha256 val_canal.npy",
+      "estado": "OK",
+      "detalle": "0.31 MB forma=[5000, 8] dtype=complex64"
+    },
+    {
+      "nombre": "sha256 val_escala.npy",
+      "estado": "OK",
+      "detalle": "0.02 MB forma=[5000] dtype=float32"
+    },
+    {
+      "nombre": "sha256 val_limpia.npy",
+      "estado": "OK",
+      "detalle": "39.06 MB forma=[5000, 2, 1024] dtype=float32"
+    },
+    {
+      "nombre": "sha256 val_ruidosa.npy",
+      "estado": "OK",
+      "detalle": "39.06 MB forma=[5000, 2, 1024] dtype=float32"
+    },
+    {
+      "nombre": "sha256 val_snr_db.npy",
+      "estado": "OK",
+      "detalle": "0.02 MB forma=[5000] dtype=float32"
+    },
+    {
+      "nombre": ".npy sin hash registrado",
+      "estado": "OK",
+      "detalle": "ninguno"
+    },
+    {
+      "nombre": "train_snr_db.npy presente (estratificacion, A1)",
+      "estado": "OK",
+      "detalle": "necesario para el Paso 4"
+    }
+  ],
+  "versiones": {
+    "python": "3.10.12",
+    "ejecutable": "/usr/bin/python3",
+    "plataforma": "Linux-5.15.148-tegra-aarch64-with-glibc2.35",
+    "numpy": "1.26.4",
+    "numpy_ruta": "/home/eneko/.local/lib/python3.10/site-packages/numpy/__init__.py",
+    "torch": "2.5.0a0+872d972e41.nv24.08",
+    "torch_ruta": "/home/eneko/.local/lib/python3.10/site-packages/torch/__init__.py",
+    "onnx": "1.23.2",
+    "onnx_ruta": "/home/eneko/.local/lib/python3.10/site-packages/onnx/__init__.py",
+    "onnxruntime": "1.23.2",
+    "onnxruntime_ruta": "/home/eneko/.local/lib/python3.10/site-packages/onnxruntime/__init__.py",
+    "google.protobuf": "7.37.0",
+    "google.protobuf_ruta": "/home/eneko/.local/lib/python3.10/site-packages/google/protobuf/__init__.py",
+    "tensorrt": "10.3.0",
+    "tensorrt_ruta": "/usr/lib/python3.10/dist-packages/tensorrt/__init__.py",
+    "matplotlib": "3.5.1",
+    "matplotlib_ruta": "/usr/lib/python3/dist-packages/matplotlib/__init__.py",
+    "polygraphy": "NO IMPORTA (ModuleNotFoundError: No module named 'polygraphy')",
+    "onnx_graphsurgeon": "NO IMPORTA (ModuleNotFoundError: No module named 'onnx_graphsurgeon')",
+    "modelopt": "NO IMPORTA (ModuleNotFoundError: No module named 'modelopt')"
+  },
+  "avisos_import": [],
+  "polygraphy_cli": null,
+  "disco_libre_gb": 77.1,
+  "torch": {
+    "cuda_disponible": true,
+    "cuda_version_compilada": "12.6",
+    "cudnn_version": 90300,
+    "cudnn_allow_tf32_defecto": true,
+    "matmul_allow_tf32_defecto": false,
+    "quantized_engines": [
+      "qnnpack",
+      "none"
+    ],
+    "gpu": "Orin",
+    "capacidad": "8.7",
+    "memoria_total_mb": 7620
+  },
+  "tensorrt": {
+    "version": "10.3.0",
+    "ruta": "/usr/lib/python3.10/dist-packages/tensorrt/__init__.py",
+    "platform_has_tf32": true,
+    "platform_has_fast_fp16": true,
+    "platform_has_fast_int8": true,
+    "num_DLA_cores": 0,
+    "builder_flags": [
+      "BF16",
+      "DEBUG",
+      "DIRECT_IO",
+      "DISABLE_COMPILATION_CACHE",
+      "DISABLE_TIMING_CACHE",
+      "ERROR_ON_TIMING_CACHE_MISS",
+      "EXCLUDE_LEAN_RUNTIME",
+      "FP16",
+      "FP8",
+      "GPU_FALLBACK",
+      "INT4",
+      "INT8",
+      "OBEY_PRECISION_CONSTRAINTS",
+      "PREFER_PRECISION_CONSTRAINTS",
+      "REFIT",
+      "REFIT_IDENTICAL",
+      "REFIT_INDIVIDUAL",
+      "REJECT_EMPTY_ALGORITHMS",
+      "SAFETY_SCOPE",
+      "SPARSE_WEIGHTS",
+      "STRIP_PLAN",
+      "TF32",
+      "VERSION_COMPATIBLE",
+      "WEIGHTLESS",
+      "WEIGHT_STREAMING"
+    ],
+    "memory_pool_types": [
+      "DLA_GLOBAL_DRAM",
+      "DLA_LOCAL_DRAM",
+      "DLA_MANAGED_SRAM",
+      "TACTIC_DRAM",
+      "TACTIC_SHARED_MEMORY",
+      "WORKSPACE"
+    ],
+    "calibradores": {
+      "IInt8Calibrator": {
+        "existe": true,
+        "doc_menciona_deprecated": true,
+        "doc_inicio": "[DEPRECATED] Deprecated in TensorRT 10.1. Superseded by explicit quantization. Application-implemented interface for calibration. Calibration is a step performed by the builder when deciding suitable scale factors for 8-bit inference. It must also provide a method for retrieving representative image"
+      },
+      "IInt8EntropyCalibrator2": {
+        "existe": true,
+        "doc_menciona_deprecated": true,
+        "doc_inicio": "[DEPRECATED] Deprecated in TensorRT 10.1. Superseded by explicit quantization. Extends the :class:`IInt8Calibrator` class. To implement a custom calibrator, ensure that you explicitly instantiate the base class in :func:`__init__` : :: class MyCalibrator(trt.IInt8EntropyCalibrator2): def __init__(se"
+      },
+      "IInt8EntropyCalibrator": {
+        "existe": true,
+        "doc_menciona_deprecated": true,
+        "doc_inicio": "[DEPRECATED] Deprecated in TensorRT 10.1. Superseded by explicit quantization. Extends the :class:`IInt8Calibrator` class. To implement a custom calibrator, ensure that you explicitly instantiate the base class in :func:`__init__` : :: class MyCalibrator(trt.IInt8EntropyCalibrator): def __init__(sel"
+      },
+      "IInt8MinMaxCalibrator": {
+        "existe": true,
+        "doc_menciona_deprecated": true,
+        "doc_inicio": "[DEPRECATED] Deprecated in TensorRT 10.1. Superseded by explicit quantization. Extends the :class:`IInt8Calibrator` class. To implement a custom calibrator, ensure that you explicitly instantiate the base class in :func:`__init__` : :: class MyCalibrator(trt.IInt8MinMaxCalibrator): def __init__(self"
+      },
+      "IInt8LegacyCalibrator": {
+        "existe": true,
+        "doc_menciona_deprecated": true,
+        "doc_inicio": "[DEPRECATED] Deprecated in TensorRT 10.1. Superseded by explicit quantization. Extends the :class:`IInt8Calibrator` class. This calibrator requires user parameterization, and is provided as a fallback option if the other calibrators yield poor results. To implement a custom calibrator, ensure that y"
+      }
+    },
+    "red_tiene_add_quantize": true,
+    "red_tiene_add_dequantize": true
+  },
+  "onnx_manifiesto_claves_raiz": [
+    "version",
+    "fecha",
+    "opset",
+    "entrada",
+    "salida",
+    "batch_dinamico",
+    "tolerancia",
+    "modelos"
+  ],
+  "onnx": {
+    "unet64_no_s2.onnx": {
+      "ruta": "modelos/unet64_no_s2.onnx",
+      "tam_mb": 65.195,
+      "sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706",
+      "sha256_ref": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706",
+      "sha_coincide": true,
+      "onnx": {
+        "opset": [
+          "ai.onnx:17"
+        ],
+        "entradas": {
+          "entrada": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "salidas": {
+          "salida": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "nodos": {
+          "Conv": 19,
+          "Relu": 18,
+          "MaxPool": 4,
+          "ConvTranspose": 4,
+          "Concat": 4,
+          "Sub": 1
+        },
+        "n_inicializadores": 46
+      },
+      "trt_parse": {
+        "parse_ok": true,
+        "errores": [],
+        "n_capas_red": 374,
+        "tipos_capa": {
+          "SHAPE": 54,
+          "CAST": 54,
+          "CONSTANT": 81,
+          "CONCATENATION": 31,
+          "GATHER": 54,
+          "SHUFFLE": 54,
+          "CONVOLUTION": 19,
+          "ACTIVATION": 18,
+          "POOLING": 4,
+          "DECONVOLUTION": 4,
+          "ELEMENTWISE": 1
+        }
+      },
+      "segundos": 4.6
+    },
+    "unet16_no_s1.onnx": {
+      "ruta": "modelos/unet16_no_s1.onnx",
+      "tam_mb": 4.089,
+      "sha256": "14ba6c40912d092c7c5f94259e9fbd4e3e717a899d65b50e292fe303f22c85e4",
+      "sha256_ref": "14ba6c40912d092c7c5f94259e9fbd4e3e717a899d65b50e292fe303f22c85e4",
+      "sha_coincide": true,
+      "onnx": {
+        "opset": [
+          "ai.onnx:17"
+        ],
+        "entradas": {
+          "entrada": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "salidas": {
+          "salida": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "nodos": {
+          "Conv": 19,
+          "Relu": 18,
+          "MaxPool": 4,
+          "ConvTranspose": 4,
+          "Concat": 4,
+          "Sub": 1
+        },
+        "n_inicializadores": 46
+      },
+      "trt_parse": {
+        "parse_ok": true,
+        "errores": [],
+        "n_capas_red": 374,
+        "tipos_capa": {
+          "SHAPE": 54,
+          "CAST": 54,
+          "CONSTANT": 81,
+          "CONCATENATION": 31,
+          "GATHER": 54,
+          "SHUFFLE": 54,
+          "CONVOLUTION": 19,
+          "ACTIVATION": 18,
+          "POOLING": 4,
+          "DECONVOLUTION": 4,
+          "ELEMENTWISE": 1
+        }
+      },
+      "segundos": 2.8
+    },
+    "unet16_resp_a0.3_s1.onnx": {
+      "ruta": "modelos/unet16_resp_a0.3_s1.onnx",
+      "tam_mb": 4.089,
+      "sha256": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec",
+      "sha256_ref": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec",
+      "sha_coincide": true,
+      "onnx": {
+        "opset": [
+          "ai.onnx:17"
+        ],
+        "entradas": {
+          "entrada": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "salidas": {
+          "salida": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "nodos": {
+          "Conv": 19,
+          "Relu": 18,
+          "MaxPool": 4,
+          "ConvTranspose": 4,
+          "Concat": 4,
+          "Sub": 1
+        },
+        "n_inicializadores": 46
+      },
+      "trt_parse": {
+        "parse_ok": true,
+        "errores": [],
+        "n_capas_red": 374,
+        "tipos_capa": {
+          "SHAPE": 54,
+          "CAST": 54,
+          "CONSTANT": 81,
+          "CONCATENATION": 31,
+          "GATHER": 54,
+          "SHUFFLE": 54,
+          "CONVOLUTION": 19,
+          "ACTIVATION": 18,
+          "POOLING": 4,
+          "DECONVOLUTION": 4,
+          "ELEMENTWISE": 1
+        }
+      },
+      "segundos": 2.9
+    },
+    "unet16_akd_b0.03_s3.onnx": {
+      "ruta": "modelos/unet16_akd_b0.03_s3.onnx",
+      "tam_mb": 4.089,
+      "sha256": "35e628b9d2293a158918c8eb622ad4ef2e2df03754e4c1997d0c4615f2c8bb34",
+      "sha256_ref": "35e628b9d2293a158918c8eb622ad4ef2e2df03754e4c1997d0c4615f2c8bb34",
+      "sha_coincide": true,
+      "onnx": {
+        "opset": [
+          "ai.onnx:17"
+        ],
+        "entradas": {
+          "entrada": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "salidas": {
+          "salida": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "nodos": {
+          "Conv": 19,
+          "Relu": 18,
+          "MaxPool": 4,
+          "ConvTranspose": 4,
+          "Concat": 4,
+          "Sub": 1
+        },
+        "n_inicializadores": 46
+      },
+      "trt_parse": {
+        "parse_ok": true,
+        "errores": [],
+        "n_capas_red": 374,
+        "tipos_capa": {
+          "SHAPE": 54,
+          "CAST": 54,
+          "CONSTANT": 81,
+          "CONCATENATION": 31,
+          "GATHER": 54,
+          "SHUFFLE": 54,
+          "CONVOLUTION": 19,
+          "ACTIVATION": 18,
+          "POOLING": 4,
+          "DECONVOLUTION": 4,
+          "ELEMENTWISE": 1
+        }
+      },
+      "segundos": 2.9
+    },
+    "unet4_no_s3.onnx": {
+      "ruta": "modelos/unet4_no_s3.onnx",
+      "tam_mb": 0.266,
+      "sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444",
+      "sha256_ref": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444",
+      "sha_coincide": true,
+      "onnx": {
+        "opset": [
+          "ai.onnx:17"
+        ],
+        "entradas": {
+          "entrada": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "salidas": {
+          "salida": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "nodos": {
+          "Conv": 19,
+          "Relu": 18,
+          "MaxPool": 4,
+          "ConvTranspose": 4,
+          "Concat": 4,
+          "Sub": 1
+        },
+        "n_inicializadores": 46
+      },
+      "trt_parse": {
+        "parse_ok": true,
+        "errores": [],
+        "n_capas_red": 374,
+        "tipos_capa": {
+          "SHAPE": 54,
+          "CAST": 54,
+          "CONSTANT": 81,
+          "CONCATENATION": 31,
+          "GATHER": 54,
+          "SHUFFLE": 54,
+          "CONVOLUTION": 19,
+          "ACTIVATION": 18,
+          "POOLING": 4,
+          "DECONVOLUTION": 4,
+          "ELEMENTWISE": 1
+        }
+      },
+      "segundos": 3.2
+    },
+    "unet4_resp_a0.3_s3.onnx": {
+      "ruta": "modelos/unet4_resp_a0.3_s3.onnx",
+      "tam_mb": 0.266,
+      "sha256": "dfe7bb7a8ef3d828c70cc6dd9a7c074f43a9213e5fa901ab128e2d20dcc9bb85",
+      "sha256_ref": "dfe7bb7a8ef3d828c70cc6dd9a7c074f43a9213e5fa901ab128e2d20dcc9bb85",
+      "sha_coincide": true,
+      "onnx": {
+        "opset": [
+          "ai.onnx:17"
+        ],
+        "entradas": {
+          "entrada": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "salidas": {
+          "salida": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "nodos": {
+          "Conv": 19,
+          "Relu": 18,
+          "MaxPool": 4,
+          "ConvTranspose": 4,
+          "Concat": 4,
+          "Sub": 1
+        },
+        "n_inicializadores": 46
+      },
+      "trt_parse": {
+        "parse_ok": true,
+        "errores": [],
+        "n_capas_red": 374,
+        "tipos_capa": {
+          "SHAPE": 54,
+          "CAST": 54,
+          "CONSTANT": 81,
+          "CONCATENATION": 31,
+          "GATHER": 54,
+          "SHUFFLE": 54,
+          "CONVOLUTION": 19,
+          "ACTIVATION": 18,
+          "POOLING": 4,
+          "DECONVOLUTION": 4,
+          "ELEMENTWISE": 1
+        }
+      },
+      "segundos": 2.7
+    },
+    "unet4_akd_b0.03_s3.onnx": {
+      "ruta": "modelos/unet4_akd_b0.03_s3.onnx",
+      "tam_mb": 0.266,
+      "sha256": "01eaaa736612618010e64245cb1249afe3966ccfcdb1b8459957ed9814bc0ebc",
+      "sha256_ref": "01eaaa736612618010e64245cb1249afe3966ccfcdb1b8459957ed9814bc0ebc",
+      "sha_coincide": true,
+      "onnx": {
+        "opset": [
+          "ai.onnx:17"
+        ],
+        "entradas": {
+          "entrada": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "salidas": {
+          "salida": [
+            "batch",
+            2,
+            1024
+          ]
+        },
+        "nodos": {
+          "Conv": 19,
+          "Relu": 18,
+          "MaxPool": 4,
+          "ConvTranspose": 4,
+          "Concat": 4,
+          "Sub": 1
+        },
+        "n_inicializadores": 46
+      },
+      "trt_parse": {
+        "parse_ok": true,
+        "errores": [],
+        "n_capas_red": 374,
+        "tipos_capa": {
+          "SHAPE": 54,
+          "CAST": 54,
+          "CONSTANT": 81,
+          "CONCATENATION": 31,
+          "GATHER": 54,
+          "SHUFFLE": 54,
+          "CONVOLUTION": 19,
+          "ACTIVATION": 18,
+          "POOLING": 4,
+          "DECONVOLUTION": 4,
+          "ELEMENTWISE": 1
+        }
+      },
+      "segundos": 2.7
+    }
+  },
+  "datos": {
+    "test_canal.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.31,
+      "forma": [
+        5000,
+        8
+      ],
+      "dtype": "complex64"
+    },
+    "test_escala.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.02,
+      "forma": [
+        5000
+      ],
+      "dtype": "float32"
+    },
+    "test_limpia.npy": {
+      "sha_coincide": true,
+      "tam_mb": 39.06,
+      "forma": [
+        5000,
+        2,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "test_ruidosa.npy": {
+      "sha_coincide": true,
+      "tam_mb": 39.06,
+      "forma": [
+        5000,
+        2,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "test_snr_db.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.02,
+      "forma": [
+        5000
+      ],
+      "dtype": "float32"
+    },
+    "train_canal.npy": {
+      "sha_coincide": true,
+      "tam_mb": 2.44,
+      "forma": [
+        40000,
+        8
+      ],
+      "dtype": "complex64"
+    },
+    "train_escala.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.15,
+      "forma": [
+        40000
+      ],
+      "dtype": "float32"
+    },
+    "train_limpia.npy": {
+      "sha_coincide": true,
+      "tam_mb": 312.5,
+      "forma": [
+        40000,
+        2,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "train_ruidosa.npy": {
+      "sha_coincide": true,
+      "tam_mb": 312.5,
+      "forma": [
+        40000,
+        2,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "train_snr_db.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.15,
+      "forma": [
+        40000
+      ],
+      "dtype": "float32"
+    },
+    "val_canal.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.31,
+      "forma": [
+        5000,
+        8
+      ],
+      "dtype": "complex64"
+    },
+    "val_escala.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.02,
+      "forma": [
+        5000
+      ],
+      "dtype": "float32"
+    },
+    "val_limpia.npy": {
+      "sha_coincide": true,
+      "tam_mb": 39.06,
+      "forma": [
+        5000,
+        2,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "val_ruidosa.npy": {
+      "sha_coincide": true,
+      "tam_mb": 39.06,
+      "forma": [
+        5000,
+        2,
+        1024
+      ],
+      "dtype": "float32"
+    },
+    "val_snr_db.npy": {
+      "sha_coincide": true,
+      "tam_mb": 0.02,
+      "forma": [
+        5000
+      ],
+      "dtype": "float32"
+    }
+  },
+  "resumen": {
+    "OK": 47,
+    "AVISO": 3
+  },
+  "fallos_criticos": []
+}
