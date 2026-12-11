@@ -1,0 +1,43 @@
+# Marcador de versión: EXP-P3-control-tf32-v1
+# EXP-P3 · Control de TF32 (adenda al Paso 7) · Mide cuánto cambia la calidad de test con TF32 permitido o desactivado
+# No modifica el sistema ni toca modelos/calidad.csv. No entrena. Usa la GPU (cualquier modo de potencia sirve: no mide tiempo ni energía).
+# Duración estimada [E]: 3-8 min en total (21 modelos sobre 5000 ejemplos, dos veces, más la CPU sobre 500 ejemplos para 7 modelos).
+
+# ======================= PARTE A — PC =======================
+
+# 1. Ir al repo y bajar lo último
+cd /home/abaran/TFG && git pull
+
+# 2. Mover el script y este fichero de comandos (comandos separados: si uno falla, se ve cuál)
+mv ~/Descargas/control_tf32.py Metodologia_Oficial/P3/
+mv ~/Descargas/P3_control_tf32.txt Metodologia_Oficial/P3/comandos/
+
+# 3. Comprobar marcadores (si sale algún FALTA, PARA)
+for f in P3/control_tf32.py P3/comandos/P3_control_tf32.txt; do grep -q "EXP-P3-control-tf32-v1" Metodologia_Oficial/$f || echo "FALTA marcador en $f"; done; echo "comprobación terminada"
+
+# 4. Comprobar que compila
+python3 -m py_compile Metodologia_Oficial/P3/control_tf32.py && echo "OK sintaxis"
+
+# 5. Subir
+git add Metodologia_Oficial/P3 && git commit -m "EXP-P3: control de TF32 (script y comandos)" && git push
+
+# ======================= PARTE B — JETSON =======================
+
+# 1. Actualizar el repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+
+# 2. Comprobar marcador (si falla, PARA)
+cd Metodologia_Oficial && grep -q "EXP-P3-control-tf32-v1" P3/control_tf32.py && echo "OK marcador"
+
+# 3. Comprobar que están los datos y los modelos (deben salir 5 ficheros de datos y 21+ .pth; si falta algo, PARA)
+ls datos/test_ruidosa.npy datos/test_limpia.npy datos/test_snr_db.npy modelos/modelos_onnx.json && ls modelos/*.pth | wc -l
+
+# 4. Ejecutar el control y guardar la salida (la última línea debe ser "[EXP-P3-control-tf32-v1] OK")
+python3 P3/control_tf32.py 2>&1 | tee P3/resultados/P3_control_tf32.txt
+
+# 5. Subir los resultados
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git add Metodologia_Oficial/P3/resultados/P3_control_tf32.txt Metodologia_Oficial/P3/resultados/P3_control_tf32.csv && git commit -m "EXP-P3: resultados del control de TF32" && git push
+
+# Qué pegarme / adjuntarme: P3_control_tf32.txt y P3_control_tf32.csv (por git: PC git pull y adjuntar).
+# Cómo leerlo: si el |delta| máximo de mejora de SNR es mucho menor que 0,03 dB (el efecto de KD) y que la variación entre semillas,
+# la calidad de P3 no depende de TF32. Si es comparable, hay que rehacer la referencia con TF32 desactivado.
