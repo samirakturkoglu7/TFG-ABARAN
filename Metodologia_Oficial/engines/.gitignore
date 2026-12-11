@@ -2,3 +2,4 @@
 *.engine
 *.plan
 *.trt
+timing_cache*

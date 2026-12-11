@@ -1,0 +1,122 @@
+# EXP-P4 — Paso 1 de 10 (parte 1b): copia del teacher, instalabilidad y condiciones de medida en MAXN
+# Versión de este fichero: EXP-P4-paso1b-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA Y CÓMO SE DESHACE
+#  - B4 (D72): copia ~270 MB a ~/ABARAN/respaldo_P3_teacher/. Se deshace: rm -r ~/ABARAN/respaldo_P3_teacher
+#  - B4 (A6): NO instala nada (pip --dry-run). El script comprueba que pip freeze no cambia.
+#  - B8: arranque sin escritorio. Se deshace: sudo systemctl set-default graphical.target && sudo reboot
+#  - C3: el lanzador aplica MAXN con set_profile.sh: nvpmodel -m 2, jetson_clocks, ventilador fijo
+#        (para nvfancontrol, desactiva la zona tj-thermal, pwm1=255). Se deshace con
+#        bash Metodologia_Oficial/P1/perfiles/restore.sh (OJO: restore.sh deja la placa en 7W,
+#        el modo original de P1, y pasar a 7W exige reinicio). No lo deshagas: los Pasos 3-6 se hacen en MAXN.
+#  - 25W -> MAXN: mismo grupo de TPC (4), NO pide reinicio (EXP-P1, I3).
+#
+# Duración: parte B ~3-5 min + reinicio; parte C ~2 min (60 s de estabilización del lanzador).
+#
+# Ficheros que me tienen que llegar:
+#   Metodologia_Oficial/P4/resultados/P4_paso1b_previo.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso1b_condiciones.txt
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script previo
+mv ~/Descargas/p4_paso1b_previo.sh Metodologia_Oficial/P4/p4_paso1b_previo.sh
+
+# A3. Mover el script de condiciones
+mv ~/Descargas/p4_paso1b_condiciones.sh Metodologia_Oficial/P4/p4_paso1b_condiciones.sh
+
+# A4. Sustituir la bitácora por la v2
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A5. Mover este fichero de comandos
+mv ~/Descargas/P4_paso1b_maxn.txt Metodologia_Oficial/P4/comandos/P4_paso1b_maxn.txt
+
+# A6. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -l "EXP-P4-paso1b-v1" Metodologia_Oficial/P4/p4_paso1b_previo.sh Metodologia_Oficial/P4/p4_paso1b_condiciones.sh
+
+# A7. (si falla, PARA)
+grep -n "EXP-P4-bitacora-v2" Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A8. Sintaxis de los dos scripts
+bash -n Metodologia_Oficial/P4/p4_paso1b_previo.sh && bash -n Metodologia_Oficial/P4/p4_paso1b_condiciones.sh && echo "sintaxis OK"
+
+# A9. D73: la timing cache no se versiona (añade una línea a engines/.gitignore)
+echo "timing_cache*" >> Metodologia_Oficial/engines/.gitignore
+
+# A10. Comprobar D73: debe mostrar la regla timing_cache* de engines/.gitignore
+git check-ignore -v Metodologia_Oficial/engines/timing_cache.bin
+
+# A11. Añadir a git
+git add Metodologia_Oficial/P4/p4_paso1b_previo.sh Metodologia_Oficial/P4/p4_paso1b_condiciones.sh Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso1b_maxn.txt Metodologia_Oficial/engines/.gitignore
+
+# A12. Commit
+git commit -m "EXP-P4 paso 1b: copia del teacher (D72), timing cache ignorada (D73), condiciones MAXN; bitacora v2"
+
+# A13. Push
+git push
+
+######################################################################
+# PARTE B — JETSON, AHORA (con escritorio)
+######################################################################
+
+# B1. Ir al repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador (si falla, PARA)
+grep -n "EXP-P4-paso1b-v1" Metodologia_Oficial/P4/p4_paso1b_previo.sh
+
+# B4. Copia del teacher y simulación de pip (3-5 min; necesita red)
+bash Metodologia_Oficial/P4/p4_paso1b_previo.sh
+
+# B5. Añadir el resultado
+git add Metodologia_Oficial/P4/resultados/P4_paso1b_previo.txt
+
+# B6. Commit
+git commit -m "EXP-P4 paso 1b: copia del teacher e instalabilidad (dry-run)"
+
+# B7. Push (se hace ya, antes del reinicio)
+git push
+
+# B8. Arranque sin escritorio (pide la contraseña). La placa se reinicia.
+sudo systemctl set-default multi-user.target && sudo reboot
+
+######################################################################
+# PARTE C — JETSON, DESPUÉS DEL REINICIO (consola de texto)
+######################################################################
+
+# C1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# C2. Comprobar que la placa sigue en 25W y sin escritorio (informativo)
+sudo nvpmodel -q; systemctl is-active display-manager
+
+# C3. Lanzador: aplica MAXN, estabiliza 60 s, verifica y registra las condiciones.
+#     Te pedirá la temperatura ambiente (escríbela en °C o pulsa ENTER) y la contraseña de sudo.
+#     Debe terminar con "RESULTADO: OK".
+bash P2/scripts/p2_lanzar.sh MAXN -- bash P4/p4_paso1b_condiciones.sh
+
+# C4. Añadir el resultado
+git add P4/resultados/P4_paso1b_condiciones.txt
+
+# C5. Commit
+git commit -m "EXP-P4 paso 1b: condiciones de medida en MAXN"
+
+# C6. Push
+git push
+
+# NO restaures el perfil: la placa se queda en MAXN, sin escritorio, para los Pasos 2-6.
+
+######################################################################
+# PARTE D — PC
+######################################################################
+
+# D1. Traer los resultados y adjuntarme los 2 ficheros de la cabecera
+cd /home/abaran/TFG && git pull
