@@ -6,7 +6,7 @@
 Identificador: **EXP-P3**. Fecha de cierre: 2026-12-10.
 
 Leyenda de fiabilidad: **[V]** verificado con salida pegada · **[E]** estimación · **[I]** inferencia o hipótesis (no medida).
-Todas las tablas de la sección 5 están construidas con los CSV y salidas de la Jetson entregados durante la fase. Lo que falta o es débil está en la sección 7 y en la 5.9.
+Todas las tablas de la sección 5 están construidas con los CSV y salidas de la Jetson entregados durante la fase. Lo que falta o es débil está en la sección 7.
 
 ---
 
@@ -230,11 +230,40 @@ W = 33 (MSE de validación 1,98e-2; W = 65 da 1,99e-2, curva plana). En test: Wi
 - El w64 sin KD cuesta 114 mJ por muestra; a 22,8 W de media.
 - Pico de memoria de GPU: 122 MB (w4 sin KD) a 1154 MB (w64).
 - Control de las etapas: suma de etapas entre −0,1 y −1,6 % del total (límite ±5 %). Coste de medir (pasada 1 frente a pasada 2): ×1,01 a ×1,17.
-- **Desglose por etapas.** Del ensayo con `--seco` (misma instrumentación, ventana de 10 s; no son las rebanadas oficiales): w4 sin KD, carga de datos 1,7 %, forward 37,9 %, backward 50,4 %, optimizador 8,4 %; w4 AKD, forward del teacher 73,9 %, forward 10,7 %, backward 13,0 %, optimizador 1,6 % y carga de datos 0,4 %.
+- **Desglose por etapas** (pasada 1, `etapas.csv` oficial de las 21 rebanadas; media de 3 semillas, milisegundos por paso y % del total) [V]:
+
+| Configuración | Carga de datos | Forward del teacher | Forward | Backward | Optimizador | Suma de etapas frente al total | Validación (5000 muestras) |
+|---|---|---|---|---|---|---|---|
+| w64 sin KD | 0,65 ms (0,2 %) | — | 103,01 ms (31,8 %) | 205,66 ms (63,5 %) | 14,06 ms (4,3 %) | -0,1 % | 7,60 s |
+| w4 sin KD | 0,44 ms (1,7 %) | — | 10,01 ms (37,8 %) | 13,34 ms (50,4 %) | 2,26 ms (8,5 %) | -1,6 % | 0,43 s |
+| w4 KD respuesta | 0,50 ms (0,4 %) | 102,42 ms (79,6 %) | 9,42 ms (7,3 %) | 13,59 ms (10,6 %) | 2,28 ms (1,8 %) | -0,4 % | 0,42 s |
+| w4 AKD | 0,52 ms (0,4 %) | 102,61 ms (73,8 %) | 14,86 ms (10,7 %) | 18,33 ms (13,2 %) | 2,29 ms (1,6 %) | -0,4 % | 0,42 s |
+| w16 sin KD | 0,46 ms (0,8 %) | — | 17,14 ms (29,8 %) | 37,14 ms (64,6 %) | 2,33 ms (4,0 %) | -0,8 % | 1,22 s |
+| w16 KD respuesta | 0,53 ms (0,3 %) | 102,59 ms (63,9 %) | 17,03 ms (10,6 %) | 37,50 ms (23,4 %) | 2,35 ms (1,5 %) | -0,3 % | 1,22 s |
+| w16 AKD | 0,54 ms (0,3 %) | 102,51 ms (59,5 %) | 23,25 ms (13,5 %) | 43,12 ms (25,0 %) | 2,33 ms (1,4 %) | -0,3 % | 1,22 s |
+
+  En el w4 sin KD el forward y el backward suman el 88 % y el optimizador el 8,5 %. Con KD de respuesta o AKD, el forward del teacher en vivo ocupa del 60 % (w16 AKD) al 80 % (w4 KD de respuesta) del paso: es la causa del sobrecoste de energía de 5.8. Con AKD el forward y el backward del estudiante suben (hooks de los mapas de atención). La carga de datos es menor del 2 % en todos los casos, así que, en esta medida, los 2 workers del `DataLoader` no son el cuello de botella [I]. La validación de 5000 muestras cuesta 0,42 s (w4), 1,22 s (w16) y 7,6 s (w64) por época.
 - Condiciones térmicas: T inicial 49,3 a 50,0 °C (el protocolo exige ≤ 50 °C: se cumple, pero en el límite) y T máxima 51,2 a 56,4 °C. En el dimensionado la T inicial era de 42,1 a 49,3 °C, así que no es la misma condición térmica de partida.
 
 ### 5.9 Tiempo real de los entrenamientos
 Los 25 entrenamientos suman 10,31 h de reloj, en cola nocturna (15 trabajos, 5,72 h) y KD finales (el resto). El tiempo por época medido en MAXN: w4 sin KD 14,1 a 14,5 s, w16 sin KD 35,2 s, w64 208,6 a 209,0 s. Los tiempos de los runs del 9 de diciembre (7 W y 25 W) no son comparables.
+
+### 5.10 Control de TF32 (adenda al Paso 7, `P3_control_tf32.csv`) [V]
+Los 21 modelos se evaluaron en GPU sobre los 5000 ejemplos de test con TF32 permitido (el valor por defecto con el que se entrenó y evaluó) y con TF32 desactivado (`cudnn.allow_tf32=False`, `matmul.allow_tf32=False`). Para los 7 modelos exportados a ONNX se comparó además la GPU estricta con la CPU fp32 sobre 500 ejemplos (100 por SNR).
+| Configuración (3 semillas) | Máx. de la diferencia absoluta de mejora de SNR global (dB) | Máx. de la diferencia absoluta por grupo de SNR (dB) | Dif. abs. máx. de la salida TF32 frente a estricto | Dif. abs. máx. CPU frente a GPU estricto (500 ej., semilla ONNX) |
+|---|---|---|---|---|
+| w64 sin KD | 0,000224 | 0,001138 | 1,05e-02 | 1,8e-05 (s2) |
+| w16 sin KD | 0,000112 | 0,000408 | 2,18e-02 | 1,0e-05 (s1) |
+| w16 KD respuesta | 0,000350 | 0,001636 | 2,26e-02 | 3,7e-05 (s1) |
+| w16 AKD | 0,000166 | 0,001048 | 1,99e-02 | 1,9e-05 (s3) |
+| w4 sin KD | 0,000029 | 0,000068 | 4,87e-02 | 5,7e-04 (s3) |
+| w4 KD respuesta | 0,000016 | 0,000068 | 3,98e-02 | 8,8e-04 (s3) |
+| w4 AKD | 0,000082 | 0,000417 | 2,09e-02 | 6,3e-05 (s3) |
+
+- **Efecto sobre la calidad:** la diferencia máxima de mejora de SNR global entre TF32 y estricto es de 0,00035 dB (media 0,00007 dB entre los 21 modelos); por grupo de SNR, de 0,0016 dB como máximo. Es unas 100 veces menor que el efecto del KD de respuesta en el w16 (0,030 dB) y unas 300 veces menor que la brecha w16-w4 (0,57 dB). Las conclusiones de P3 no dependen de TF32.
+- **Efecto sobre la salida:** la diferencia absoluta máxima de un elemento de la salida entre TF32 y estricto llega a 1,0e-2 (w64), 2,3e-2 (w16) y 4,9e-2 (w4), sobre una salida de escala ~2. TF32 sí cambia la salida de forma medible, lo que indica que las convoluciones usan el camino TF32 con la configuración por defecto [I a partir de la diferencia observada]. Estas diferencias afectan a la comparación elemento a elemento (como la de TensorRT frente a PyTorch en P4), no a la métrica agregada.
+- **GPU estricta frente a CPU fp32:** coinciden hasta 1e-5 a 4e-5 (w64 y w16). En el w4 la diferencia sube a 5,7e-4 y 8,8e-4 (sin KD y con KD de respuesta, semilla 3) incluso sin TF32, de acuerdo con el error del ONNX del w4 sin KD (D68): el w4 es más sensible numéricamente en FP32 estricto, causa no comprobada [I].
+- **Consecuencia para P4:** la referencia de calidad `calidad.csv` (PyTorch, TF32 permitido) es válida para la mejora de SNR con un error menor de 0,0004 dB; para comparar salidas elemento a elemento la referencia debe ser FP32 estricto.
 
 ## 6. Interpretación
 
@@ -253,17 +282,27 @@ Los 25 entrenamientos suman 10,31 h de reloj, en cola nocturna (15 trabajos, 5,7
 3. **Barrido de hiperparámetros pequeño:** 3 valores de α y 3 de β, solo ancho 4, una semilla, y los valores elegidos (α = 0,3; β = 0,03) están en el borde de la rejilla. El α y el β del ancho 16 no se reajustaron. Otra combinación de profundidad, kernel o pérdida no se ha explorado.
 4. **Tres semillas.** La desviación típica es orientativa y no se hace inferencia estadística formal. Los efectos de KD son del orden de 0,03 dB, comparables a la variación entre semillas del w4.
 5. **Selección de semilla para ONNX sobre test.** Solo sirve para elegir un modelo típico; no cambia ninguna cifra reportada. El criterio `OK_FP32` (D68) se añadió tras ver el dato.
-6. **"FP32" con TF32 permitido.** No se ha demostrado que los tensor cores se usen realmente (D53).
+6. **"FP32" con TF32 permitido.** El control de la sección 5.10 muestra que el efecto sobre la mejora de SNR es menor de 0,0004 dB, pero TF32 sí cambia la salida elemento a elemento (hasta 4,9e-2); la etiqueta `precision=fp32` de `calidad.csv` significa FP32 con TF32 permitido (D53, D71).
 7. **Suelo de latencia de la CPU.** El suelo de ~6,2 ms es [I] y depende de PyTorch eager y de la CPU de la Orin; en P8 (menos núcleos o MHz) cambiará.
 8. **Energía del entrenamiento extrapolada.** La energía total sale de rebanadas de 15 s; el coste de los entrenamientos reales con caché del teacher no se midió. Las rebanadas usan un teacher de pesos aleatorios [I: el tiempo por paso no depende de los valores, la potencia podría depender algo].
 9. **Condiciones térmicas.** Las rebanadas partieron de 49,3 a 50,0 °C (en el límite del protocolo); el dimensionado, de 42,1 a 49,3 °C. La temperatura ambiente (23,5 °C) es una estimación sin termómetro.
 10. **Incidente de potencia del entrenamiento (2026-12-09).** La placa estaba en 7 W (épocas de 128 s en lugar de 38 s). Aplicar MAXN con `jetson_clocks` produjo avisos "System throttled due to Over-current"; se pasó a 25 W sin `jetson_clocks`. [I] El MAXN sostenido no es viable con esta fuente en un entrenamiento largo. No afecta a la calidad, pero esos tiempos por época no son comparables.
 11. **Coste del KD sin atajos.** El coste reportado es con teacher en vivo; los entrenamientos reales usaron la caché (equivalente en CPU, ruido de ~1e-6 posible en la Jetson [I]).
-12. **Dependencias.** Instalar onnx modificó la versión de protobuf (numpy y torch intactos, comprobado); las versiones están en `P3_paso8_pip_antes.txt` y `P3_paso8_pip_despues.txt`.
-13. **Datos que faltan para este informe:**
-    - el desglose por etapas oficial de las 21 rebanadas (`etapas.csv`) no se me ha entregado; la sección 5.8 usa solo el ensayo `--seco` de 2 configuraciones;
-    - los valores exactos de protobuf antes y después de instalar onnx (no se pegaron);
-    - el valor de `TFG_TEMP_AMBIENTE` en `sesiones.csv` es la estimación del usuario, no una medida.
+12. **Dependencias.** Instalar onnx modificó la versión de protobuf (numpy y torch intactos, comprobado: `numpy 1.26.4`, torch sin cambios). Versión actual: protobuf 7.37.0 [V]. La versión anterior no quedó registrada: el fichero `P3_paso8_pip_antes.txt` se regeneró después de instalar y es idéntico a `P3_paso8_pip_despues.txt`, así que ya contiene onnx. El cambio (`65c71` en el `diff`) sí se vio. Revertir exactamente no es posible sin la versión anterior; no hace falta salvo que otro paquete la necesite.
+13. **Datos que siguen faltando:** la temperatura ambiente (23,5 °C) es la estimación del usuario, no una medida (ya declarada arriba); y la versión de protobuf anterior (punto 12).
+
+### Declaraciones para la memoria
+
+Texto base que puede pasar casi literal a la memoria (adaptar el estilo):
+
+1. **Entorno de precisión.** "Los cálculos 'FP32' de PyTorch se hicieron con los ajustes por defecto, que permiten TF32 en las convoluciones de cuDNN (`cudnn.allow_tf32=True`, `matmul.allow_tf32=False`). Un control con TF32 desactivado sobre los 21 modelos de test cambia la mejora de SNR en menos de 0,0004 dB, pero cambia la salida elemento a elemento hasta 4,9e-2 sobre una escala de ~2. Las conclusiones de calidad no dependen de TF32; las comparaciones de salida entre runtimes sí deben hacerse contra FP32 estricto."
+2. **Temperatura ambiente.** "La temperatura ambiente (23,5 °C) es una estimación del autor, sin termómetro. Se anotó en `sesiones.csv`."
+3. **Coste de entrenamiento.** "El tiempo y la energía de entrenamiento se midieron en rebanadas de unos 15 s en el perfil MAXN, con un teacher de pesos aleatorios en vivo. La energía total de un entrenamiento es una extrapolación (mJ por muestra × muestras vistas) y, para KD, una cota superior, porque los entrenamientos reales usaron las salidas del teacher precalculadas."
+4. **Incidente de alimentación.** "El entrenamiento largo no pudo hacerse en MAXN sostenido: aparecían avisos de sobrecorriente de la fuente ('System throttled due to Over-current'). Los entrenamientos del 9 y 10 de diciembre se hicieron en 7 W y en 25 W sin `jetson_clocks`. Esto no afecta a la calidad de los modelos, pero sí a los tiempos por época de esos entrenamientos, que no se usan como medida."
+5. **Suelo de latencia.** "En batch 1 la latencia de los modelos pequeños está dominada por el lanzamiento de kernels desde la CPU (~6,2 ms), no por las operaciones; es una interpretación, no una medida directa."
+6. **Alcance de los datos y del KD.** "Los datos son sintéticos (16-QAM, Rayleigh de 8 caminos, AWGN). El barrido de α y β se hizo con una semilla y en el ancho 4, y los valores elegidos están en el borde de la rejilla. Con 3 semillas, las diferencias de KD (del orden de 0,03 dB) se presentan sin contraste estadístico formal."
+7. **ONNX.** "Se exporta una semilla por configuración (la más cercana a la media de las tres en test). El modelo w4 sin KD supera 1e-4 frente a PyTorch con lote 7 (1,01e-4), diferencia atribuible a redondeo fp32 según una referencia en float64. El criterio `OK_FP32` se definió después de ver el dato. La instalación de onnx cambió la versión de protobuf."
+8. **Modelos versionados.** "Se versionan los `.pth` de los estudiantes (w4 y w16) y los `.onnx` de w4 y w16. Los `.pth` y el `.onnx` del teacher (unos 68 MB cada uno) no se versionan: se regeneran con `entrenar.py` y `exportar_onnx.py`, y se conserva copia fuera del repositorio."
 
 ## 8. Preguntas probables del tribunal
 
@@ -280,7 +319,7 @@ Los 25 entrenamientos suman 10,31 h de reloj, en cola nocturna (15 trabajos, 5,7
 11. **¿Por qué el test se usa una sola vez?** Porque α, β, W y la parada se eligieron en validación; si se eligiera mirando el test, el resultado sería optimista.
 12. **¿Cómo sabes que el ONNX es correcto si un modelo superó 1e-4?** Contra una referencia en float64, ONNX Runtime (3,65e-4) no se aleja más que PyTorch (4,60e-4): es redondeo fp32. El criterio extra se añadió tras ver el dato y está declarado (D68).
 13. **¿Por qué se entrenó a 25 W y no en MAXN?** El MAXN sostenido provocaba avisos de sobrecorriente de la fuente. No altera la calidad (entrenar no es medir); las medidas oficiales de tiempo y energía son las rebanadas en MAXN.
-14. **¿Qué significa "FP32" aquí?** FP32 con TF32 permitido en convoluciones; que se usen tensor cores es [I]. Se declara y no se cambia.
+14. **¿Qué significa "FP32" aquí? ¿Cambia el resultado si se desactiva TF32?** FP32 con TF32 permitido en convoluciones. Se comprobó con un control (sección 5.10): desactivar TF32 cambia la mejora de SNR en menos de 0,0004 dB por modelo [V], unas 100 veces menos que el efecto del KD, aunque la salida elemento a elemento sí cambia (hasta 4,9e-2 en el peor elemento). Por eso las conclusiones de P3 no dependen de TF32.
 15. **¿Por qué mides una rebanada de 15 s y no el entrenamiento completo?** El coste por paso es constante; la ventana de 15 s lo caracteriza con energía y desglose bajo condiciones controladas. La energía total es extrapolación y se declara como tal.
 
 ## 9. Glosario
@@ -319,10 +358,10 @@ Los 25 entrenamientos suman 10,31 h de reloj, en cola nocturna (15 trabajos, 5,7
 | `P3/referencia_clasica.py` | Wiener ciego, oráculo e identidad | referencia clásica |
 | `P3/modelos.py` | UNet1D, identidad, mapas de atención | construcción de los modelos en P4 a P8 |
 | `P3/entrenar.py`, `cola.py`, `rebanadas.py`, `evaluar.py`, `tabla_calidad.py`, `exportar_onnx.py`, `figuras.py` | entrenamiento, cola, rebanadas, evaluación, tablas, ONNX, figuras | reproducir y auditar P3 |
-| `modelos/*.pth` | mejores pesos por run (los del teacher, ~68 MB cada uno, **pendiente de decidir si se versionan**) | pesos para PyTorch |
+| `modelos/unet4_*.pth`, `modelos/unet16_*.pth` | mejores pesos de los estudiantes (versionados, ~43 MB en total). Los del teacher (`unet64_*.pth`, ~68 MB cada uno) **no se versionan** (D70); copia fuera del repo | pesos para PyTorch |
 | `modelos/*.onnx`, `modelos/modelos_onnx.json` | 7 modelos exportados (uno por configuración) y manifiesto con sha256 | **entrada de TensorRT y onnxruntime** en P4 a P8; el del teacher no se versiona |
 | `modelos/calidad.csv` | 126 filas de test (21 modelos × 6 grupos) más referencias | calidad de referencia que P4 a P8 cruzan con latencia y energía |
-| `P3/resultados/P3_paso5_dimensionado.csv`, `P3_paso6_resumen.csv`, `P3_paso7_*.csv`, `P3_paso8_onnx.csv` | tablas de resultados | base de las figuras y de este informe |
+| `P3/resultados/P3_paso5_dimensionado.csv`, `P3_paso6_resumen.csv`, `P3_paso7_*.csv`, `P3_paso8_onnx.csv`, `P3_control_tf32.csv` | tablas de resultados | base de las figuras y de este informe |
 | `P3/resultados/entrenamiento/*.csv y *.json` | curvas y resumen por run | auditoría del entrenamiento |
 | `resultados/mediciones.csv`, `etapas.csv`, `sesiones.csv` | filas de dimensionado (seed = 0) y de las 21 rebanadas (`fase = train`, `repeticion` = semilla) | referencia de entrenamiento en MAXN para P8 |
 | `P3/resultados/figuras/P3_fig1` a `P3_fig4` (PNG y PDF) | figuras | memoria y defensa |

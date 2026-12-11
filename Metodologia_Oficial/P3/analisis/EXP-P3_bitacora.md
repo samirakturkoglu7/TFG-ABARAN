@@ -363,6 +363,20 @@ Numeración de decisiones: continúa la global de la campaña (P2 cerró en D31)
 - Cada figura lleva su advertencia en el propio gráfico (3 semillas, una sola semilla en el barrido).
 - No hay figura de tiempo ni energía por muestra: las medidas de latencia y energía de inferencia corresponden a fases posteriores. Las de entrenamiento (rebanadas) están en tabla en el Paso 6b.
 
+### D70. Cierre de P3: modelos versionados, etapas oficiales y dependencias (2026-12-11)
+- Se versionan los `.pth` de los estudiantes (`unet4_*.pth`, `unet16_*.pth`, ~43 MB en total) y los `.onnx` de w4 y w16. El teacher (`unet64_*.pth`, ~68 MB cada uno, y su `.onnx`) no se versiona: ocuparía ~205 MB en el historial, no hace falta para P4-P8 (usan el `.onnx`) y se regenera con `entrenar.py` y `exportar_onnx.py`. Hay que conservar copia fuera del repo. `unet64_*.pth` se añade a `modelos/.gitignore`.
+- [V] `etapas.csv` oficial de las 21 rebanadas recibido: el forward del teacher en vivo ocupa del 59,5 % (w16 AKD) al 79,6 % (w4 KD de respuesta) del paso; la carga de datos es < 2 %; la suma de etapas queda entre -0,1 y -1,6 % del total. Está integrado en la sección 5.8 del informe.
+- [V] protobuf actual 7.37.0. La versión anterior no quedó registrada: `P3_paso8_pip_antes.txt` se regeneró tras instalar onnx y es idéntico a `P3_paso8_pip_despues.txt`.
+- El informe final es `P3/analisis/EXP-P3_informe.md` (marcador EXP-P3-informe-v1); incluye el texto de las declaraciones para la memoria.
+
+### D71. Control de TF32 (adenda al Paso 7, 2026-12-11; `P3/control_tf32.py`, `P3_control_tf32.txt` y `.csv`)
+- Motivo: PyTorch usa TF32 en convoluciones por defecto (D53) y la GPU es Ampere, así que el "PyTorch FP32" de `calidad.csv` podía ser en parte TF32. Hay que saber si eso afecta a los resultados de P3 y a la referencia de P4.
+- [V] Los 21 modelos, 5000 ejemplos de test, GPU con TF32 permitido frente a GPU con TF32 desactivado (`cudnn.allow_tf32=False`, `matmul.allow_tf32=False`): la diferencia máxima de mejora de SNR global es 0,00035 dB (media 0,00007 dB); por grupo de SNR, hasta 0,0016 dB. El efecto del KD de respuesta en el w16 es 0,030 dB: unas 100 veces mayor. Las conclusiones de P3 no dependen de TF32.
+- [V] La salida sí cambia elemento a elemento: diferencia absoluta máxima de 1,0e-2 (w64), 2,3e-2 (w16) y 4,9e-2 (w4), con escala de la salida ~2. [I] Es la señal de que las convoluciones usan el camino TF32 con la configuración por defecto.
+- [V] GPU estricta frente a CPU fp32 (500 ejemplos, los 7 modelos del ONNX): diferencia de 1e-5 a 4e-5 en w64 y w16; 5,7e-4 y 8,8e-4 en el w4 sin KD y con KD de respuesta (semilla 3), incluso sin TF32. El w4 es más sensible numéricamente aun en FP32 estricto; causa sin comprobar.
+- Corrección de una afirmación de D67: la comprobación ONNX en CPU no medía TF32 y "diferencias de ~1e-3" en GPU era una suposición; lo medido es hasta 5e-2 en el peor elemento.
+- Consecuencia: `calidad.csv` (precision = fp32, con TF32 permitido) sigue siendo válida como referencia de mejora de SNR en P4 con un error menor de 0,0004 dB. Para diferencias elemento a elemento entre runtimes, la referencia debe ser FP32 estricto. El prompt de P4 (A4) lo recoge.
+
 ## Preguntas de tribunal por paso (con respuesta breve)
 Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o hipótesis.
 
@@ -402,7 +416,7 @@ Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o
 4. **¿Es mejor la red que el método clásico?** Sí en todos los casos con margen en el w16 (+0,85 a +0,90 dB frente al Wiener ciego) y con menos margen en el w4 (+0,28 a +0,32 dB), que a 20 dB de SNR queda 0,10 dB por debajo, dentro de su ruido entre semillas [V].
 
 ### Paso 8 — Exportación a ONNX
-1. **¿Por qué se exporta a ONNX y por qué se compara en CPU?** ONNX es un formato intercambiable que luego consumirán TensorRT y otros runtimes. Se comprueba que el modelo exportado da lo mismo que el original (diferencia máxima < 1e-4). Se compara en CPU en ambos lados porque en la GPU TF32 mete diferencias de ~1e-3 que no son del formato.
+1. **¿Por qué se exporta a ONNX y por qué se compara en CPU?** ONNX es un formato intercambiable que luego consumirán TensorRT y otros runtimes. Se comprueba que el modelo exportado da lo mismo que el original (diferencia máxima < 1e-4). Se compara en CPU en ambos lados porque en la GPU TF32 introduce diferencias que no son del formato (medidas después, D71: hasta 5e-2 en el peor elemento).
 2. **¿Por qué una semilla "representativa" y no la mejor?** Elegir la mejor sobre test sobreestimaría el rendimiento típico; la semilla más cercana a la media representa el comportamiento esperado de esa configuración.
 3. **Un modelo superó 1e-4. ¿Cómo sabes que el ONNX está bien?** Se midió el error de ambos frente a una referencia en float64: ONNX Runtime (3,65e-4) no se aleja más que PyTorch (4,60e-4), así que es redondeo fp32 y no fallo del formato [V]. El criterio extra se añadió tras ver el dato y está declarado (D68).
 
@@ -418,8 +432,9 @@ Cifras marcadas [V] = medidas en la Jetson; [E] = estimadas; [I] = inferencias o
 - [x] Rebanadas medidas (21), cola de la noche y KD finales (25 entrenamientos): hechos.
 - [x] Paso 7 (evaluación en test): hecho.
 - [x] Paso 8 (ONNX): hecho; 6 modelos OK y 1 OK_FP32 (D68).
-- [ ] Memoria: declarar el cambio de protobuf al instalar onnx (versiones antes y después en `P3_paso8_pip_*.txt`).
+- [x] protobuf: ver D70.
 - [x] Paso 9 (figuras): script entregado; hay que ejecutarlo en el PC y versionar `P3/resultados/figuras/`.
-- [ ] Informe final: solo cuando se pida "Genera el informe de resultados de EXP-P3".
-- [ ] Decidir si se versionan los `.pth` del teacher (68 MB cada uno).
+- [x] Informe final: generado (`EXP-P3_informe.md`).
+- [x] `.pth` del teacher: no se versionan (D70).
+- [x] Control de TF32 hecho (D71).
 - [ ] Declarar en la memoria: temperatura ambiente estimada [E], "FP32 con TF32 permitido en convoluciones", dependencia de la CPU del suelo de latencia, que la energía del entrenamiento es una extrapolación desde rebanadas, y el incidente de potencia (entrenamiento en 25 W).
