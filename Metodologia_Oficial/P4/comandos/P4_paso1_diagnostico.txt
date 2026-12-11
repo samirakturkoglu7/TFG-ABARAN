@@ -1,8 +1,10 @@
 # EXP-P4 — Paso 1 de 10 (parte 1a): diagnóstico del entorno y del punto de partida
-# Versión de este fichero: EXP-P4-paso1-v1
-# SOLO LECTURA: no cambia el modo de potencia, no toca sysfs ni /etc, no construye engines.
-# Puede ejecutarse con el escritorio activo (no es una medición).
-# Duración estimada en la Jetson: 2-4 min (lo más lento son los SHA-256 de los .npy y el import de torch).
+# Versión de este fichero: EXP-P4-paso1-v2 (sustituye a la v1)
+# Cambio respecto a v1: todos los comandos de la Jetson van en un script
+# (P4/p4_paso1_diagnostico.sh) con rutas absolutas. En la v1 las salidas dependían
+# de la variable R; si no estaba definida en la terminal, solo se generaba el JSON.
+# SOLO LECTURA: no cambia el modo de potencia, ni sysfs, ni /etc. No construye engines.
+# Duración estimada en la Jetson: 2-4 min.
 #
 # Ficheros que me tienen que llegar (tras el git pull en el PC):
 #   Metodologia_Oficial/P4/resultados/P4_paso1_sistema.txt
@@ -18,145 +20,50 @@
 # A1. Ir a la raíz del repositorio
 cd /home/abaran/TFG
 
-# A2. Crear las carpetas de la fase
-mkdir -p Metodologia_Oficial/P4/comandos Metodologia_Oficial/P4/analisis/figuras Metodologia_Oficial/P4/resultados
+# A2. Mover el script nuevo desde Descargas
+mv ~/Descargas/p4_paso1_diagnostico.sh Metodologia_Oficial/P4/p4_paso1_diagnostico.sh
 
-# A3. Mover el script de diagnóstico desde Descargas
-mv ~/Descargas/p4_entorno.py Metodologia_Oficial/P4/p4_entorno.py
-
-# A4. Mover la bitácora
-mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
-
-# A5. Mover este fichero de comandos
+# A3. Sustituir este fichero de comandos por la v2
 mv ~/Descargas/P4_paso1_diagnostico.txt Metodologia_Oficial/P4/comandos/P4_paso1_diagnostico.txt
 
-# A6. Comprobar los marcadores de versión (si alguno falla, PARA)
-grep -n "EXP-P4-paso1-v1" Metodologia_Oficial/P4/p4_entorno.py
+# A4. Comprobar el marcador del script (si falla, PARA)
+grep -n "EXP-P4-paso1-v2" Metodologia_Oficial/P4/p4_paso1_diagnostico.sh
 
-# A7. (si falla, PARA)
-grep -n "EXP-P4-bitacora-v1" Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+# A5. Comprobar la sintaxis del script sin ejecutarlo
+bash -n Metodologia_Oficial/P4/p4_paso1_diagnostico.sh && echo "sintaxis OK"
 
-# A8. Comprobar la sintaxis del script sin ejecutarlo (no crea __pycache__)
-python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/p4_entorno.py
+# A6. Añadir a git
+git add Metodologia_Oficial/P4/p4_paso1_diagnostico.sh Metodologia_Oficial/P4/comandos/P4_paso1_diagnostico.txt
 
-# A9. Añadir a git
-git add Metodologia_Oficial/P4/p4_entorno.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso1_diagnostico.txt
+# A7. Commit
+git commit -m "EXP-P4 paso 1a v2: diagnostico en un solo script con rutas absolutas"
 
-# A10. Commit
-git commit -m "EXP-P4 paso 1a: script de diagnostico del entorno y bitacora inicial"
-
-# A11. Push
+# A8. Push
 git push
 
 ######################################################################
-# PARTE B — JETSON (modo actual, con o sin escritorio)
+# PARTE B — JETSON
 ######################################################################
 
-# B1. Ir al repo y traer los cambios
-cd ~/ABARAN/TFG-GIT/TFG-ABARAN && git pull
+# B1. Ir al repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN
 
-# B2. Comprobar el marcador de versión del script (si falla, PARA)
-grep -n "EXP-P4-paso1-v1" Metodologia_Oficial/P4/p4_entorno.py
+# B2. Traer los cambios (el JSON anterior se sobrescribe al ejecutar B4)
+git pull
 
-# B3. Variable con la carpeta de resultados (si abres otra terminal, repite B1 y B3)
-R=Metodologia_Oficial/P4/resultados
+# B3. Comprobar el marcador (si falla, PARA)
+grep -n "EXP-P4-paso1-v2" Metodologia_Oficial/P4/p4_paso1_diagnostico.sh
 
-# B4. Vaciar el fichero de sistema por si se repite el paso
-: > $R/P4_paso1_sistema.txt
+# B4. Ejecutar el diagnóstico (pide la contraseña de sudo una vez; 2-4 min)
+bash Metodologia_Oficial/P4/p4_paso1_diagnostico.sh
 
-# --- Sistema (todo de lectura; sudo puede pedir la contraseña) ---
+# B5. Añadir los resultados
+git add Metodologia_Oficial/P4/resultados/
 
-# B5. Fecha, kernel y versión de L4T
-{ date -Is; uname -r; cat /etc/nv_tegra_release; } 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B6. Modo de potencia actual (se esperaba 25W sin jetson_clocks tras P3)
-sudo nvpmodel -q 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B7. Lista de modos con su ID y nombre real (MAXN o MAXN_SUPER)
-grep -n "POWER_MODEL" /etc/nvpmodel.conf 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B8. Estado de relojes (solo lo muestra, no los cambia)
-sudo jetson_clocks --show 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B9. Objetivo de arranque y si el entorno gráfico está activo
-{ echo "default: $(systemctl get-default)"; echo "graphical.target: $(systemctl is-active graphical.target)"; } 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B10. Temperaturas de todas las zonas (miligrados)
-paste <(cat /sys/class/thermal/thermal_zone*/type) <(cat /sys/class/thermal/thermal_zone*/temp) 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B11. Ventilador: nombre de cada hwmon y su pwm (255 = máximo)
-for h in /sys/class/hwmon/hwmon*; do echo "$h $(cat $h/name 2>/dev/null) pwm1=$(cat $h/pwm1 2>/dev/null)"; done 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B12. Una muestra de tegrastats (frecuencias, potencia VDD_IN)
-timeout 3 tegrastats --interval 1000 2>&1 | head -n 2 | tee -a $R/P4_paso1_sistema.txt
-
-# B13. Memoria y disco
-{ free -m; df -h .; } 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B14. Paquetes del sistema de TensorRT, cuDNN y CUDA
-dpkg -l | grep -E "nvinfer|tensorrt|cudnn|cuda-toolkit|cuda-cudart" | awk '{print $2, $3}' 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B15. trtexec: existe y qué versión de TensorRT anuncia
-{ ls -l /usr/src/tensorrt/bin/trtexec; /usr/src/tensorrt/bin/trtexec --help 2>&1 | head -n 3; which polygraphy; } 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B16. pip: versión y paquetes relevantes
-{ python3 -m pip --version; python3 -m pip list 2>/dev/null | grep -iE "numpy|torch|onnx|protobuf|tensorrt|polygraphy|graphsurgeon|modelopt|pycuda|cuda-python|matplotlib"; } 2>&1 | tee -a $R/P4_paso1_sistema.txt
-
-# B17. pip freeze de referencia (línea base antes de cualquier instalación, A6)
-python3 -m pip freeze > $R/P4_paso1_pip_freeze.txt 2>&1
-
-# --- Repositorio y herencia de P1-P3 ---
-
-# B18. Vaciar el fichero del repo
-: > $R/P4_paso1_repo.txt
-
-# B19. Último commit
-git log -1 --format="%h %ad %s" 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B20. Marcador de versión de medir.py (se exige P2-4c-v1 o posterior) y sus funciones
-{ grep -nE "P2-[0-9]+[a-z]?-v[0-9]+" Metodologia_Oficial/medicion/medir.py | head -n 5; grep -nE "^def |^    def " Metodologia_Oficial/medicion/medir.py; } 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B21. Firma completa de medir_inferencia (la usará la sonda del Paso 8)
-grep -n -A 25 "def medir_inferencia" Metodologia_Oficial/medicion/medir.py 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B22. Script de perfiles de P1 (nombre real)
-ls -la Metodologia_Oficial/P1/perfiles/ 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B23. Cabecera del lanzador de P2 (qué comprueba y qué cambia)
-sed -n '1,120p' Metodologia_Oficial/P2/scripts/p2_lanzar.sh 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B24. Qué ignora git (engines, planes, .npy, timing cache y cachés de calibración, A12)
-git check-ignore -v -n Metodologia_Oficial/engines/x.engine Metodologia_Oficial/engines/x.plan Metodologia_Oficial/datos/x.npy Metodologia_Oficial/engines/timing_cache.bin Metodologia_Oficial/engines/calib/x.cache Metodologia_Oficial/engines/manifest.json Metodologia_Oficial/modelos/x.onnx 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B25. Contenido de modelos/, datos/ y engines/
-ls -la Metodologia_Oficial/modelos/ Metodologia_Oficial/datos/ Metodologia_Oficial/engines/ 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B26. Estructura del manifiesto de ONNX y del fichero de hashes
-{ head -c 2000 Metodologia_Oficial/modelos/modelos_onnx.json; echo; head -n 20 Metodologia_Oficial/datos/hashes.txt; } 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B27. Scripts de P3 y funciones de calidad.py / evaluar.py (se reutilizan en el Paso 6)
-{ ls Metodologia_Oficial/P3/; grep -nE "VERSION|EXP-P3|^def " Metodologia_Oficial/P3/calidad.py Metodologia_Oficial/P3/evaluar.py Metodologia_Oficial/P3/exportar_onnx.py; } 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B28. Último número de decisión D en la bitácora de P3
-grep -oE "\bD[0-9]{2,3}\b" Metodologia_Oficial/P3/analisis/EXP-P3_bitacora.md | sort -V | uniq | tail -n 3 2>&1 | tee -a $R/P4_paso1_repo.txt
-
-# B29. Dónde están los .pth del teacher (fuera del repo, D70)
-find ~ -maxdepth 6 -name "unet64_no_s*.pth" 2>/dev/null | tee -a $R/P4_paso1_repo.txt
-
-# --- Comprobación de Python, TensorRT, ONNX y datos ---
-
-# B30. Ejecutar el diagnóstico (2-3 min). Termina con "RESUMEN" y la lista de fallos críticos.
-python3 Metodologia_Oficial/P4/p4_entorno.py 2>&1 | tee $R/P4_paso1_entorno.txt
-
-# --- Subir los resultados ---
-
-# B31. Añadir los resultados
-git add Metodologia_Oficial/P4/resultados/P4_paso1_sistema.txt Metodologia_Oficial/P4/resultados/P4_paso1_repo.txt Metodologia_Oficial/P4/resultados/P4_paso1_entorno.txt Metodologia_Oficial/P4/resultados/P4_paso1_entorno.json Metodologia_Oficial/P4/resultados/P4_paso1_pip_freeze.txt
-
-# B32. Commit
+# B6. Commit
 git commit -m "EXP-P4 paso 1a: resultados del diagnostico del entorno"
 
-# B33. Push
+# B7. Push
 git push
 
 ######################################################################
