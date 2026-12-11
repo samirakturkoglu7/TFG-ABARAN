@@ -1,6 +1,6 @@
 {
   "version_script": "EXP-P4-paso1-v1",
-  "fecha": "2026-12-11T12:05:12+0100",
+  "fecha": "2026-12-11T12:10:58+0100",
   "base": "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial",
   "comprobaciones": [
     {
@@ -428,7 +428,7 @@
           "ELEMENTWISE": 1
         }
       },
-      "segundos": 4.6
+      "segundos": 3.2
     },
     "unet16_no_s1.onnx": {
       "ruta": "modelos/unet16_no_s1.onnx",
@@ -482,7 +482,7 @@
           "ELEMENTWISE": 1
         }
       },
-      "segundos": 2.8
+      "segundos": 2.7
     },
     "unet16_resp_a0.3_s1.onnx": {
       "ruta": "modelos/unet16_resp_a0.3_s1.onnx",
@@ -536,7 +536,7 @@
           "ELEMENTWISE": 1
         }
       },
-      "segundos": 2.9
+      "segundos": 2.7
     },
     "unet16_akd_b0.03_s3.onnx": {
       "ruta": "modelos/unet16_akd_b0.03_s3.onnx",
@@ -590,7 +590,7 @@
           "ELEMENTWISE": 1
         }
       },
-      "segundos": 2.9
+      "segundos": 2.7
     },
     "unet4_no_s3.onnx": {
       "ruta": "modelos/unet4_no_s3.onnx",
@@ -644,7 +644,7 @@
           "ELEMENTWISE": 1
         }
       },
-      "segundos": 3.2
+      "segundos": 2.7
     },
     "unet4_resp_a0.3_s3.onnx": {
       "ruta": "modelos/unet4_resp_a0.3_s3.onnx",

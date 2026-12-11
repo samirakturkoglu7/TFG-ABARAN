@@ -1,0 +1,159 @@
+
+===== Fecha, kernel, L4T =====
+2026-12-11T12:10:52+01:00
+5.15.148-tegra
+# R36 (release), REVISION: 4.7, GCID: 42132812, BOARD: generic, EABI: aarch64, DATE: Thu Sep 18 22:54:44 UTC 2025
+# KERNEL_VARIANT: oot
+TARGET_USERSPACE_LIB_DIR=nvidia
+TARGET_USERSPACE_LIB_DIR_PATH=usr/lib/aarch64-linux-gnu/nvidia
+
+===== nvpmodel -q =====
+NV Power Mode: 25W
+1
+
+===== Modos definidos (POWER_MODEL) =====
+lrwxrwxrwx 1 root root   44 feb 20  2025 /etc/nvpmodel.conf -> /etc/nvpmodel/nvpmodel_p3767_0003_super.conf
+
+/etc/nvpmodel/:
+total 256
+-rw-r--r-- 1 root root  6910 jun 16  2025 nvpmodel_igx_orin.conf
+-rw-r--r-- 1 root root  6883 jun 16  2025 nvpmodel_igx_orin_safety.conf
+-rw-r--r-- 1 root root  9137 jun 16  2025 nvpmodel_p3701_0000.conf
+-rw-r--r-- 1 root root  6761 jun 16  2025 nvpmodel_p3701_0002.conf
+-rw-r--r-- 1 root root  8249 jun 16  2025 nvpmodel_p3701_0004.conf
+-rw-r--r-- 1 root root  9117 jun 16  2025 nvpmodel_p3701_0008.conf
+-rw-r--r-- 1 root root  8270 jun 16  2025 nvpmodel_p3767_0000.conf
+-rw-r--r-- 1 root root 12980 jun 16  2025 nvpmodel_p3767_0000_super.conf
+-rw-r--r-- 1 root root  8023 jun 16  2025 nvpmodel_p3767_0001.conf
+-rw-r--r-- 1 root root 11462 jun 16  2025 nvpmodel_p3767_0001_super.conf
+-rw-r--r-- 1 root root  5123 jun 16  2025 nvpmodel_p3767_0003.conf
+-rw-r--r-- 1 root root  8543 jun 16  2025 nvpmodel_p3767_0003_super.conf
+-rw-r--r-- 1 root root  5550 jun 16  2025 nvpmodel_p3767_0004.conf
+-rw-r--r-- 1 root root  8971 jun 16  2025 nvpmodel_p3767_0004_super.conf
+-rw-r--r-- 1 root root 11281 jun 16  2025 nvpmodel_t194_8gb.conf
+-rw-r--r-- 1 root root 13241 jun 16  2025 nvpmodel_t194_agxi.conf
+-rw-r--r-- 1 root root 15054 jun 16  2025 nvpmodel_t194.conf
+-rw-r--r-- 1 root root  7186 jun 16  2025 nvpmodel_t194_e3900_dGPU.conf
+-rw-r--r-- 1 root root 15110 jun 16  2025 nvpmodel_t194_e3900_iGPU.conf
+-rw-r--r-- 1 root root 19146 jun 16  2025 nvpmodel_t194_p3668.conf
+-rw-r--r-- 1 root root 17709 jun 16  2025 nvpmodel_t194_p3668_emul.conf
+# < POWER_MODEL ID=id_num NAME=mode_name >
+# This starts a section of POWER_MODEL configurations, followed by
+# This file must contain at least one POWER_MODEL section.
+# POWER_MODEL DEFINITIONS #
+< POWER_MODEL ID=0 NAME=15W >
+< POWER_MODEL ID=1 NAME=25W >
+< POWER_MODEL ID=2 NAME=MAXN_SUPER >
+< POWER_MODEL ID=3 NAME=7W >
+# < POWER_MODEL ID=id_num NAME=mode_name >
+# This starts a section of POWER_MODEL configurations, followed by
+# This file must contain at least one POWER_MODEL section.
+# POWER_MODEL DEFINITIONS #
+< POWER_MODEL ID=0 NAME=15W >
+< POWER_MODEL ID=1 NAME=25W >
+< POWER_MODEL ID=2 NAME=MAXN_SUPER >
+< POWER_MODEL ID=3 NAME=7W >
+
+===== jetson_clocks --show =====
+SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Online CPUs: 0-5
+cpu0:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=1344000 CurrentFreq=1344000 IdleStates: WFI=1 c7=1 
+cpu1:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=1344000 CurrentFreq=1344000 IdleStates: WFI=1 c7=1 
+cpu2:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=1344000 CurrentFreq=729600 IdleStates: WFI=1 c7=1 
+cpu3:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=1344000 CurrentFreq=1267200 IdleStates: WFI=1 c7=1 
+cpu4:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=1344000 CurrentFreq=729600 IdleStates: WFI=1 c7=1 
+cpu5:  Online=1 Governor=schedutil MinFreq=729600 MaxFreq=1344000 CurrentFreq=729600 IdleStates: WFI=1 c7=1 
+GPU MinFreq=306000000 MaxFreq=918000000 CurrentFreq=306000000
+Active GPU TPCs: 4
+EMC MinFreq=204000000 MaxFreq=3199000000 CurrentFreq=665600000 FreqOverride=0
+FAN Dynamic Speed Control=nvfancontrol hwmon0_pwm1=52
+NV Power Mode: 25W
+
+===== Escritorio =====
+default: graphical.target
+graphical.target: active
+display-manager: active
+
+===== Temperaturas (mC) =====
+cat: /sys/class/thermal/thermal_zone2/temp: Resource temporarily unavailable
+cat: /sys/class/thermal/thermal_zone3/temp: Resource temporarily unavailable
+cat: /sys/class/thermal/thermal_zone4/temp: Resource temporarily unavailable
+cpu-thermal	42937
+gpu-thermal	44937
+cv0-thermal	42500
+cv1-thermal	42281
+cv2-thermal	43187
+soc0-thermal	44937
+soc1-thermal	
+soc2-thermal	
+tj-thermal	
+
+===== Ventilador (hwmon, pwm1) =====
+/sys/class/hwmon/hwmon0 pwmfan pwm1=52
+/sys/class/hwmon/hwmon1 ina3221 pwm1=
+/sys/class/hwmon/hwmon2 soctherm_oc pwm1=
+/sys/class/hwmon/hwmon3 pwm_tach pwm1=
+
+===== tegrastats (una muestra) =====
+12-11-2026 12:10:53 RAM 2505/7620MB (lfb 89x4MB) SWAP 2/3810MB (cached 0MB) CPU [1%@883,1%@883,0%@883,0%@883,0%@729,2%@729] GR3D_FREQ 0% cpu@42.5C soc2@43.187C soc0@42.5C gpu@44.75C tj@44.75C soc1@42.375C VDD_IN 3570mW/3570mW VDD_CPU_GPU_CV 526mW/526mW VDD_SOC 1134mW/1134mW
+12-11-2026 12:10:54 RAM 2505/7620MB (lfb 89x4MB) SWAP 2/3810MB (cached 0MB) CPU [1%@729,0%@729,0%@729,0%@729,0%@729,0%@729] GR3D_FREQ 10% cpu@42.593C soc2@43.281C soc0@42.531C gpu@44.593C tj@44.593C soc1@42.218C VDD_IN 3489mW/3530mW VDD_CPU_GPU_CV 486mW/506mW VDD_SOC 1095mW/1115mW
+
+===== Memoria y disco =====
+               total        used        free      shared  buff/cache   available
+Mem:            7619        2421        2253          30        2944        4948
+Swap:           3809           1        3808
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/mmcblk0p1  116G   39G   72G  36% /
+
+===== Paquetes TensorRT / cuDNN / CUDA =====
+cuda-cudart-12-6 12.6.68-1
+cuda-cudart-dev-12-6 12.6.68-1
+cuda-toolkit-12 12.6.11-1
+cuda-toolkit-12-6 12.6.11-1
+cuda-toolkit-12-6-config-common 12.6.68-1
+cuda-toolkit-12-config-common 12.6.68-1
+cuda-toolkit-config-common 12.6.68-1
+cudnn-local-tegra-repo-ubuntu2204-9.3.0 1.0-1
+libcudnn9-cuda-12 9.3.0.75-1
+libcudnn9-dev-cuda-12 9.3.0.75-1
+libcudnn9-samples 9.3.0.75-1
+libcudnn9-static-cuda-12 9.3.0.75-1
+libnvinfer-bin 10.3.0.30-1+cuda12.5
+libnvinfer-dev 10.3.0.30-1+cuda12.5
+libnvinfer-dispatch-dev 10.3.0.30-1+cuda12.5
+libnvinfer-dispatch10 10.3.0.30-1+cuda12.5
+libnvinfer-headers-dev 10.3.0.30-1+cuda12.5
+libnvinfer-headers-plugin-dev 10.3.0.30-1+cuda12.5
+libnvinfer-lean-dev 10.3.0.30-1+cuda12.5
+libnvinfer-lean10 10.3.0.30-1+cuda12.5
+libnvinfer-plugin-dev 10.3.0.30-1+cuda12.5
+libnvinfer-plugin10 10.3.0.30-1+cuda12.5
+libnvinfer-samples 10.3.0.30-1+cuda12.5
+libnvinfer-vc-plugin-dev 10.3.0.30-1+cuda12.5
+libnvinfer-vc-plugin10 10.3.0.30-1+cuda12.5
+libnvinfer10 10.3.0.30-1+cuda12.5
+nv-tensorrt-local-tegra-repo-ubuntu2204-10.3.0-cuda-12.5 1.0-1
+python3-libnvinfer 10.3.0.30-1+cuda12.5
+python3-libnvinfer-dev 10.3.0.30-1+cuda12.5
+python3-libnvinfer-dispatch 10.3.0.30-1+cuda12.5
+python3-libnvinfer-lean 10.3.0.30-1+cuda12.5
+tensorrt 10.3.0.30-1+cuda12.5
+
+===== trtexec y polygraphy =====
+-rwxr-xr-x 1 root root 1695696 sep 14  2024 /usr/src/tensorrt/bin/trtexec
+&&&& RUNNING TensorRT.trtexec [TensorRT v100300] # /usr/src/tensorrt/bin/trtexec --help
+=== Model Options ===
+  --onnx=<file>               ONNX model
+polygraphy: no está en el PATH
+
+===== pip =====
+pip 26.1.2 from /home/eneko/.local/lib/python3.10/site-packages/pip (python 3.10)
+matplotlib            3.5.1
+numpy                 1.26.4
+onnx                  1.23.2
+onnxruntime           1.23.2
+protobuf              7.37.0
+tensorrt              10.3.0
+tensorrt_dispatch     10.3.0
+tensorrt_lean         10.3.0
+torch                 2.5.0a0+872d972e41.nv24.8

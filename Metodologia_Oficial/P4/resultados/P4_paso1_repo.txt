@@ -1,0 +1,489 @@
+
+===== Último commit =====
+c4e1209 Fri Dec 11 12:10:09 2026 +0100 EXP-P4 paso 1a v2: diagnostico en un solo script con rutas absolutas
+
+===== medir.py: marcador de versión y funciones =====
+6:Este fichero crece por partes. Contenido de esta versión (VERSION = "P2-4c-v1"):
+41:VERSION = "P2-4c-v1"
+85:    def temp_max_c(self) -> float | None:
+89:def parsear_linea(texto: str) -> Muestra | None:
+134:def leer_log(ruta) -> list:
+158:def _mediana(xs):
+166:def _percentil(xs, q):
+180:def integrar_trapecio(t, p_mw, t0, t1, desfase_s=0.0, hueco_factor=3.0):
+228:def _pids_tegrastats() -> list:
+250:    def __init__(self, intervalo_ms=100, ruta_log=None, usar_sudo=False,
+265:    def start(self, timeout_s=5.0):
+298:    def _leer(self):
+325:    def stop(self):
+353:    def __enter__(self):
+356:    def __exit__(self, *exc):
+361:    def vivo(self) -> bool:
+365:    def ultima(self):
+368:    def _tiempos(self):
+371:    def tasa_efectiva(self) -> float:
+378:    def huecos(self) -> list:
+388:    def serie(self, rail="VDD_IN"):
+393:    def energia_mj(self, t0, t1, rail="VDD_IN", desfase_s=0.0):
+397:    def resumen(self) -> dict:
+417:    def __init__(self, causas, detalle=""):
+447:def _importar_estado_perfil(ruta=None):
+459:def _expandir_cpus(lista) -> list:
+470:def _leer_txt(ruta):
+477:def _leer_int(ruta):
+499:    def malas(self) -> list:
+502:    def cpu_cores(self) -> int | None:
+506:def _parsear_tfg_perfil(texto):
+527:def _bytes_de(txt) -> int | None:
+536:def _memory_max_cgroup() -> int | None:
+549:def _p_reposo_w(base, ruta=None):
+561:def _p_reposo_propio(base, ruta=None):
+574:def registrar_reposo_propio(base, p_w, n_muestras, ruta=None) -> None:
+594:def resolver_perfil(estricto=True, base=None, leer_estado_fn=None, ruta_perfiles=None,
+621:    def comprobar(nombre):
+685:def comprobar_condiciones(perfil, escritorio_fn=None):
+703:def _temp_max_zonas(ruta=RUTA_THERMAL):
+713:def esperar_enfriamiento(umbral_c=50.0, timeout_s=600.0, sampler=None, intervalo_s=2.0,
+720:    def leer():
+733:def _rss_mb():
+752:    def __init__(self, sampler=None, esperado=None, intervalo_s=0.5, parar_fn=None,
+768:    def start(self):
+773:    def stop(self):
+778:    def _bucle(self):
+786:    def paso(self):
+821:def _torch():
+830:def _exigir_cuda():
+916:    def fila_mediciones(self, run_id) -> dict:
+940:def _estadisticas(xs) -> dict:
+950:def _pasada_latencia(infer_fn, min_iter, min_seg, max_seg) -> dict:
+978:def _pasada_throughput(infer_fn, min_iter, min_seg, max_seg) -> dict:
+1013:def _torch_opcional():
+1034:    def __init__(self, ctx, resultado=None, sampler=None, enfriar=True, umbral_c=50.0, desfase_s=None,
+1056:    def __enter__(self):
+1095:    def _limpiar(self):
+1102:    def __exit__(self, tipo, valor, tb):
+1140:    def _metricas(self, invalidas, avisos):
+1195:def _git(*args):
+1203:def iniciar_sesion(temp_ambiente_c=None, notas="", aplicar_gpu_frac=True, estricto=True) -> Perfil:
+1241:def fila_sesion() -> dict:
+1245:def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_calent_s=3.0, min_iter=500, min_seg=10.0,
+1323:def medir_entrenamiento(bucle, ctx, n_muestras, n_pasos=None, calentar_fn=None, min_calent_s=3.0, sync_cada=1,
+1399:    def __init__(self, e, nombre, medir):
+1402:    def __enter__(self):
+1412:    def __exit__(self, tipo, valor, tb):
+1442:    def __init__(self, fase, sync_cada=1):
+1457:    def _sync(self):
+1461:    def __enter__(self):
+1471:    def __exit__(self, tipo, valor, tb):
+1476:    def etapa(self, nombre):
+1485:    def llamadas(self) -> dict:
+1489:    def resumen(self) -> list:
+1507:    def filas_etapas(self, run_id) -> list:
+1510:    def cuadre(self) -> dict:
+1521:def medir_etapas(fase, sync_cada=1) -> Etapas:
+1537:def generar_run_id(perfil, fase, modelo, tamano_bc, kd, runtime, precision, batch, repeticion) -> str:
+1548:def _celda(v) -> str:
+1558:def _leer_fd(fd) -> bytes:
+1568:def _escribir_csv(filas, ruta, columnas, validar=None):
+1609:def escribir_medicion(fila: dict, ruta=None, duplicados="error") -> None:
+1613:    def validar(nuevas, existentes):
+1628:def escribir_etapas(filas: list, ruta=None) -> None:
+1631:    def validar(nuevas, existentes):
+1643:def escribir_sesion(fila: dict, ruta=None) -> None:
+1648:def registrar_medicion(r, etapas=None, ruta_mediciones=None, ruta_etapas=None, duplicados="error") -> str:
+1663:def _cmd_probar_sampler(args) -> int:
+1692:def _cmd_demo_inferencia(args) -> int:
+1699:    def infer():
+1749:def _imprimir_resultado(r, batch):
+1779:def _cmd_escritor_csv(args) -> int:
+1789:def _cmd_probar_csv(args) -> int:
+1815:def _cmd_estado(args) -> int:
+1829:def _cmd_enfriar(args) -> int:
+1835:def crear_bucle_juguete(batch=32, epocas=2, pasos=300, seed=123):
+1853:    def bucle(et):
+1875:def _cmd_demo_etapas(args) -> int:
+1918:def main(argv=None) -> int:
+
+===== Firma de medir_inferencia =====
+1245:def medir_inferencia(infer_fn, ctx, modo="ambos", calentamiento=50, min_calent_s=3.0, min_iter=500, min_seg=10.0,
+1246-                     max_seg=600.0, guardar_lat=False, sampler=None, enfriar=True, umbral_c=50.0,
+1247-                     desfase_s=None, verificar_perfil=True, ruta_log=None, perfil=None,
+1248-                     colchon_s=2.0, **inyecciones) -> ResultadoMedicion:
+1249-    """Mide una inferencia completa: latencia, throughput, energía, memoria y estado.
+1250-
+1251-    infer_fn(): sin argumentos; ejecuta UNA inferencia de un batch ya preparado, en el stream
+1252-                actual de CUDA (para TensorRT: torch.cuda.current_stream().cuda_stream).
+1253-    ctx       : ContextoMedida (el batch se usa para el throughput y la energía por muestra).
+1254-    modo      : "latencia" | "throughput" | "ambos" (por defecto: dos pasadas, D11).
+1255-    La energía se integra sobre la pasada de throughput (en "latencia" se usa esa pasada y se avisa).
+1256-    Nunca lanza por condiciones malas: devuelve el resultado con `estado` INVALIDA:... y sin medir.
+1257-    Las excepciones de la carga devuelven estado ABORTADA:...; ParadaSeguridad y Ctrl-C sí se propagan
+1258-    (con la excepción de seguridad, `exc.resultado` lleva lo medido).
+1259-    verificar_perfil=False es SOLO para demos: el resultado sale INVALIDA:perfil_no_verificado.
+1260-    **inyecciones: leer_estado_fn, escritorio_fn, vigilante_kw, parar_fn (solo para pruebas)."""
+1261-    if modo not in ("latencia", "throughput", "ambos"):
+1262-        raise ValueError("modo debe ser 'latencia', 'throughput' o 'ambos'")
+1263-    torch = _exigir_cuda()
+1264-    r = ResultadoMedicion(ctx=ctx, modo=modo, calentamiento=calentamiento)
+1265-    v = Ventana(ctx, r, sampler=sampler, enfriar=enfriar, umbral_c=umbral_c, desfase_s=desfase_s,
+1266-                verificar_perfil=verificar_perfil, perfil=perfil, ruta_log=ruta_log, colchon_s=colchon_s, **inyecciones)
+1267-    try:
+1268-        with v:
+1269-            t_cal = time.monotonic()
+1270-            for _ in range(calentamiento):        # calentamiento: no se mide
+
+===== P1/perfiles =====
+total 168
+drwxrwxr-x 5 eneko eneko  4096 dic  3 13:13 .
+drwxrwxr-x 6 eneko eneko  4096 dic  1 15:42 ..
+-rw-rw-r-- 1 eneko eneko  2239 dic  1 14:18 congelar_actualizaciones.sh
+-rw-rw-r-- 1 eneko eneko  4477 dic  1 15:16 diagnostico_p4c.sh
+-rw-rw-r-- 1 eneko eneko  4146 dic  1 15:12 diagnostico_p4.sh
+-rw-rw-r-- 1 eneko eneko  3431 dic  1 15:42 ejecutar_plan_reposo.sh
+-rw-rw-r-- 1 eneko eneko  8129 dic  1 16:37 estado_15W.json
+-rw-rw-r-- 1 eneko eneko  8077 dic  1 16:35 estado_25W.json
+-rw-rw-r-- 1 eneko eneko  7007 dic  2 13:35 estado_7W.json
+-rw-rw-r-- 1 eneko eneko  8242 dic  3 14:35 estado_MAXN.json
+-rw-rw-r-- 1 eneko eneko  7084 dic  1 16:26 estado_NANO_EMU.json
+drwxrwxr-x 2 eneko eneko  4096 dic  1 14:26 estado_original
+-rw-rw-r-- 1 eneko eneko 11116 dic  1 15:25 estado_perfil.py
+-rw-rw-r-- 1 eneko eneko  9272 dic  9 12:23 estado_RESTAURADO.json
+drwxrwxr-x 2 eneko eneko  4096 dic  9 12:23 historial_estados
+-rw-rw-r-- 1 eneko eneko  5756 dic  1 14:18 inventario_p1.sh
+-rw-rw-r-- 1 eneko eneko  3494 dic  1 15:42 medir_reposo.sh
+-rw-rw-r-- 1 eneko eneko  4788 dic  1 14:18 paso2_preparar.sh
+-rw-rw-r-- 1 eneko eneko  2429 dic  1 15:25 perfiles.json
+-rw-rw-r-- 1 eneko eneko  1664 dic  1 15:42 plan_reposo.json
+-rw-rw-r-- 1 eneko eneko  6477 dic  1 15:42 procesar_reposo.py
+-rw-rw-r-- 1 eneko eneko  1543 dic  1 15:42 prueba_ventilador_vdd.sh
+drwxrwxr-x 2 eneko eneko  4096 dic  3 13:13 __pycache__
+-rw-rw-r-- 1 eneko eneko  2462 dic  1 15:29 restore.sh
+-rw-rw-r-- 1 eneko eneko  4621 dic  1 15:29 set_profile.sh
+-rw-rw-r-- 1 eneko eneko  3177 dic  1 15:29 validar_perfiles.sh
+
+===== Lanzador de P2 (primeras 120 líneas) =====
+#!/bin/bash
+# EXP-P2 · P2-4a-v1 · Lanzador de medidas SIN escritorio (plantilla para P3-P8).
+#
+#   bash P2/scripts/p2_lanzar.sh <PERFIL> [opciones] -- <comando ...>
+#
+#   <PERFIL>                 MAXN | 25W | 15W | 7W | NANO_EMU
+#   --restr "cores=4|mem=2g" restricciones: TFG_PERFIL pasa a "<PERFIL>|cores=4|mem=2g"
+#   --ya-aplicado            el perfil ya está puesto: no vuelve a ejecutar set_profile.sh ni a estabilizar
+#   --estabilizar <s>        espera tras aplicar el perfil (por defecto 60 s, como en el reposo de P1)
+#   --siguiente "<texto>"    texto que se imprime al terminar (el siguiente comando)
+#
+# Qué hace: 1) comprueba que NO hay escritorio; 2) pide la temperatura ambiente (una vez por sesión);
+# 3) aplica el perfil con P1/perfiles/set_profile.sh y espera; 4) comprueba con `medir.py estado` que el
+# perfil es VÁLIDO; 5) ejecuta el comando con TFG_PERFIL y TFG_TEMP_AMBIENTE en su entorno;
+# 6) imprime el resultado y el siguiente comando.
+# MODIFICA EL SISTEMA solo a través de set_profile.sh (se deshace con P1/perfiles/restore.sh).
+# Salida: 0 = comando correcto | 1 = condiciones no válidas o comando fallido | 3 = hace falta reiniciar.
+set -u
+M="$(cd "$(dirname "$0")/../.." && pwd)"          # .../Metodologia_Oficial
+PERFIL="${1:-}"; shift || true
+RESTR=""; YA=0; ESTAB=60; SIGUIENTE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --restr) RESTR="$2"; shift 2;;
+    --ya-aplicado) YA=1; shift;;
+    --estabilizar) ESTAB="$2"; shift 2;;
+    --siguiente) SIGUIENTE="$2"; shift 2;;
+    --) shift; break;;
+    *) echo "Opción desconocida: $1"; exit 2;;
+  esac
+done
+if [ -z "$PERFIL" ] || [ $# -eq 0 ]; then
+  sed -n '2,19p' "$0"; exit 2
+fi
+
+echo "=== p2_lanzar.sh P2-4a-v1 · perfil $PERFIL ${RESTR:+($RESTR)} · $(date '+%F %T') ==="
+# 1) Sin escritorio
+ESC=$(systemctl is-active display-manager 2>/dev/null)
+if [ "$ESC" = "active" ]; then
+  echo "PARA: el escritorio está activo (las medidas válidas se hacen SIN escritorio)."
+  echo "  sudo systemctl set-default multi-user.target && sudo reboot"
+  exit 1
+fi
+# 2) Temperatura ambiente
+if [ -z "${TFG_TEMP_AMBIENTE:-}" ]; then
+  read -r -p "Temperatura ambiente de la sala en °C (ENTER si no la sabes): " TFG_TEMP_AMBIENTE
+fi
+export TFG_TEMP_AMBIENTE
+# 3) Perfil
+cd "$M" || exit 1
+if [ "$YA" -eq 0 ]; then
+  bash P1/perfiles/set_profile.sh "$PERFIL"; rc=$?
+  if [ "$rc" -eq 3 ]; then
+    echo; echo "REINICIO NECESARIO (cambio de grupo de TPC). Sigue las instrucciones de arriba y, después de reiniciar, repite este mismo comando."
+    exit 3
+  fi
+  if [ "$rc" -ne 0 ]; then echo "PARA: set_profile.sh terminó con código $rc."; exit 1; fi
+  echo "Estabilizando $ESTAB s..."; sleep "$ESTAB"
+fi
+# 4) Perfil válido
+export TFG_PERFIL="$PERFIL${RESTR:+|$RESTR}"
+python3 medicion/medir.py estado; rc=$?
+if [ "$rc" -ne 0 ]; then
+  echo "PARA: el estado de la placa no es válido para $TFG_PERFIL (ver arriba)."; exit 1
+fi
+# 5) El comando
+echo "--- Ejecutando: $* (TFG_PERFIL=$TFG_PERFIL)"
+"$@"; rc=$?
+echo "--- Comando terminado con código $rc"
+# 6) Siguiente
+[ "$rc" -eq 0 ] && echo "RESULTADO: OK" || echo "RESULTADO: FALLO (código $rc)"
+[ -n "$SIGUIENTE" ] && { echo; echo "SIGUIENTE:"; echo "  $SIGUIENTE"; }
+exit "$rc"
+
+===== git check-ignore (lo que aparece con '::' NO se ignora) =====
+Metodologia_Oficial/engines/.gitignore:2:*.engine	Metodologia_Oficial/engines/x.engine
+Metodologia_Oficial/engines/.gitignore:3:*.plan	Metodologia_Oficial/engines/x.plan
+Metodologia_Oficial/datos/.gitignore:2:*.npy	Metodologia_Oficial/datos/x.npy
+::	Metodologia_Oficial/engines/timing_cache.bin
+::	Metodologia_Oficial/engines/calib/x.cache
+::	Metodologia_Oficial/engines/manifest.json
+::	Metodologia_Oficial/modelos/x.onnx
+
+===== modelos/, datos/, engines/ =====
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/datos/:
+total 803588
+drwxrwxr-x  2 eneko eneko      4096 dic  3 12:14 .
+drwxrwxr-x 11 eneko eneko      4096 dic 11 12:01 ..
+-rw-rw-r--  1 eneko eneko        94 dic  3 11:43 .gitignore
+-rw-rw-r--  1 eneko eneko      1230 dic  3 12:14 hashes.txt
+-rw-rw-r--  1 eneko eneko       929 dic  3 12:14 metadatos.json
+-rw-rw-r--  1 eneko eneko    320128 dic  3 12:14 test_canal.npy
+-rw-rw-r--  1 eneko eneko     20128 dic  3 12:14 test_escala.npy
+-rw-rw-r--  1 eneko eneko  40960128 dic  3 12:14 test_limpia.npy
+-rw-rw-r--  1 eneko eneko  40960128 dic  3 12:14 test_ruidosa.npy
+-rw-rw-r--  1 eneko eneko     20128 dic  3 12:14 test_snr_db.npy
+-rw-rw-r--  1 eneko eneko   2560128 dic  3 12:14 train_canal.npy
+-rw-rw-r--  1 eneko eneko    160128 dic  3 12:14 train_escala.npy
+-rw-rw-r--  1 eneko eneko 327680128 dic  3 12:14 train_limpia.npy
+-rw-rw-r--  1 eneko eneko 327680128 dic  3 12:14 train_ruidosa.npy
+-rw-rw-r--  1 eneko eneko    160128 dic  3 12:14 train_snr_db.npy
+-rw-rw-r--  1 eneko eneko    320128 dic  3 12:14 val_canal.npy
+-rw-rw-r--  1 eneko eneko     20128 dic  3 12:14 val_escala.npy
+-rw-rw-r--  1 eneko eneko  40960128 dic  3 12:14 val_limpia.npy
+-rw-rw-r--  1 eneko eneko  40960128 dic  3 12:14 val_ruidosa.npy
+-rw-rw-r--  1 eneko eneko     20128 dic  3 12:14 val_snr_db.npy
+
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/engines/:
+total 12
+drwxrwxr-x  2 eneko eneko 4096 dic  3 11:43 .
+drwxrwxr-x 11 eneko eneko 4096 dic 11 12:01 ..
+-rw-rw-r--  1 eneko eneko   96 dic  3 11:43 .gitignore
+
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/modelos/:
+total 1049960
+drwxrwxr-x  2 eneko eneko      4096 dic 10 16:20 .
+drwxrwxr-x 11 eneko eneko      4096 dic 11 12:01 ..
+-rw-rw-r--  1 eneko eneko     22402 dic 10 16:00 calidad.csv
+-rw-rw-r--  1 eneko eneko       228 dic 11 11:16 .gitignore
+-rw-rw-r--  1 eneko eneko         0 dic  3 11:43 .gitkeep
+-rw-rw-r--  1 eneko eneko      2007 dic 10 16:22 modelos_onnx.json
+-rw-rw-r--  1 eneko eneko  12967374 dic  9 13:25 unet16_akd_b0.03_s1.last.pt
+-rw-rw-r--  1 eneko eneko   4337318 dic  9 13:21 unet16_akd_b0.03_s1.pth
+-rw-rw-r--  1 eneko eneko  12967566 dic  9 15:06 unet16_akd_b0.03_s2.last.pt
+-rw-rw-r--  1 eneko eneko   4337318 dic  9 15:03 unet16_akd_b0.03_s2.pth
+-rw-rw-r--  1 eneko eneko  12967118 dic 10 15:48 unet16_akd_b0.03_s3.last.pt
+-rw-rw-r--  1 eneko eneko   4287472 dic 10 16:22 unet16_akd_b0.03_s3.onnx
+-rw-rw-r--  1 eneko eneko   4337318 dic 10 15:44 unet16_akd_b0.03_s3.pth
+-rw-rw-r--  1 eneko eneko  12964344 dic  3 15:51 unet16_no_s1.last.pt
+-rw-rw-r--  1 eneko eneko   4287472 dic 10 16:22 unet16_no_s1.onnx
+-rw-rw-r--  1 eneko eneko   4336400 dic  3 15:48 unet16_no_s1.pth
+-rw-rw-r--  1 eneko eneko  12965816 dic  3 16:11 unet16_no_s2.last.pt
+-rw-rw-r--  1 eneko eneko   4336400 dic  3 16:08 unet16_no_s2.pth
+-rw-rw-r--  1 eneko eneko  12964152 dic  3 16:24 unet16_no_s3.last.pt
+-rw-rw-r--  1 eneko eneko   4336400 dic  3 16:21 unet16_no_s3.pth
+-rw-rw-r--  1 eneko eneko  12969166 dic  9 13:03 unet16_resp_a0.3_s1.last.pt
+-rw-rw-r--  1 eneko eneko   4287472 dic 10 16:22 unet16_resp_a0.3_s1.onnx
+-rw-rw-r--  1 eneko eneko   4337318 dic  9 12:59 unet16_resp_a0.3_s1.pth
+-rw-rw-r--  1 eneko eneko  12968910 dic  9 14:44 unet16_resp_a0.3_s2.last.pt
+-rw-rw-r--  1 eneko eneko   4337318 dic  9 14:41 unet16_resp_a0.3_s2.pth
+-rw-rw-r--  1 eneko eneko  12967566 dic 10 15:28 unet16_resp_a0.3_s3.last.pt
+-rw-rw-r--  1 eneko eneko   4337318 dic 10 15:25 unet16_resp_a0.3_s3.pth
+-rw-rw-r--  1 eneko eneko    918740 dic  9 11:45 unet4_akd_b0.03_s1.last.pt
+-rw-rw-r--  1 eneko eneko    314092 dic  3 18:13 unet4_akd_b0.03_s1.pth
+-rw-rw-r--  1 eneko eneko    917908 dic  9 14:18 unet4_akd_b0.03_s2.last.pt
+-rw-rw-r--  1 eneko eneko    314092 dic  9 14:14 unet4_akd_b0.03_s2.pth
+-rw-rw-r--  1 eneko eneko    919700 dic 10 15:08 unet4_akd_b0.03_s3.last.pt
+-rw-rw-r--  1 eneko eneko    278495 dic 10 16:22 unet4_akd_b0.03_s3.onnx
+-rw-rw-r--  1 eneko eneko    314092 dic 10 15:05 unet4_akd_b0.03_s3.pth
+-rw-rw-r--  1 eneko eneko    919002 dic  9 11:53 unet4_akd_b0.1_s1.last.pt
+-rw-rw-r--  1 eneko eneko    313906 dic  3 18:29 unet4_akd_b0.1_s1.pth
+-rw-rw-r--  1 eneko eneko    916378 dic  3 18:41 unet4_akd_b0.3_s1.last.pt
+-rw-rw-r--  1 eneko eneko    313906 dic  3 18:39 unet4_akd_b0.3_s1.pth
+-rw-rw-r--  1 eneko eneko    914430 dic  3 15:19 unet4_no_s1.last.pt
+-rw-rw-r--  1 eneko eneko    313174 dic  3 15:18 unet4_no_s1.pth
+-rw-rw-r--  1 eneko eneko    915390 dic  3 15:28 unet4_no_s2.last.pt
+-rw-rw-r--  1 eneko eneko    313174 dic  3 15:27 unet4_no_s2.pth
+-rw-rw-r--  1 eneko eneko    914942 dic  3 15:37 unet4_no_s3.last.pt
+-rw-rw-r--  1 eneko eneko    278495 dic 10 16:22 unet4_no_s3.onnx
+-rw-rw-r--  1 eneko eneko    313174 dic  3 15:36 unet4_no_s3.pth
+-rw-rw-r--  1 eneko eneko    920660 dic  9 11:40 unet4_resp_a0.3_s1.last.pt
+-rw-rw-r--  1 eneko eneko    314092 dic  9 11:36 unet4_resp_a0.3_s1.pth
+-rw-rw-r--  1 eneko eneko    918036 dic  9 13:47 unet4_resp_a0.3_s2.last.pt
+-rw-rw-r--  1 eneko eneko    314092 dic  9 13:45 unet4_resp_a0.3_s2.pth
+-rw-rw-r--  1 eneko eneko    918036 dic 10 14:29 unet4_resp_a0.3_s3.last.pt
+-rw-rw-r--  1 eneko eneko    278495 dic 10 16:22 unet4_resp_a0.3_s3.onnx
+-rw-rw-r--  1 eneko eneko    314092 dic 10 14:26 unet4_resp_a0.3_s3.pth
+-rw-rw-r--  1 eneko eneko    917652 dic  3 17:49 unet4_resp_a0.5_s1.last.pt
+-rw-rw-r--  1 eneko eneko    314092 dic  3 17:48 unet4_resp_a0.5_s1.pth
+-rw-rw-r--  1 eneko eneko    917652 dic  3 18:00 unet4_resp_a0.7_s1.last.pt
+-rw-rw-r--  1 eneko eneko    314092 dic  3 17:58 unet4_resp_a0.7_s1.pth
+-rw-rw-r--  1 eneko eneko 205274360 dic  3 17:27 unet64_no_s1.last.pt
+-rw-rw-r--  1 eneko eneko  68463568 dic  3 17:10 unet64_no_s1.pth
+-rw-rw-r--  1 eneko eneko 205274680 dic  3 19:51 unet64_no_s2.last.pt
+-rw-rw-r--  1 eneko eneko  68361586 dic 10 16:21 unet64_no_s2.onnx
+-rw-rw-r--  1 eneko eneko  68463568 dic  3 19:34 unet64_no_s2.pth
+-rw-rw-r--  1 eneko eneko 205274680 dic  3 21:02 unet64_no_s3.last.pt
+-rw-rw-r--  1 eneko eneko  68463568 dic  3 20:44 unet64_no_s3.pth
+
+===== modelos_onnx.json (inicio) =====
+{
+  "version": "EXP-P3-paso8-v2",
+  "fecha": "2026-12-10T16:22:35+0100",
+  "opset": 17,
+  "entrada": "entrada (N, 2, 1024) float32",
+  "salida": "salida (N, 2, 1024) float32",
+  "batch_dinamico": "1-32",
+  "tolerancia": 0.0001,
+  "modelos": {
+    "unet64_no": {
+      "archivo": "unet64_no_s2.onnx",
+      "run": "unet64_no_s2",
+      "seed": 2,
+      "opset": 17,
+      "sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706",
+      "mejora_test_db": 6.0537
+    },
+    "unet16_no": {
+      "archivo": "unet16_no_s1.onnx",
+      "run": "unet16_no_s1",
+      "seed": 1,
+      "opset": 17,
+      "sha256": "14ba6c40912d092c7c5f94259e9fbd4e3e717a899d65b50e292fe303f22c85e4",
+      "mejora_test_db": 5.9909
+    },
+    "unet16_resp": {
+      "archivo": "unet16_resp_a0.3_s1.onnx",
+      "run": "unet16_resp_a0.3_s1",
+      "seed": 1,
+      "opset": 17,
+      "sha256": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec",
+      "mejora_test_db": 6.0306
+    },
+    "unet16_akd": {
+      "archivo": "unet16_akd_b0.03_s3.onnx",
+      "run": "unet16_akd_b0.03_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "35e628b9d2293a158918c8eb622ad4ef2e2df03754e4c1997d0c4615f2c8bb34",
+      "mejora_test_db": 6.006
+    },
+    "unet4_no": {
+      "archivo": "unet4_no_s3.onnx",
+      "run": "unet4_no_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444",
+      "mejora_test_db": 5.4175
+    },
+    "unet4_resp": {
+      "archivo": "unet4_resp_a0.3_s3.onnx",
+      "run": "unet4_resp_a0.3_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "dfe7bb7a8ef3d828c70cc6dd9a7c074f43a9213e5fa901ab128e2d20dcc9bb85",
+      "mejora_test_db": 5.4705
+    },
+    "unet4_akd": {
+      "archivo": "unet4_akd_b0.03_s3.onnx",
+      "run": "unet4_akd_b0.03_s3",
+      "seed": 3,
+      "opset": 17,
+      "sha256": "01eaaa736612618010e64245cb1249afe3966ccfcdb1b8459957ed9814bc0ebc",
+      "mejora_test_db": 5.4638
+    
+
+===== datos/hashes.txt (inicio) =====
+987205669b22d37e8372f4e855527838ce97603bcf3afceefe0858ab4ce21796  test_canal.npy
+e34edeef000a15a5d34e5506428d5d8b16b7fce87ae557c4b73290bd85c51541  test_escala.npy
+01eeb92c2f7c21967e91cffe61f5aa0273782e9c4679246a471ef4a5025fc9bf  test_limpia.npy
+00f3c56cb91581104805eb592ac9fc781032b9dc09e6f7eb45b4c7df17380d0d  test_ruidosa.npy
+d1ddf5a456d17696fc2f6993191eb67fae8342a232d2b84d4e11d137c91cd048  test_snr_db.npy
+379924859baf81213c27f1df485c1afc022adc122b262897183e8502558c35c4  train_canal.npy
+82b6348402a325046238187c250147940d48331a7eea78c1355e982479007c02  train_escala.npy
+a653d6b2e0aa92cabf5023fb8b85e349d7d9f44f000145c27d0d9e8e84e93088  train_limpia.npy
+b39e013902bfbafd0ec15cb53f9db076c4702fa0a8eb42334b357c0b7826323a  train_ruidosa.npy
+b38848882335c455d9f543f4955a5ed61820ad7964d10fbcab7d740a3daa5e8d  train_snr_db.npy
+8810e740bee520a212faf0dd98f64863af6c49e0d5332b8573725453bfcef4a3  val_canal.npy
+5251737856ae2184dd8119f997820b13e81622e4e94b601c2dc03e053b7436e3  val_escala.npy
+968849d23be9897e64724e5412c6aed94ccd8e0095790e0a74105805713a79f0  val_limpia.npy
+bb535829bd6a61073326387ccec2b2ff0c3df29af57cc39ed9d671df3aaac967  val_ruidosa.npy
+f22d34826fdc1cd2c2e65e5d27757180743e8cf691f694d857adee454d66ca81  val_snr_db.npy
+
+===== Scripts de P3 y sus funciones =====
+analisis
+calidad.py
+cola.py
+comandos
+control_tf32.py
+dimensionado.py
+entrenar.py
+evaluar.py
+exportar_onnx.py
+figuras.py
+generar_datos.py
+modelos.py
+paso1_entorno.sh
+__pycache__
+rebanadas.py
+referencia_clasica.py
+resultados
+tabla_calidad.py
+tabla_dimensionado.py
+verificar_datos.py
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:3:EXP-P3 · Métricas de calidad comunes (P3-P8) y escritura de modelos/calidad.csv.
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:4:Marcador de versión: EXP-P3-paso3-v1
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:19:VERSION = "EXP-P3-paso3-v1"
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:31:def a_complejo(x):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:36:def metricas_por_ejemplo(salida, limpia, ruidosa):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:53:def resumir(m, mascara=None):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:71:def filas_calidad(ident, m, snr_db, grupos=(0.0, 5.0, 10.0, 15.0, 20.0)):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:80:        f["version"] = VERSION
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/calidad.py:86:def escribir_calidad(filas, ruta):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:3:EXP-P3 · Paso 7 · Evaluación de los modelos entrenados en el conjunto de TEST (se mira una sola vez).
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:4:Marcador de versión: EXP-P3-paso7-v1
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:28:VERSION = "EXP-P3-paso7-v1"
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:33:def configuraciones(alfa, beta):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:41:def nombre_run(ancho, kd, par, seed):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:51:def inferir(modelo, x, dev, lote=LOTE):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:59:def main(argv=None):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:60:    ap = argparse.ArgumentParser(description="EXP-P3 paso 7: evaluación en test de los modelos entrenados.")
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:70:    print(f"[{VERSION}] dispositivo {dev} · torch {torch.__version__} · alfa {args.alfa:g} · beta {args.beta:g}")
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/evaluar.py:117:    print(f"[{VERSION}] OK")
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:3:EXP-P3 · Paso 8 · Exportación a ONNX de los modelos finales y comprobación frente a PyTorch.
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:4:Marcador de versión: EXP-P3-paso8-v2
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:38:VERSION = "EXP-P3-paso8-v2"
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:47:def nombre_run(modelo, kd, seed, alfa, beta):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:56:def sha256(ruta):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:64:def exportar(modelo, ruta):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:74:def main(argv=None):
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:75:    ap = argparse.ArgumentParser(description="EXP-P3 paso 8: exportar a ONNX y comprobar.")
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:91:    print(f"[{VERSION}] torch {torch.__version__} · numpy {np.__version__} · onnx {onnx.__version__} · "
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:168:    manif = {"version": VERSION, "fecha": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "opset": OPSET,
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:180:        print(f"[{VERSION}] FALLAN {mal} de {len(filas)} modelos (diferencia >= {args.tolerancia:g} no explicada por fp32, u opset distinto). PARA.")
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/exportar_onnx.py:182:    print(f"[{VERSION}] OK: {len(filas)} modelos exportados y comprobados (OK_FP32 = diferencia explicada por redondeo fp32, ver arriba).")
+
+===== Último D en la bitácora de P3 =====
+D69
+D70
+D71
+
+===== .pth del teacher (búsqueda en ~, profundidad 6) =====
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/modelos/unet64_no_s1.pth
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/modelos/unet64_no_s2.pth
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/modelos/unet64_no_s3.pth
