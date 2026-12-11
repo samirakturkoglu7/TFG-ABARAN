@@ -1,0 +1,27 @@
+[EXP-P3-control-tf32-v1] dispositivo cuda · torch 2.5.0a0+872d972e41.nv24.08
+valores por defecto de PyTorch en esta sesión: cudnn.allow_tf32=True matmul.allow_tf32=False
+modelo                          TF32  estricto   delta dB  dif abs max
+unet64_no_s1                  6.0870    6.0870  -0.000010    5.508e-04
+unet64_no_s2                  6.0537    6.0535  +0.000224    7.274e-03
+unet64_no_s3                  5.9906    5.9907  -0.000098    1.049e-02
+unet16_no_s1                  5.9909    5.9908  +0.000112    7.580e-03
+unet16_no_s2                  6.0198    6.0197  +0.000027    1.198e-02
+unet16_no_s3                  5.9894    5.9894  -0.000032    2.177e-02
+unet16_resp_a0.3_s1           6.0306    6.0310  -0.000350    2.257e-02
+unet16_resp_a0.3_s2           6.0365    6.0365  -0.000013    1.810e-02
+unet16_resp_a0.3_s3           6.0234    6.0235  -0.000062    1.219e-02
+unet16_akd_b0.03_s1           6.0145    6.0147  -0.000166    1.991e-02
+unet16_akd_b0.03_s2           5.9184    5.9185  -0.000138    1.415e-02
+unet16_akd_b0.03_s3           6.0060    6.0059  +0.000063    1.691e-02
+unet4_no_s1                   5.5434    5.5435  -0.000011    1.100e-02
+unet4_no_s2                   5.3346    5.3346  +0.000029    4.869e-02
+unet4_no_s3                   5.4175    5.4175  +0.000001    1.847e-02
+unet4_resp_a0.3_s1            5.6050    5.6050  -0.000002    6.579e-03
+unet4_resp_a0.3_s2            5.2980    5.2980  -0.000016    3.978e-02
+unet4_resp_a0.3_s3            5.4705    5.4705  +0.000001    2.129e-02
+unet4_akd_b0.03_s1            5.4732    5.4732  +0.000082    7.173e-03
+unet4_akd_b0.03_s2            5.2955    5.2956  -0.000014    2.092e-02
+unet4_akd_b0.03_s3            5.4638    5.4639  -0.000038    8.335e-03
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P3/resultados/P3_control_tf32.csv
+RESUMEN: |delta de mejora de SNR| máximo 0.000350 dB · media 0.000071 dB · dif. abs. máxima de la salida 4.869e-02
+[EXP-P3-control-tf32-v1] OK
