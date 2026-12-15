@@ -1,0 +1,59 @@
+[EXP-P4-paso5-v1] 35 engines | inspector con batch 8
+  unet16_akd_b0.03_s3_fp16               capas  115 | reformateo  31 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_akd_b0.03_s3_fp32               capas  106 | reformateo  22 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_akd_b0.03_s3_int8-entropia      capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_akd_b0.03_s3_int8-minmax        capas  115 | reformateo  31 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_akd_b0.03_s3_tf32               capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_no_s1_fp16                      capas  115 | reformateo  31 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_no_s1_fp32                      capas  106 | reformateo  22 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_no_s1_int8-entropia             capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_no_s1_int8-minmax               capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_no_s1_tf32                      capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_resp_a0.3_s1_fp16               capas  115 | reformateo  31 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_resp_a0.3_s1_fp32               capas  106 | reformateo  22 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_resp_a0.3_s1_int8-entropia      capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_resp_a0.3_s1_int8-minmax        capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_resp_a0.3_s1_tf32               capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_akd_b0.03_s3_fp16                capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_akd_b0.03_s3_fp32                capas   97 | reformateo  13 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_akd_b0.03_s3_int8-entropia       capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_akd_b0.03_s3_int8-minmax         capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_akd_b0.03_s3_tf32                capas  111 | reformateo  27 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_no_s3_fp16                       capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_no_s3_fp32                       capas   97 | reformateo  13 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_no_s3_int8-entropia              capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_no_s3_int8-minmax                capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_no_s3_tf32                       capas  111 | reformateo  27 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_resp_a0.3_s3_fp16                capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_resp_a0.3_s3_fp32                capas   97 | reformateo  13 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_resp_a0.3_s3_int8-entropia       capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_resp_a0.3_s3_int8-minmax         capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_resp_a0.3_s3_tf32                capas  111 | reformateo  27 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet64_no_s2_fp16                      capas  116 | reformateo  32 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet64_no_s2_fp32                      capas  107 | reformateo  23 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet64_no_s2_int8-entropia             capas  110 | reformateo  26 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet64_no_s2_int8-minmax               capas  110 | reformateo  26 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet64_no_s2_tf32                      capas  113 | reformateo  29 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_capas_resumen.csv
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_conv_precision.csv
+
+=== Pesos por canal de salida (max |w| por canal; BatchNorm plegada en el ONNX) ===
+  unet64_no_s2             max |w| global     1.586 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx      18.5
+  unet16_no_s1             max |w| global     2.299 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       9.3
+  unet16_resp_a0.3_s1      max |w| global     2.230 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       9.4
+  unet16_akd_b0.03_s3      max |w| global     2.376 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       9.6
+  unet4_no_s3              max |w| global     2.285 (en /decoders.3/red/red.3/Conv) | dispersión entre canales máx      12.7
+  unet4_resp_a0.3_s3       max |w| global     2.923 (en /decoders.3/red/red.3/Conv) | dispersión entre canales máx      11.3
+  unet4_akd_b0.03_s3       max |w| global     1.837 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       5.9
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_pesos.csv
+
+=== Rangos de activación (umbral = escala x 127) de las cachés: min-max frente a entropía ===
+  unet64_no_s2             105 tensores | cociente min-max/entropía: mediana 2.79, máx 13.73 (ONNXTRT_unsqueezeTensor_442_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet16_no_s1             105 tensores | cociente min-max/entropía: mediana 2.26, máx 14.60 (/subidas.2/ConvTranspose_output_0) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet16_resp_a0.3_s1      105 tensores | cociente min-max/entropía: mediana 2.51, máx 15.45 (/subidas.2/ConvTranspose_output_0) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet16_akd_b0.03_s3      105 tensores | cociente min-max/entropía: mediana 1.25, máx 2.10 (ONNXTRT_unsqueezeTensor_255_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet4_no_s3              105 tensores | cociente min-max/entropía: mediana 1.93, máx 14.16 (/decoders.3/red/red.0/Conv_output_0) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet4_resp_a0.3_s3       105 tensores | cociente min-max/entropía: mediana 1.75, máx 12.44 (ONNXTRT_unsqueezeTensor_357_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet4_akd_b0.03_s3       105 tensores | cociente min-max/entropía: mediana 1.44, máx 14.71 (ONNXTRT_unsqueezeTensor_408_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_rangos.csv
+[EXP-P4-paso5-v1] OK
