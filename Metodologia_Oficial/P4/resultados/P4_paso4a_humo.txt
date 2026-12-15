@@ -1,0 +1,64 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-15 13:47:31 ===
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 39.531 °C
+--- Ejecutando: python3 P4/cuantizar_implicito.py --modelos unet4_no_s3 --calibradores minmax (TFG_PERFIL=MAXN)
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/cuantizar_implicito.py:171: DeprecationWarning: Use Deprecated in TensorRT 10.1. Superseded by explicit quantization. instead.
+  cfg.set_calibration_profile(pcal)
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/cuantizar_implicito.py:175: DeprecationWarning: Use Deprecated in TensorRT 10.1. Superseded by explicit quantization. instead.
+  cfg.int8_calibrator = calib
+[12/15/2026-13:47:39] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[0;93m2026-12-15 13:48:53.529510796 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[12/15/2026-13:48:53] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[EXP-P4-paso4a-v1] INT8 implícito | modelos=['unet4_no_s3'] | calibradores=['minmax'] | flags INT8+FP16, TF32 off | lote de calibración 8
+    conjunto de calibración: creado calib_indices.json: {'0-4': {'candidatos': 8166, 'elegidos': 200}, '4-8': {'candidatos': 8050, 'elegidos': 200}, '8-12': {'candidatos': 7804, 'elegidos': 200}, '12-16': {'candidatos': 7906, 'elegidos': 200}, '16-20': {'candidatos': 8074, 'elegidos': 200}}
+    1000 muestras de train; SNR 0.03-19.99 dB; RMS por valor real 0.7071-0.7071 (normalizado si es 0,7071)
+      tramo    0-4    dB: 200 muestras
+      tramo    4-8    dB: 200 muestras
+      tramo    8-12   dB: 200 muestras
+      tramo   12-16   dB: 200 muestras
+      tramo   16-20   dB: 200 muestras
+
+--- unet4_no_s3_int8-minmax
+    construido en 73.2 s | 0.61 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 39.531 -> 41.125 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 912} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 912}
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.477
+    dif. máx. frente a ONNX Runtime CPU: batch 32 3.577e-01 | batch 1 3.577e-01 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+===== RESUMEN (dif. máx. frente a ONNX Runtime CPU en 500 ejemplos de VALIDACIÓN) =====
+engine                                   estado    capas  dif ORT b32
+unet4_no_s3_int8-minmax                  OK          110    3.577e-01
+[EXP-P4-paso4a-v1] OK
+--- Comando terminado con código 0
+RESULTADO: OK

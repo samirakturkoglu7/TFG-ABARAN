@@ -1,0 +1,37 @@
+{
+  "implicita": {
+    "elegido": "entropia",
+    "criterio_aplicado": "menor pérdida media en val",
+    "estadisticos": {
+      "entropia": {
+        "media": 0.03964285714285714,
+        "maxima": 0.2618,
+        "por_modelo": {
+          "unet16_akd_b0.03_s3": 0.0007,
+          "unet16_no_s1": 0.0003,
+          "unet16_resp_a0.3_s1": 0.0042,
+          "unet4_akd_b0.03_s3": 0.0039,
+          "unet4_no_s3": 0.0031,
+          "unet4_resp_a0.3_s3": 0.0035,
+          "unet64_no_s2": 0.2618
+        }
+      },
+      "minmax": {
+        "media": 0.8466571428571429,
+        "maxima": 4.8484,
+        "por_modelo": {
+          "unet16_akd_b0.03_s3": 0.0014,
+          "unet16_no_s1": 0.1066,
+          "unet16_resp_a0.3_s1": 0.9597,
+          "unet4_akd_b0.03_s3": 0.0039,
+          "unet4_no_s3": 0.0031,
+          "unet4_resp_a0.3_s3": 0.0035,
+          "unet64_no_s2": 4.8484
+        }
+      }
+    },
+    "regla": "R1 (bitácora EXP-P4, Paso 2): menor L_val global media; empate < 0,01 dB -> menor L máxima; nuevo empate -> entropía",
+    "fecha": "2026-12-15T13:59:10+0100",
+    "version_script": "EXP-P4-eval-v1"
+  }
+}

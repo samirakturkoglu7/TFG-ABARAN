@@ -1,0 +1,182 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-15 13:49:34 ===
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 40.5 °C
+--- Ejecutando: python3 P4/cuantizar_implicito.py (TFG_PERFIL=MAXN)
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/cuantizar_implicito.py:171: DeprecationWarning: Use Deprecated in TensorRT 10.1. Superseded by explicit quantization. instead.
+  cfg.set_calibration_profile(pcal)
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/cuantizar_implicito.py:175: DeprecationWarning: Use Deprecated in TensorRT 10.1. Superseded by explicit quantization. instead.
+  cfg.int8_calibrator = calib
+[12/15/2026-13:49:39] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[0;93m2026-12-15 13:52:00.658417425 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[12/15/2026-13:52:16] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:52:18] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:52:45] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:52:46] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:54:10] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:54:12] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:54:22] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:54:24] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:54:50] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:54:52] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:55:02] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:55:04] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:55:28] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:55:30] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:55:41] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:55:43] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:56:04] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:56:06] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:56:27] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:56:29] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:56:35] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:56:37] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:56:58] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/15/2026-13:57:00] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/15/2026-13:57:06] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[EXP-P4-paso4a-v1] INT8 implícito | modelos=['unet64_no_s2', 'unet16_no_s1', 'unet16_resp_a0.3_s1', 'unet16_akd_b0.03_s3', 'unet4_no_s3', 'unet4_resp_a0.3_s3', 'unet4_akd_b0.03_s3'] | calibradores=['entropia', 'minmax'] | flags INT8+FP16, TF32 off | lote de calibración 8
+    conjunto de calibración: reutilizado calib_indices.json (1000 índices)
+    1000 muestras de train; SNR 0.03-19.99 dB; RMS por valor real 0.7071-0.7071 (normalizado si es 0,7071)
+      tramo    0-4    dB: 200 muestras
+      tramo    4-8    dB: 200 muestras
+      tramo    8-12   dB: 200 muestras
+      tramo   12-16   dB: 200 muestras
+      tramo   16-20   dB: 200 muestras
+
+--- unet64_no_s2_int8-entropia
+    construido en 141.0 s | 16.85 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 40.312 -> 43.218 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 912} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 912}
+    referencia ONNX Runtime CPU: 500 ejemplos en 16.2 s
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.519
+    dif. máx. frente a ONNX Runtime CPU: batch 32 4.125e-01 | batch 1 8.088e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet64_no_s2_int8-minmax
+    construido en 25.9 s | 16.84 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 44.906 -> 43.718 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 926} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 926}
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.519
+    dif. máx. frente a ONNX Runtime CPU: batch 32 9.081e-01 | batch 1 7.575e-01 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet16_no_s1_int8-entropia
+    construido en 82.2 s | 2.35 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 44.468 -> 42.781 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    referencia ONNX Runtime CPU: 500 ejemplos en 1.3 s
+    capas en el engine: 113 | escala de la salida (máx |y|): 2.505
+    dif. máx. frente a ONNX Runtime CPU: batch 32 1.358e-01 | batch 1 1.256e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet16_no_s1_int8-minmax
+    construido en 9.4 s | 2.35 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 43.437 -> 42.562 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    capas en el engine: 113 | escala de la salida (máx |y|): 2.505
+    dif. máx. frente a ONNX Runtime CPU: batch 32 1.108e-01 | batch 1 8.605e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet16_resp_a0.3_s1_int8-entropia
+    construido en 24.5 s | 2.35 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 42.875 -> 41.906 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    referencia ONNX Runtime CPU: 500 ejemplos en 1.3 s
+    capas en el engine: 113 | escala de la salida (máx |y|): 2.562
+    dif. máx. frente a ONNX Runtime CPU: batch 32 2.135e-01 | batch 1 9.930e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet16_resp_a0.3_s1_int8-minmax
+    construido en 9.9 s | 2.35 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 42.75 -> 42.031 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    capas en el engine: 113 | escala de la salida (máx |y|): 2.562
+    dif. máx. frente a ONNX Runtime CPU: batch 32 3.532e-01 | batch 1 2.347e-01 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet16_akd_b0.03_s3_int8-entropia
+    construido en 22.7 s | 2.35 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 42.5 -> 41.781 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    referencia ONNX Runtime CPU: 500 ejemplos en 1.3 s
+    capas en el engine: 113 | escala de la salida (máx |y|): 2.582
+    dif. máx. frente a ONNX Runtime CPU: batch 32 6.185e-02 | batch 1 3.985e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet16_akd_b0.03_s3_int8-minmax
+    construido en 11.0 s | 2.35 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 42.375 -> 41.875 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    capas en el engine: 115 | escala de la salida (máx |y|): 2.582
+    dif. máx. frente a ONNX Runtime CPU: batch 32 6.646e-02 | batch 1 2.214e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet4_no_s3_int8-entropia
+    construido en 20.7 s | 0.61 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 42.125 -> 41.312 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.477
+    dif. máx. frente a ONNX Runtime CPU: batch 32 3.577e-01 | batch 1 3.577e-01 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet4_no_s3_int8-minmax
+    ya construido (engine y caché coinciden con el manifiesto): se salta
+
+--- unet4_resp_a0.3_s3_int8-entropia
+    construido en 20.5 s | 0.61 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 41.812 -> 41.125 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.483
+    dif. máx. frente a ONNX Runtime CPU: batch 32 4.035e-01 | batch 1 2.038e-01 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet4_resp_a0.3_s3_int8-minmax
+    construido en 6.2 s | 0.61 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 41.5 -> 41.25 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.483
+    dif. máx. frente a ONNX Runtime CPU: batch 32 4.035e-01 | batch 1 2.038e-01 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet4_akd_b0.03_s3_int8-entropia
+    construido en 20.5 s | 0.61 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 41.437 -> 41.031 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.579
+    dif. máx. frente a ONNX Runtime CPU: batch 32 2.578e-01 | batch 1 1.348e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+--- unet4_akd_b0.03_s3_int8-minmax
+    construido en 6.1 s | 0.61 MB | flags ['FP16', 'INT8'] | calibración: 125 lotes de 8 | T 41.031 -> 40.906 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930} -> {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 930}
+    capas en el engine: 110 | escala de la salida (máx |y|): 2.579
+    dif. máx. frente a ONNX Runtime CPU: batch 32 2.578e-01 | batch 1 1.348e-02 | batch 1 frente a batch 32: 0.000e+00
+      (comprobación en 500 ejemplos de VALIDACIÓN; el test no se toca, D84)
+
+===== RESUMEN (dif. máx. frente a ONNX Runtime CPU en 500 ejemplos de VALIDACIÓN) =====
+engine                                   estado    capas  dif ORT b32
+unet64_no_s2_int8-entropia               OK          110    4.125e-01
+unet64_no_s2_int8-minmax                 OK          110    9.081e-01
+unet16_no_s1_int8-entropia               OK          113    1.358e-01
+unet16_no_s1_int8-minmax                 OK          113    1.108e-01
+unet16_resp_a0.3_s1_int8-entropia        OK          113    2.135e-01
+unet16_resp_a0.3_s1_int8-minmax          OK          113    3.532e-01
+unet16_akd_b0.03_s3_int8-entropia        OK          113    6.185e-02
+unet16_akd_b0.03_s3_int8-minmax          OK          115    6.646e-02
+unet4_no_s3_int8-entropia                OK          110    3.577e-01
+unet4_no_s3_int8-minmax                  SALTADO     110    3.577e-01
+unet4_resp_a0.3_s3_int8-entropia         OK          110    4.035e-01
+unet4_resp_a0.3_s3_int8-minmax           OK          110    4.035e-01
+unet4_akd_b0.03_s3_int8-entropia         OK          110    2.578e-01
+unet4_akd_b0.03_s3_int8-minmax           OK          110    2.578e-01
+[EXP-P4-paso4a-v1] OK
+--- Comando terminado con código 0
+RESULTADO: OK
