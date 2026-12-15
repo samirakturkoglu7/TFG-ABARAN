@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v3 -->
+<!-- VERSION: EXP-P4-bitacora-v4 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -166,12 +166,51 @@ Escritas el 2026-12-15, antes del Paso 3. Cualquier criterio añadido después s
 | 9 | PTQ en PyTorch (qnnpack, CPU), w16 con KD de respuesta. |
 | 10 | Figuras. |
 
+---
+
+## Paso 2 — Instalación (2026-12-15 12:08) [V]
+
+- Se instalaron polygraphy 0.53.6 y onnx-graphsurgeon 0.6.1 (--user, numpy, onnx, protobuf y onnxruntime fijados).
+- La diferencia en pip freeze son solo esas 2 líneas.
+- Comprobación final: "ENTORNO INTACTO: OK" (numpy 1.26.4, torch NVIDIA, onnx 1.23.2, TensorRT 10.3.0).
+
+## Paso 3a — Construcción de los engines fp32, tf32 y fp16 (2026-12-15 12:27-13:15, MAXN, lanzador --ya-aplicado)
+
+Ficheros: `P4_paso3_humo.txt`, `P4_paso3_construir.txt`, `P4_paso3_controles.txt`, `P4_paso3_engines.csv`, `engines/manifest.json`, script `construir_engines.py` (EXP-P4-paso3-v2).
+
+- **Incidencia del script (v1 → v2).** La zona térmica cv0 no se podía leer (EAGAIN). Python lo convierte en TypeError y no estaba capturado; se corrigió ignorando las zonas no legibles. No se construyó nada con la v1.
+- **Incidencia de registro.** P4_paso3_construir.txt (12:52) es una segunda ejecución de B6 que lo saltó todo; el log de la construcción real (12:27-12:34) se sobrescribió. Los datos de cada construcción están en el CSV y en manifest.json [V]. Lo mismo pasa con la primera línea de P4_paso3_controles.txt (rep-cache, construido a las 12:49).
+- **Normalización [V].** La RMS por valor real de la entrada de test es 0,7071 en las 500 señales, es decir, potencia 1 por muestra compleja: los datos están normalizados (A1).
+- **21 engines construidos y cargados [V].**
+  - Tiempo de construcción: de 11 a 79 s cuando la timing cache no tenía las capas; de 1,1 a 1,7 s cuando las reutilizaba. Los modelos del mismo ancho comparten capas idénticas.
+  - Tamaño: teacher 65,7 MB (fp32), 65,8 (tf32), 33,1 (fp16); w16 4,60 / 4,54 / 2,54 MB; w4 0,56 / 0,70 / 0,55 MB.
+  - Capas tras la optimización, partiendo de las 374 del parser: fp32 97 (w4), 106 (w16), 107 (w64); tf32 111, 114 y 113; fp16 114, 115 y 116. [I] Las capas de más en tf32 y fp16 son de cambio de formato o precisión; se comprueba en el Paso 5.
+- **Diferencia máxima frente a ONNX Runtime CPU (500 señales de test, batch 32) [V]:**
+  - fp32: de 6,0e-6 a 3,0e-5 en los 7 modelos (escala de la salida aproximadamente 2,45-2,50).
+  - tf32: de 1,5e-2 a 9,2e-2 en w64 y w16, y en el w4: 0,28 (no_s3), 0,09 (resp) y 0,12 (akd).
+  - fp16: de 0,05 a 0,09 en w64 y w16, y en el w4: 0,54 (no_s3), 0,57 (resp) y 0,14 (akd).
+  - El w4 se separa en tf32 y fp16, lo que concuerda con A3. Pero es el peor de 512 000 valores, no la calidad: la calidad se mide en el Paso 6.
+  - La comparación en batch 1 usa solo 20 señales, todas del grupo de 0 dB, y no es comparable con la de batch 32.
+- **D79, determinismo (unet16_resp_a0.3_s1, fp32) [V]:**
+  - Reconstrucción con timing cache: SHA-256 distinto, 106 capas, salida idéntica bit a bit (diferencia 0,0).
+  - Reconstrucción sin timing cache: 20,1 s, SHA-256 distinto, **105 capas** (una menos), salida idéntica (0,0).
+  - Conclusión: los bytes del engine no son reproducibles, pero el cálculo sí, en estas 500 señales. El engine se identifica por su SHA-256 (manifest.json), no por "reconstruirlo igual".
+- **D75, contraste con trtexec [V]:** mismo perfil, `--noTF32` y workspace de 1024 MiB. 20,3 s, 4,60 MB, 106 capas, salida idéntica a la del engine de la API (0,0). Memoria de activaciones según trtexec: 24,1 MB; pesos: 4,29 MB.
+- **Eventos de sobrecorriente [V] y D86.**
+  - soctherm_oc `oc3_event_cnt` pasó de 0 a 206 y de 206 a 292. Ningún salto ocurrió dentro de una construcción (el contador era igual antes y después de cada una): según D78, todos los engines son válidos.
+  - Los saltos caen en la fase de comprobación posterior a construir, al ejecutar el **teacher en tf32 (0→206) y en fp16 (206→292) en batch 32**. Con fp32 no hubo ninguno.
+  - [I] El teacher con Tensor Cores (tf32/fp16) en batch 32 supera el umbral de corriente de la alimentación. Es el mismo fenómeno que el incidente de P3.
+  - **D86.** No afecta a la calidad: el recorte cambia la velocidad, no los números. Para cualquier medida de coste (sonda del Paso 8, P5), cada medida registrará soctherm_oc antes y después. Si sube, se marca y no se usa como dato válido sin explicarlo. Es un aviso que se traslada a P5.
+- **Aviso de TensorRT: "Using default stream in enqueueV3() may lead to performance issues" [V] y D87.**
+  - La comprobación usó el stream por defecto de torch. TensorRT avisa de que añade sincronizaciones: no afecta a la salida, pero sí a la latencia.
+  - **D87.** En las medidas de coste (Paso 8 y P5), infer_fn ejecutará el engine en un stream propio: `with torch.cuda.stream(torch.cuda.Stream())`. Así, torch.cuda.current_stream() deja de ser el stream por defecto y medir.py sigue cronometrando en el stream correcto. La parte 3b ya lo usa.
+
 ## Avisos metodológicos abiertos
 
-- **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8.
-- **Sobrecorriente:** leer soctherm_oc antes y después de cada construcción oficial (línea base: 0/0/0).
+- **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
+- **Sobrecorriente (D86):** leer soctherm_oc antes y después de cada construcción oficial y de cada medida de coste.
 
 ## Pendientes
 
-- Paso 2: instalar onnx-graphsurgeon y polygraphy (P4_paso2_instalar.txt).
-- Paso 3: construir_engines.py.
+- Paso 3b: regla R3 (TensorRT fp32 frente a PyTorch FP32 estricto en GPU, con árbitro en float64): `comprobar_r3.py`.
+- Paso 4a: conjunto de calibración e int8 implícito.

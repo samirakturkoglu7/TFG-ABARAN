@@ -1,0 +1,77 @@
+# EXP-P4 — Paso 3 de 10 (parte 3b): regla R3, TensorRT fp32 frente a PyTorch FP32 estricto
+# Versión de este fichero: EXP-P4-paso3b-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Solo lee modelos, engines y datos, y escribe resultados.
+# No es una medida de tiempo ni una construcción: no hace falta el lanzador.
+# Duración estimada [E]: 3-6 min (lo más lento es el teacher en float64 en la CPU).
+#
+# Ficheros que me tienen que llegar:
+#   Metodologia_Oficial/P4/resultados/P4_paso3b_r3.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso3b_r3.csv
+#   Metodologia_Oficial/engines/manifest.json   (del Paso 3a; aún no me ha llegado)
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script
+mv ~/Descargas/comprobar_r3.py Metodologia_Oficial/P4/comprobar_r3.py
+
+# A3. Sustituir la bitácora por la v4 (resultados del Paso 3a, D86 y D87)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso3b_r3.txt Metodologia_Oficial/P4/comandos/P4_paso3b_r3.txt
+
+# A5. Comprobar el marcador del script (si falla, PARA)
+grep -n "EXP-P4-paso3b-v1" Metodologia_Oficial/P4/comprobar_r3.py
+
+# A6. Comprobar el marcador de la bitácora (si falla, PARA)
+grep -n "EXP-P4-bitacora-v4" Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A7. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/comprobar_r3.py
+
+# A8. Añadir a git
+git add Metodologia_Oficial/P4/comprobar_r3.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso3b_r3.txt
+
+# A9. Commit
+git commit -m "EXP-P4 paso 3b: comprobar_r3.py; bitacora v4 (paso 3a, D86, D87)"
+
+# A10. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (consola de texto)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador (si falla, PARA)
+grep -n "EXP-P4-paso3b-v1" P4/comprobar_r3.py
+
+# B4. Ejecutar R3 (3-6 min). Debe terminar con "[EXP-P4-paso3b-v1] OK".
+python3 P4/comprobar_r3.py 2>&1 | tee P4/resultados/P4_paso3b_r3.txt
+
+# B5. Añadir los resultados (y el manifiesto, por si no se subió en el Paso 3a)
+git add P4/resultados/P4_paso3b_r3.txt P4/resultados/P4_paso3b_r3.csv engines/manifest.json
+
+# B6. Commit
+git commit -m "EXP-P4 paso 3b: resultados de R3"
+
+# B7. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los 3 ficheros de la cabecera
+cd /home/abaran/TFG && git pull
