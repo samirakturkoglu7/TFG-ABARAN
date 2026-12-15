@@ -1,0 +1,102 @@
+# EXP-P4 — Paso 4 de 10 (parte 4a): calibración INT8 implícita (entropía y min-max), evaluación en VALIDACIÓN y regla R1
+# Versión de este fichero: EXP-P4-paso4a-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Escribe engines/*.engine (no versionados), engines/calib/ (índices, cachés de
+#   calibración y selección: versionados), engines/manifest.json y resultados.
+# El test NO se usa en este paso (D84, D89).
+#
+# DURACIÓN ESTIMADA [E]:
+#   B5 prueba de humo (1 engine int8 del w4): 1-3 min.
+#   B6 construcción completa (13 engines más): 10-30 min. ES UNA EJECUCIÓN LARGA. Reanudable (repetir B6).
+#   B7 evaluación en val de los 35 engines y R1: 5-15 min.
+#
+# Ficheros que me tienen que llegar:
+#   Metodologia_Oficial/P4/resultados/P4_paso4a_humo.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso4a_construir.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso4a_engines.csv
+#   Metodologia_Oficial/P4/resultados/P4_paso4a_val.txt
+#   Metodologia_Oficial/P4/resultados/P4_calidad_variantes.csv
+#   Metodologia_Oficial/engines/calib/seleccion_calibrador.json
+#   Metodologia_Oficial/engines/calib/calib_indices.json
+#   Metodologia_Oficial/engines/manifest.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script de cuantización
+mv ~/Descargas/cuantizar_implicito.py Metodologia_Oficial/P4/cuantizar_implicito.py
+
+# A3. Mover el script de evaluación
+mv ~/Descargas/evaluar_engines.py Metodologia_Oficial/P4/evaluar_engines.py
+
+# A4. Sustituir la bitácora por la v5 (Paso 3b, D88-D90)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A5. Mover este fichero de comandos
+mv ~/Descargas/P4_paso4a_int8.txt Metodologia_Oficial/P4/comandos/P4_paso4a_int8.txt
+
+# A6. Comprobar marcadores (deben salir 3 líneas; si no, PARA)
+grep -H -E "EXP-P4-paso4a-v1|EXP-P4-eval-v1|EXP-P4-bitacora-v5" Metodologia_Oficial/P4/cuantizar_implicito.py Metodologia_Oficial/P4/evaluar_engines.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md | grep -E "VERSION|bitacora-v5"
+
+# A7. Sintaxis de los dos scripts
+python3 -c "import ast,sys; [ast.parse(open(f).read()) for f in sys.argv[1:]]; print('sintaxis OK')" Metodologia_Oficial/P4/cuantizar_implicito.py Metodologia_Oficial/P4/evaluar_engines.py
+
+# A8. Añadir a git
+git add Metodologia_Oficial/P4/cuantizar_implicito.py Metodologia_Oficial/P4/evaluar_engines.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso4a_int8.txt
+
+# A9. Commit
+git commit -m "EXP-P4 paso 4a: cuantizar_implicito.py, evaluar_engines.py; bitacora v5 (paso 3b, D88-D90)"
+
+# A10. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (consola de texto, MAXN)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar marcadores (si falta alguno, PARA)
+grep -n "^VERSION" P4/cuantizar_implicito.py P4/evaluar_engines.py
+
+# B4. Temperatura ambiente para el lanzador (cámbiala si no es 23.5)
+export TFG_TEMP_AMBIENTE=23.5
+
+# B5. PRUEBA DE HUMO: un engine int8 (unet4_no_s3, min-max). Crea también calib_indices.json.
+#     Debe terminar con "RESULTADO: OK". Si no, PARA y mándame P4_paso4a_humo.txt.
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/cuantizar_implicito.py --modelos unet4_no_s3 --calibradores minmax 2>&1 | tee P4/resultados/P4_paso4a_humo.txt
+
+# B6. CONSTRUCCIÓN COMPLETA (10-30 min): 7 modelos x entropía y min-max (salta el de la prueba de humo).
+#     Si sale "PARA: un contador de sobrecorriente...", no repitas: mándame el fichero.
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/cuantizar_implicito.py 2>&1 | tee P4/resultados/P4_paso4a_construir.txt
+
+# B7. Evaluación en VALIDACIÓN de todos los engines y regla R1 (elige el calibrador y lo deja escrito).
+#     No necesita el lanzador (no mide tiempo). Debe terminar con "[EXP-P4-eval-v1] OK".
+python3 P4/evaluar_engines.py --particion val --seleccion-r1 2>&1 | tee P4/resultados/P4_paso4a_val.txt
+
+# B8. Añadir resultados, manifiesto y carpeta de calibración (índices, cachés y selección)
+git add P4/resultados/P4_paso4a_humo.txt P4/resultados/P4_paso4a_construir.txt P4/resultados/P4_paso4a_engines.csv P4/resultados/P4_paso4a_val.txt P4/resultados/P4_calidad_variantes.csv engines/manifest.json engines/calib/
+
+# B9. Comprobar que no se cuela ningún .engine ni la timing cache (no debe salir nada)
+git status --short | grep -E "\.engine|timing_cache"
+
+# B10. Commit
+git commit -m "EXP-P4 paso 4a: int8 implicito, evaluacion en val y seleccion R1"
+
+# B11. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los 8 ficheros de la cabecera
+cd /home/abaran/TFG && git pull

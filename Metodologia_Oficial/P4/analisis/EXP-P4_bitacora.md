@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v4 -->
+<!-- VERSION: EXP-P4-bitacora-v5 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -205,6 +205,50 @@ Ficheros: `P4_paso3_humo.txt`, `P4_paso3_construir.txt`, `P4_paso3_controles.txt
   - La comprobación usó el stream por defecto de torch. TensorRT avisa de que añade sincronizaciones: no afecta a la salida, pero sí a la latencia.
   - **D87.** En las medidas de coste (Paso 8 y P5), infer_fn ejecutará el engine en un stream propio: `with torch.cuda.stream(torch.cuda.Stream())`. Así, torch.cuda.current_stream() deja de ser el stream por defecto y medir.py sigue cronometrando en el stream correcto. La parte 3b ya lo usa.
 
+## Paso 3b — Regla R3 (2026-12-15 13:32, comprobar_r3.py EXP-P4-paso3b-v1)
+
+Ficheros: `P4_paso3b_r3.txt`, `P4_paso3b_r3.csv`. Mismos 500 ejemplos de test que en el Paso 3a (índices comprobados). Engines en stream propio (D87).
+
+- **R3: OK en los 7 modelos [V].** Diferencia máxima entre TensorRT fp32 y PyTorch FP32 estricto en GPU:
+  - w64: 2,5e-5;
+  - w16: 1,2e-5 (no), 5,2e-5 (resp), 1,5e-5 (akd);
+  - w4: 5,3e-4 (no, umbral 1e-3), 1,5e-4 (resp), 1,6e-5 (akd).
+- **Árbitro float64: error máximo de cada variante frente a PyTorch en float64 [V]:**
+
+  | run | PyTorch GPU estricto | PyTorch CPU | ONNX Runtime | TensorRT fp32 | PyTorch TF32 | TensorRT tf32 | TensorRT fp16 |
+  |---|---|---|---|---|---|---|---|
+  | unet64_no_s2 | 1,9e-5 | 9,1e-6 | 6,0e-6 | 1,4e-5 | 5,9e-3 | 1,5e-2 | 6,5e-2 |
+  | unet16_no_s1 | 8,6e-6 | 1,2e-5 | 8,2e-6 | 9,7e-6 | 1,3e-2 | 6,3e-2 | 5,0e-2 |
+  | unet16_resp_a0.3_s1 | 2,9e-5 | 2,3e-5 | 3,3e-5 | 4,8e-5 | 2,7e-2 | 8,1e-2 | 9,1e-2 |
+  | unet16_akd_b0.03_s3 | 1,0e-5 | 1,8e-5 | 1,3e-5 | 1,3e-5 | 1,3e-2 | 1,8e-2 | 5,9e-2 |
+  | unet4_no_s3 | 8,1e-5 | 4,9e-4 | 4,3e-4 | 4,5e-4 | 1,2e-1 | 2,8e-1 | 5,4e-1 |
+  | unet4_resp_a0.3_s3 | 1,4e-4 | 7,5e-4 | 1,4e-4 | 1,5e-4 | 2,3e-1 | 9,2e-2 | 5,7e-1 |
+  | unet4_akd_b0.03_s3 | 3,0e-5 | 3,5e-5 | 3,1e-5 | 2,5e-5 | 5,1e-2 | 1,2e-1 | 1,4e-1 |
+
+- **Interpretación (A3).**
+  - [V] En unet4_no_s3, tres implementaciones FP32 independientes (PyTorch CPU, ONNX Runtime y TensorRT) se alejan de float64 entre 4,3e-4 y 4,9e-4, unas 30 veces más que en los w16. PyTorch GPU estricto se aleja menos (8,1e-5).
+  - [I] La sensibilidad está en los pesos entrenados (amplifican el redondeo de FP32), no en un runtime concreto. En P3, la diferencia "GPU estricto frente a CPU" (5,7e-4) era sobre todo error de la CPU, no de la GPU.
+  - [V] unet4_resp_a0.3_s3 es sensible solo en PyTorch CPU (7,5e-4). unet4_akd_b0.03_s3 no es sensible (3e-5, como los w16).
+  - [I] Por tanto no es una propiedad del ancho 4 en general, sino de modelos concretos. A3 queda matizada: hay que revisar en el Paso 5 los pesos por canal (BatchNorm plegada) de unet4_no_s3 frente a unet4_akd_b0.03_s3.
+- **TF32 [V].** TensorRT tf32 se aleja de float64 entre 2 y 5 veces más que PyTorch "TF32 permitido" en 5 de los 7 modelos; en unet4_resp ocurre al revés.
+  - [I] TensorRT aplica TF32 en más capas o tácticas que cuDNN dentro de PyTorch (que, además, tiene matmul.allow_tf32 = False).
+  - Para P5: "PyTorch FP32 (TF32 permitido)" y "TensorRT tf32" no son numéricamente la misma configuración. Su efecto en la calidad se mide en el Paso 6.
+- **FP16 [V].** Error máximo frente a float64: 0,05-0,09 (w64, w16); 0,54 (unet4_no), 0,57 (unet4_resp), 0,14 (unet4_akd). Es el peor elemento; la pérdida en calidad se mide en el Paso 6.
+
+## Paso 4a — Preparación (decisiones de implementación, antes de construir ningún int8)
+
+- **D88. Implementación del calibrador implícito.**
+  - Clases trt.IInt8EntropyCalibrator2 e IInt8MinMaxCalibrator.
+  - get_batch_size() = 1 y perfil de calibración fijo 8×2×1024: con batch explícito, el lote real es la forma del tensor. Es el mismo criterio que el calibrador de Polygraphy 0.53.6 (batch_size por defecto 1 y set_calibration_profile), comprobado en su código fuente.
+  - Las 1000 muestras de D82 se entregan en un orden barajado fijo (misma semilla), para que cada lote mezcle SNR.
+  - Si existe la caché de calibración, TensorRT la reutiliza: reconstrucción reproducible.
+  - Si un contador de sobrecorriente sube durante la construcción y la calibración, no se guardan ni el engine ni la caché recién escrita (D78).
+- **D89. Comprobación numérica de los int8 en VALIDACIÓN.** La diferencia máxima frente a ONNX Runtime tras construir se calcula en 500 ejemplos de val (100 por tramo), no de test. Así ningún int8 se ejecuta sobre test antes de elegir el calibrador (D84).
+- **D90. Script de evaluación único (evaluar_engines.py)** para val (Paso 4a) y test (Paso 6). Métricas de P3/calidad.py sin modificar.
+  - La referencia PyTorch se calcula con los ajustes de P3/evaluar.py (cudnn.allow_tf32 = True, matmul.allow_tf32 = False, lotes de 500).
+  - En test, la referencia oficial es calidad.csv y se informa la diferencia con la recalculada como control de la tubería.
+  - Grupos de val: tramos 0-4, ..., 16-20 dB (informativos).
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -212,5 +256,5 @@ Ficheros: `P4_paso3_humo.txt`, `P4_paso3_construir.txt`, `P4_paso3_controles.txt
 
 ## Pendientes
 
-- Paso 3b: regla R3 (TensorRT fp32 frente a PyTorch FP32 estricto en GPU, con árbitro en float64): `comprobar_r3.py`.
-- Paso 4a: conjunto de calibración e int8 implícito.
+- Paso 4a: conjunto de calibración, 14 engines int8 implícitos (7 modelos × entropía y min-max), evaluación en val y R1.
+- Paso 4b: Q/DQ explícitos (2 modelos × 3 calibradores).
