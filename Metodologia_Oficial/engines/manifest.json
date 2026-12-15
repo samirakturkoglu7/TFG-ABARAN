@@ -1229,10 +1229,31 @@
       },
       "version_script": "EXP-P4-paso3-v2",
       "sha256_igual_al_oficial": false
+    },
+    "trtexec_unet16_resp_a0.3_s1_fp32": {
+      "modelo": "unet16_resp_a0.3_s1",
+      "precision": "fp32",
+      "engine": {
+        "archivo": "control_trtexec_unet16_resp_a0.3_s1_fp32.engine",
+        "sha256": "af9673bb0b34c46ee495d071cb3f92b06e61e9c684cc435ec91dd6909b3512f3",
+        "mb": 4.6022
+      },
+      "comprobacion": {
+        "n_capas_engine": 106,
+        "dif_max_ort_b32": 3.0159950256347656e-05,
+        "dif_max_ort_b1": 9.5367431640625e-07,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.501211643218994,
+        "n_ejemplos": 500,
+        "dif_max_vs_oficial": 0.0
+      },
+      "fecha": "2026-12-15T13:15:08+0100",
+      "version_script": "EXP-P4-paso3-v2",
+      "nota": "engine construido fuera de construir_engines.py (p. ej., trtexec); ver el log del paso"
     }
   },
   "version_script": "EXP-P4-paso3-v2",
-  "actualizado": "2026-12-15T12:56:49+0100",
+  "actualizado": "2026-12-15T13:15:08+0100",
   "tensorrt": "10.3.0",
   "torch": "2.5.0a0+872d972e41.nv24.08",
   "gpu": "Orin",
