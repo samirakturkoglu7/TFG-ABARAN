@@ -1,0 +1,80 @@
+# EXP-P4 — Paso 5 de 10 (adelantado, D91): informe por capa, pesos por canal y rangos de calibración
+# Versión de este fichero: EXP-P4-paso5-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Solo lee engines, ONNX y cachés de calibración, y escribe resultados.
+# No mide tiempo ni usa datos: no hace falta el lanzador. Duración estimada [E]: 1-3 min.
+#
+# Ficheros que me tienen que llegar:
+#   Metodologia_Oficial/P4/resultados/P4_paso5.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso5_capas_resumen.csv
+#   Metodologia_Oficial/P4/resultados/P4_paso5_conv_precision.csv
+#   Metodologia_Oficial/P4/resultados/P4_paso5_pesos.csv
+#   Metodologia_Oficial/P4/resultados/P4_paso5_rangos.csv
+#   y estos 4 de la carpeta P4/resultados/capas/ (para ver el detalle):
+#   unet4_no_s3_int8-entropia.txt, unet4_no_s3_fp16.txt, unet64_no_s2_int8-entropia.txt, unet16_resp_a0.3_s1_int8-entropia.txt
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script
+mv ~/Descargas/informe_capas.py Metodologia_Oficial/P4/informe_capas.py
+
+# A3. Sustituir la bitácora por la v6 (resultados del Paso 4a, D91, D92)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso5_capas.txt Metodologia_Oficial/P4/comandos/P4_paso5_capas.txt
+
+# A5. Comprobar el marcador del script (si falla, PARA)
+grep -n "EXP-P4-paso5-v1" Metodologia_Oficial/P4/informe_capas.py
+
+# A6. Comprobar el marcador de la bitácora (si falla, PARA)
+grep -n "EXP-P4-bitacora-v6" Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A7. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/informe_capas.py
+
+# A8. Añadir a git
+git add Metodologia_Oficial/P4/informe_capas.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso5_capas.txt
+
+# A9. Commit
+git commit -m "EXP-P4 paso 5 (adelantado): informe_capas.py; bitacora v6 (paso 4a, D91, D92)"
+
+# A10. Push
+git push
+
+######################################################################
+# PARTE B — JETSON
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador (si falla, PARA)
+grep -n "EXP-P4-paso5-v1" P4/informe_capas.py
+
+# B4. Ejecutar (1-3 min). Debe terminar con "[EXP-P4-paso5-v1] OK".
+python3 P4/informe_capas.py 2>&1 | tee P4/resultados/P4_paso5.txt
+
+# B5. Añadir los resultados (incluida la carpeta capas/, son ficheros de texto)
+git add P4/resultados/P4_paso5.txt P4/resultados/P4_paso5_capas_resumen.csv P4/resultados/P4_paso5_conv_precision.csv P4/resultados/P4_paso5_pesos.csv P4/resultados/P4_paso5_rangos.csv P4/resultados/capas/
+
+# B6. Commit
+git commit -m "EXP-P4 paso 5: informe por capa, pesos y rangos"
+
+# B7. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull

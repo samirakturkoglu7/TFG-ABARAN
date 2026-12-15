@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v5 -->
+<!-- VERSION: EXP-P4-bitacora-v6 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -249,12 +249,58 @@ Ficheros: `P4_paso3b_r3.txt`, `P4_paso3b_r3.csv`. Mismos 500 ejemplos de test qu
   - En test, la referencia oficial es calidad.csv y se informa la diferencia con la recalculada como control de la tubería.
   - Grupos de val: tramos 0-4, ..., 16-20 dB (informativos).
 
+## Paso 4a — Resultados (2026-12-15 13:47-13:59)
+
+Ficheros: `P4_paso4a_humo.txt`, `P4_paso4a_construir.txt`, `P4_paso4a_engines.csv`, `P4_paso4a_val.txt`, `P4_calidad_variantes.csv`, `engines/calib/calib_indices.json`, `engines/calib/seleccion_calibrador.json`, `engines/calib/*.cache`.
+
+- **Conjunto de calibración [V].** 1000 muestras de train, 200 por tramo; candidatos por tramo entre 7804 y 8166. SNR de 0,03 a 19,99 dB. RMS por valor real 0,7071 en todas: train está normalizado igual que test.
+- **14 engines int8 construidos [V].** Las 14 calibraciones con 125 lotes de 8, todas recién calculadas (ninguna caché reutilizada). Flags INT8 + FP16.
+  - Tiempo de construcción: teacher 141 s (entropía) y 26 s (min-max); students de 6 a 82 s.
+  - Tamaño: teacher 16,8 MB (frente a 65,7 en fp32 y 33,1 en fp16); w16 2,35 MB; w4 0,61 MB.
+  - Avisos de los bindings: DeprecationWarning en set_calibration_profile e int8_calibrator (implícito obsoleto desde 10.1, ya documentado).
+- **Sobrecorriente [V].** oc3_event_cnt subió de 292 a 912 entre las 13:15 y las 13:47 (durante comprobar_r3.py, que ejecuta el teacher en tf32 y fp16), luego a 926 y a 930, siempre **fuera** de las construcciones. Ninguna construcción tuvo eventos: los engines son válidos (D78, D86).
+- **Pérdida en VALIDACIÓN (L = mejora de SNR de PyTorch FP32 menos la del engine, global, 5000 ejemplos) [V]:**
+
+  | modelo | fp32 | tf32 | fp16 | int8 entropía | int8 min-max |
+  |---|---|---|---|---|---|
+  | unet64_no_s2 | +0,0001 | −0,0002 | +0,0002 | **+0,2618** | **+4,8484** |
+  | unet16_no_s1 | +0,0001 | −0,0002 | +0,0004 | +0,0003 | **+0,1066** |
+  | unet16_resp_a0.3_s1 | −0,0001 | −0,0005 | −0,0000 | +0,0042 | **+0,9597** |
+  | unet16_akd_b0.03_s3 | +0,0000 | +0,0001 | +0,0002 | +0,0007 | +0,0014 |
+  | unet4_no_s3 | −0,0000 | +0,0021 | +0,0031 | +0,0031 | +0,0031 |
+  | unet4_resp_a0.3_s3 | +0,0000 | +0,0011 | +0,0035 | +0,0035 | +0,0035 |
+  | unet4_akd_b0.03_s3 | −0,0000 | +0,0005 | +0,0039 | +0,0039 | +0,0039 |
+
+- **R1 aplicada [V].** Implícito: **entropía** (L_val media +0,0396 dB, máxima +0,2618) frente a min-max (+0,8467, máxima +4,8484). Criterio: menor media, sin empate. Fichero seleccion_calibrador.json (13:59). Es el calibrador oficial para el test.
+- **Hallazgo 1: el INT8 implícito del w4 es en realidad FP16 [V].** En los tres w4, los engines int8-entropía, int8-minmax y fp16 dan métricas idénticas en todos los grupos (MSE igual con 7 cifras, diferencia máxima de salida igual).
+  - Si alguna capa calculara en INT8, los dos calibradores (escalas distintas) darían salidas distintas.
+  - [I] En modo implícito, TensorRT usa INT8 solo donde es más rápido, y con 4 a 64 canales las tácticas FP16 ganan (rellenar canales hasta los múltiplos que exigen los kernels INT8 cuesta más de lo que ahorra). Se comprueba en el Paso 5.
+  - Consecuencias: (a) la "pérdida de INT8" del w4 en modo implícito es pérdida de FP16; (b) para P5, el w4 "int8" implícito no es un modelo INT8; (c) la cuantización explícita (4b) es necesaria para medir el efecto real de INT8 en el w4. Es justo la debilidad del modo implícito que motivó D74.
+- **Hallazgo 2: min-max es catastrófico en los modelos grandes [V].** Teacher: 4,85 dB de pérdida global; su mejora queda en 1,20 dB (frente a 6,05) y en el tramo 16-20 dB es negativa (−0,87 dB: la salida es peor que la entrada). unet16_resp: 0,96 dB.
+  - [I] Activaciones con valores atípicos muy grandes. Min-max los toma como umbral, la escala INT8 se hace enorme y los valores habituales pierden resolución. Entropía recorta esos picos. Se cuantifica en el Paso 5 con las cachés (cociente de rangos min-max/entropía por tensor).
+- **Hallazgo 3: la pérdida crece con el SNR de entrada [V].**
+  - Teacher con entropía: 0,054 dB (0-4) → 0,066 → 0,109 → 0,216 → 0,836 dB (16-20).
+  - Min-max en unet16_resp: de 0,43 a 1,90 dB.
+  - [I] El error de cuantización actúa como un suelo de ruido aproximadamente fijo en la salida. Con SNR alto, el error del modelo es pequeño y ese suelo pesa relativamente más, de modo que la mejora de SNR (y el PSNR) cae más. Es el mecanismo que relaciona el error de cuantización con la pérdida de PSNR.
+- **Hallazgo 4 [V]:** con entropía, el teacher en INT8 (L_val 0,26 dB) pierde más que su ventaja sobre el w16 en P3 (0,044 dB en test). En validación, el teacher INT8 queda por debajo de los w16 en FP32. Se confirmará en test (Paso 6).
+- **fp16 y tf32 [V]:** |L_val| ≤ 0,004 dB en los 7 modelos; muy por debajo del criterio de FP16 (< 0,1 dB, que se evalúa en test).
+
+### Decisiones tras el Paso 4a
+
+- **D91. Se adelanta el Paso 5 (informe por capa) a la parte 4b.** Motivo: el Hallazgo 1 hay que demostrarlo con el inspector (qué tipo de dato usa cada convolución), y la colocación de los Q/DQ en 4b depende de cómo traduce TensorRT las capas (fusiones, ConvTranspose, reformateos). Solo cambia el orden, no el contenido.
+  - El Paso 5 añade: (a) los pesos por canal de salida de cada Conv (BatchNorm plegada) para A3; (b) los rangos de activación de las cachés de entropía y min-max, por tensor, para el Hallazgo 2.
+- **D92. El teacher se añade al contraste explícito (4b) como caso adicional, FUERA de R1.** Motivo: es el único modelo con L > 0,03 dB usando el calibrador elegido.
+  - Se declara que esta ampliación se decide **después** de ver los datos de validación. Para no alterar una regla prefijada, R1 del método explícito se aplica solo sobre los 2 modelos registrados en D74 (unet16_resp_a0.3_s1, unet4_no_s3); el teacher explícito se informa aparte.
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
+- **INT8 implícito del w4 = FP16 (Hallazgo 1):** hay que declararlo en P5. El engine w4 "int8" oficial no aporta un punto INT8 real; el coste INT8 real del w4 solo lo dará el engine explícito.
 - **Sobrecorriente (D86):** leer soctherm_oc antes y después de cada construcción oficial y de cada medida de coste.
 
 ## Pendientes
 
-- Paso 4a: conjunto de calibración, 14 engines int8 implícitos (7 modelos × entropía y min-max), evaluación en val y R1.
-- Paso 4b: Q/DQ explícitos (2 modelos × 3 calibradores).
+- Paso 5 (adelantado, D91): informe por capa, pesos por canal y rangos de las cachés (informe_capas.py).
+- Paso 4b: Q/DQ explícitos (unet16_resp_a0.3_s1 y unet4_no_s3 con R1; teacher como caso adicional, D92).
+- Paso 4c: semillas adicionales (D85).
+- Paso 6: test.
