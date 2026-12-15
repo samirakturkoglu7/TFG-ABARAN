@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VERSION: EXP-P4-paso3-v1
+# VERSION: EXP-P4-paso3-v2
 """
 EXP-P4 - Paso 3 (parte 3a): construcción de los engines de TensorRT fp32 / tf32 / fp16
 y comprobación de cada engine frente a ONNX Runtime (CPU, fp32).
@@ -38,7 +38,7 @@ from pathlib import Path
 
 import numpy as np
 
-VERSION = "EXP-P4-paso3-v1"
+VERSION = "EXP-P4-paso3-v2"
 MO = Path(__file__).resolve().parents[1]          # Metodologia_Oficial
 MODELOS = MO / "modelos"
 DATOS = MO / "datos"
@@ -89,26 +89,31 @@ def leer_oc():
     """Contadores de eventos de sobrecorriente (hwmon soctherm_oc)."""
     for h in glob.glob("/sys/class/hwmon/hwmon*"):
         try:
-            nombre = open(os.path.join(h, "name")).read().strip()
-        except OSError:
+            with open(os.path.join(h, "name")) as fh:
+                nombre = fh.read().strip()
+        except Exception:  # noqa: BLE001
             continue
         if nombre == "soctherm_oc":
             d = {}
             for f in sorted(glob.glob(os.path.join(h, "oc*_event_cnt"))):
                 try:
-                    d[os.path.basename(f)] = int(open(f).read().strip())
-                except (OSError, ValueError):
+                    with open(f) as fh:
+                        d[os.path.basename(f)] = int(fh.read().strip())
+                except Exception:  # noqa: BLE001
                     d[os.path.basename(f)] = None
             return d
     return {}
 
 
 def temp_max_c():
+    """Máximo de las zonas legibles. Las zonas cv0-cv2 dan EAGAIN cuando los aceleradores de visión
+    están apagados (Paso 1b); Python lo convierte en TypeError, no en OSError: se ignoran todas."""
     vals = []
     for z in glob.glob("/sys/class/thermal/thermal_zone*/temp"):
         try:
-            vals.append(int(open(z).read().strip()) / 1000.0)
-        except (OSError, ValueError):
+            with open(z) as f:
+                vals.append(int(f.read().strip()) / 1000.0)
+        except Exception:  # noqa: BLE001  (OSError, ValueError, TypeError por EAGAIN)
             pass
     return max(vals) if vals else None
 

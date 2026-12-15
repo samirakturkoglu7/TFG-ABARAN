@@ -1,5 +1,5 @@
 # EXP-P4 — Paso 3 de 10 (parte 3a): construcción de los engines fp32, tf32 y fp16 y controles
-# Versión de este fichero: EXP-P4-paso3-v1
+# Versión de este fichero: EXP-P4-paso3-v2 (v2: corrige la lectura de zonas térmicas no legibles)
 #
 # QUÉ CAMBIA EN EL SISTEMA: nada. Escribe engines/*.engine (no versionados),
 #   engines/timing_cache_trt10.3.0.bin (no versionada, D73) y engines/manifest.json (versionado).
@@ -33,7 +33,7 @@ mv ~/Descargas/construir_engines.py Metodologia_Oficial/P4/construir_engines.py
 mv ~/Descargas/P4_paso3_construir.txt Metodologia_Oficial/P4/comandos/P4_paso3_construir.txt
 
 # A4. Comprobar el marcador (si falla, PARA)
-grep -n "EXP-P4-paso3-v1" Metodologia_Oficial/P4/construir_engines.py
+grep -n "EXP-P4-paso3-v2" Metodologia_Oficial/P4/construir_engines.py
 
 # A5. Comprobar la sintaxis sin ejecutar
 python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/construir_engines.py
@@ -42,7 +42,7 @@ python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis
 git add Metodologia_Oficial/P4/construir_engines.py Metodologia_Oficial/P4/comandos/P4_paso3_construir.txt
 
 # A7. Commit
-git commit -m "EXP-P4 paso 3a: construir_engines.py (fp32, tf32, fp16)"
+git commit -m "EXP-P4 paso 3a v2: corrige lectura de zonas termicas no legibles"
 
 # A8. Push
 git push
@@ -58,7 +58,7 @@ cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
 git pull
 
 # B3. Comprobar el marcador (si falla, PARA)
-grep -n "EXP-P4-paso3-v1" P4/construir_engines.py
+grep -n "EXP-P4-paso3-v2" P4/construir_engines.py
 
 # B4. Temperatura ambiente para el lanzador, para que no la pregunte en cada comando
 #     (cámbiala si hoy no es 23.5; si abres otra terminal, repite B1 y B4)
