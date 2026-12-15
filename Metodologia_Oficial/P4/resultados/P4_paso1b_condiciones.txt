@@ -1,0 +1,110 @@
+EXP-P4-paso1b-v1 (condiciones)  2026-12-15T11:28:10+01:00
+TFG_PERFIL=MAXN TFG_TEMP_AMBIENTE=23.5
+
+===== nvpmodel -q =====
+NV Power Mode: MAXN_SUPER
+2
+
+===== jetson_clocks --show =====
+SOC family:tegra234  Machine:NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super
+Online CPUs: 0-5
+cpu0:  Online=1 Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu1:  Online=1 Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu2:  Online=1 Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu3:  Online=1 Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu4:  Online=1 Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+cpu5:  Online=1 Governor=schedutil MinFreq=1728000 MaxFreq=1728000 CurrentFreq=1728000 IdleStates: WFI=0 c7=0 
+GPU MinFreq=1020000000 MaxFreq=1020000000 CurrentFreq=1020000000
+Active GPU TPCs: 4
+EMC MinFreq=204000000 MaxFreq=3199000000 CurrentFreq=3199000000 FreqOverride=1
+FAN Dynamic Speed Control=kernel hwmon0_pwm1=255
+NV Power Mode: MAXN_SUPER
+
+===== Escritorio =====
+default: multi-user.target  display-manager: inactive
+
+===== Temperaturas por zona (mC, con un reintento si la lectura falla) =====
+cpu-thermal 40281 modo=enabled
+gpu-thermal 42093 modo=enabled
+cv0-thermal NO_LEGIBLE modo=enabled
+cv1-thermal NO_LEGIBLE modo=enabled
+cv2-thermal NO_LEGIBLE modo=enabled
+soc0-thermal 39437 modo=enabled
+soc1-thermal 38968 modo=enabled
+soc2-thermal 40031 modo=enabled
+tj-thermal 41968 modo=disabled
+
+===== Ventilador =====
+/sys/class/hwmon/hwmon0 pwmfan pwm1=255
+/sys/class/hwmon/hwmon1 ina3221 pwm1=
+/sys/class/hwmon/hwmon2 soctherm_oc pwm1=
+/sys/class/hwmon/hwmon3 pwm_tach pwm1=
+inactive
+
+===== Línea base de sobrecorriente (soctherm_oc): todos los ficheros legibles =====
+name=soctherm_oc
+oc1_event_cnt=0
+oc1_throt_en=1
+oc2_event_cnt=0
+oc2_throt_en=1
+oc3_event_cnt=0
+oc3_throt_en=1
+uevent=OF_NAME=soctherm-oc-event
+OF_FULLNAME=/soctherm-oc-event
+OF_COMPATIBLE_0=nvidia,tegra234-oc-event
+OF_COMPATIBLE_N=1
+
+===== Avisos del kernel de sobrecorriente o throttling (últimos 20) =====
+[mar dic 15 11:21:53 2026] thermal-trip-event cpu-throttle-alert: cooling device registered.
+[mar dic 15 11:21:53 2026] thermal-trip-event gpu-throttle-alert: cooling device registered.
+[mar dic 15 11:21:53 2026] thermal-trip-event cv0-throttle-alert: cooling device registered.
+[mar dic 15 11:21:53 2026] thermal-trip-event cv1-throttle-alert: cooling device registered.
+[mar dic 15 11:21:53 2026] thermal-trip-event cv2-throttle-alert: cooling device registered.
+[mar dic 15 11:21:53 2026] thermal-trip-event soc0-throttle-alert: cooling device registered.
+[mar dic 15 11:21:53 2026] thermal-trip-event soc1-throttle-alert: cooling device registered.
+[mar dic 15 11:21:53 2026] thermal-trip-event soc2-throttle-alert: cooling device registered.
+(fin de dmesg)
+
+===== tegrastats (5 muestras) =====
+12-15-2026 11:28:12 RAM 483/7620MB (lfb 4x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@1728,0%@1728,0%@1728,0%@1728,0%@1728,0%@1728] GR3D_FREQ 0% cpu@39.625C soc2@39.906C soc0@39.312C gpu@41.937C tj@41.937C soc1@38.875C VDD_IN 7544mW/7544mW VDD_CPU_GPU_CV 1642mW/1642mW VDD_SOC 3645mW/3645mW
+12-15-2026 11:28:13 RAM 483/7620MB (lfb 4x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@1728,0%@1728,0%@1728,0%@1728,0%@1728,0%@1728] GR3D_FREQ 0% cpu@39.656C soc2@39.875C soc0@39.406C gpu@41.937C tj@41.937C soc1@38.781C VDD_IN 7503mW/7524mW VDD_CPU_GPU_CV 1642mW/1642mW VDD_SOC 3645mW/3645mW
+12-15-2026 11:28:14 RAM 483/7620MB (lfb 4x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@1728,0%@1728,0%@1728,0%@1728,0%@1728,0%@1728] GR3D_FREQ 0% cpu@39.5C soc2@39.812C soc0@39.343C gpu@41.843C tj@41.843C soc1@38.781C VDD_IN 7503mW/7517mW VDD_CPU_GPU_CV 1642mW/1642mW VDD_SOC 3645mW/3645mW
+12-15-2026 11:28:15 RAM 483/7620MB (lfb 4x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@1728,0%@1728,0%@1728,0%@1728,0%@1728,0%@1728] GR3D_FREQ 0% cpu@39.437C soc2@39.812C soc0@39.312C gpu@41.781C tj@41.781C soc1@38.718C VDD_IN 7503mW/7513mW VDD_CPU_GPU_CV 1642mW/1642mW VDD_SOC 3645mW/3645mW
+12-15-2026 11:28:16 RAM 483/7620MB (lfb 4x4MB) SWAP 0/3810MB (cached 0MB) CPU [0%@1728,0%@1728,0%@1728,0%@1728,0%@1728,0%@1728] GR3D_FREQ 0% cpu@39.343C soc2@39.875C soc0@39.5C gpu@41.843C tj@41.843C soc1@38.75C VDD_IN 7503mW/7511mW VDD_CPU_GPU_CV 1642mW/1642mW VDD_SOC 3645mW/3645mW
+
+===== medir.py: versión y estado =====
+41:VERSION = "P2-4c-v1"
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 41.687 °C
+medir.py estado -> código 0
