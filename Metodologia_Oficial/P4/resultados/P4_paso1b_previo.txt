@@ -1,0 +1,77 @@
+EXP-P4-paso1b-v1 (previo)  2026-12-15T11:18:44+01:00
+
+===== D72: copia de seguridad del teacher (copia, no mueve) =====
+copiado: unet64_no_s1.pth
+copiado: unet64_no_s2.pth
+copiado: unet64_no_s3.pth
+copiado: unet64_no_s2.onnx
+Comprobación de la copia:
+unet64_no_s1.pth: OK
+unet64_no_s2.pth: OK
+unet64_no_s3.pth: OK
+unet64_no_s2.onnx: OK
+262M	/home/eneko/ABARAN/respaldo_P3_teacher
+
+===== A6: instalabilidad SIN instalar (pip install --dry-run, restricción numpy==1.26.4) =====
+pip 26.1.2 from /home/eneko/.local/lib/python3.10/site-packages/pip (python 3.10)
+
+--- polygraphy
+Collecting polygraphy
+  Downloading polygraphy-0.53.6-py3-none-any.whl.metadata (5.8 kB)
+Would install polygraphy-0.53.6
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+
+--- onnx-graphsurgeon
+Collecting onnx-graphsurgeon
+  Downloading onnx_graphsurgeon-0.6.1-py2.py3-none-any.whl.metadata (8.2 kB)
+Requirement already satisfied: ml-dtypes in /home/eneko/.local/lib/python3.10/site-packages (from onnx-graphsurgeon) (0.5.4)
+Requirement already satisfied: numpy in /home/eneko/.local/lib/python3.10/site-packages (from onnx-graphsurgeon) (1.26.4)
+Requirement already satisfied: onnx>=1.14.0 in /home/eneko/.local/lib/python3.10/site-packages (from onnx-graphsurgeon) (1.23.2)
+Requirement already satisfied: protobuf>=6.31.1 in /home/eneko/.local/lib/python3.10/site-packages (from onnx>=1.14.0->onnx-graphsurgeon) (7.37.0)
+Requirement already satisfied: typing_extensions>=4.7.1 in /home/eneko/.local/lib/python3.10/site-packages (from onnx>=1.14.0->onnx-graphsurgeon) (4.15.0)
+Would install onnx_graphsurgeon-0.6.1
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+
+--- nvidia-modelopt[onnx]
+  Downloading nvidia_cufile-1.15.1.6-py3-none-manylinux_2_27_aarch64.whl.metadata (1.7 kB)
+Collecting nvidia-cuda-cupti==13.0.85.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=2.8->nvidia-modelopt[onnx])
+  Downloading nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_aarch64.whl.metadata (1.7 kB)
+Collecting nvidia-cufft==12.0.0.61.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=2.8->nvidia-modelopt[onnx])
+  Downloading nvidia_cufft-12.0.0.61-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.8 kB)
+Collecting nvidia-curand==10.4.0.35.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=2.8->nvidia-modelopt[onnx])
+  Downloading nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_aarch64.whl.metadata (1.7 kB)
+Collecting nvidia-cusolver==12.0.4.66.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=2.8->nvidia-modelopt[onnx])
+  Downloading nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_aarch64.whl.metadata (1.8 kB)
+Collecting nvidia-cusparse==12.6.3.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch>=2.8->nvidia-modelopt[onnx])
+  Downloading nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl.metadata (1.8 kB)
+Collecting cuda-pathfinder>=1.4.2 (from cuda-bindings<14,>=13.0.3->torch>=2.8->nvidia-modelopt[onnx])
+  Downloading cuda_pathfinder-1.8.3-py3-none-any.whl.metadata (1.9 kB)
+Requirement already satisfied: humanfriendly>=9.1 in /home/eneko/.local/lib/python3.10/site-packages (from coloredlogs->onnxruntime~=1.22.0->nvidia-modelopt[onnx]) (10.1)
+Requirement already satisfied: mako in /usr/lib/python3/dist-packages (from cppimport->nvidia-modelopt[onnx]) (1.1.3)
+Collecting pybind11 (from cppimport->nvidia-modelopt[onnx])
+  Downloading pybind11-3.1.0-py3-none-any.whl.metadata (10 kB)
+Requirement already satisfied: MarkupSafe>=2.0 in /usr/lib/python3/dist-packages (from jinja2->torch>=2.8->nvidia-modelopt[onnx]) (2.0.1)
+Collecting onnx_ir<2,>=0.1.16 (from onnxscript->nvidia-modelopt[onnx])
+  Downloading onnx_ir-1.2.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting markdown-it-py>=2.2.0 (from rich->nvidia-modelopt[onnx])
+  Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting pygments<3.0.0,>=2.13.0 (from rich->nvidia-modelopt[onnx])
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich->nvidia-modelopt[onnx])
+  Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Would install PuLP-3.3.2 PyYAML-6.0.5 Pygments-2.21.0 annotated-types-0.8.0 cppimport-26.4.17 cuda-bindings-13.4.4 cuda-pathfinder-1.8.3 cuda-toolkit-13.0.3.0 lief-1.0.0 markdown-it-py-4.3.0 mdurl-0.1.2 ninja-1.13.2 nvidia-cublas-13.1.1.3 nvidia-cuda-cupti-13.0.85 nvidia-cuda-nvrtc-13.0.88 nvidia-cuda-runtime-13.0.96 nvidia-cudnn-cu13-9.24.0.43 nvidia-cufft-12.0.0.61 nvidia-cufile-1.15.1.6 nvidia-curand-10.4.0.35 nvidia-cusolver-12.0.4.66 nvidia-cusparse-12.6.3.3 nvidia-cusparselt-cu13-0.8.1 nvidia-ml-py-13.620.70 nvidia-modelopt-0.48.1 nvidia-nccl-cu13-2.30.7 nvidia-nvjitlink-13.5.79 nvidia-nvshmem-cu13-3.4.5 nvidia-nvtx-13.0.85 omegaconf-2.4.0 onnx-1.21.0 onnx-ir-1.2.0 onnx_graphsurgeon-0.6.1 onnxconverter-common-1.16.0 onnxruntime-1.22.1 onnxscript-0.7.2 onnxslim-0.1.100 polygraphy-0.53.6 pybind11-3.1.0 pydantic-2.14.4 pydantic_core-2.50.5 regex-2026.9.29 rich-15.0.0 safetensors-0.8.0 setuptools-84.2.1 sympy-1.14.0 torch-2.14.1 tqdm-4.70.1 triton-3.8.0 typing-inspection-0.4.5 typing_extensions-4.16.0
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+
+--- versiones publicadas de nvidia-modelopt
+nvidia-modelopt (0.48.1)
+Available versions: 0.48.1, 0.48.0, 0.47.1, 0.47.0, 0.46.1, 0.46.0, 0.45.0, 0.44.0, 0.43.0, 0.42.0, 0.41.0, 0.40.0, 0.39.0, 0.37.0, 0.35.1, 0.35.0, 0.33.1, 0.33.0, 0.31.0, 0.29.0, 0.27.1, 0.27.0, 0.25.0, 0.23.2, 0.23.1, 0.23.0, 0.21.1, 0.21.0, 0.19.0, 0.17.0, 0.15.1, 0.15.0, 0.13.1, 0.13.0, 0.11.2, 0.11.1
+
+
+===== Comprobación: nada ha cambiado en pip =====
+pip freeze idéntico al del Paso 1a: OK
