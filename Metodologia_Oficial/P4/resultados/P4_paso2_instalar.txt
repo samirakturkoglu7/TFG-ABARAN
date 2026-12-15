@@ -1,0 +1,43 @@
+EXP-P4-paso2-v1  2026-12-15T12:08:49+01:00
+
+===== pip freeze ANTES =====
+112
+
+===== Restricciones (no se pueden cambiar) =====
+numpy==1.26.4
+onnx==1.23.2
+protobuf==7.37.0
+onnxruntime==1.23.2
+
+===== Instalación (--user, versiones fijadas) =====
+Collecting polygraphy==0.53.6
+  Downloading polygraphy-0.53.6-py3-none-any.whl.metadata (5.8 kB)
+Collecting onnx-graphsurgeon==0.6.1
+  Downloading onnx_graphsurgeon-0.6.1-py2.py3-none-any.whl.metadata (8.2 kB)
+Requirement already satisfied: ml-dtypes in /home/eneko/.local/lib/python3.10/site-packages (from onnx-graphsurgeon==0.6.1) (0.5.4)
+Requirement already satisfied: numpy in /home/eneko/.local/lib/python3.10/site-packages (from onnx-graphsurgeon==0.6.1) (1.26.4)
+Requirement already satisfied: onnx>=1.14.0 in /home/eneko/.local/lib/python3.10/site-packages (from onnx-graphsurgeon==0.6.1) (1.23.2)
+Requirement already satisfied: protobuf>=6.31.1 in /home/eneko/.local/lib/python3.10/site-packages (from onnx>=1.14.0->onnx-graphsurgeon==0.6.1) (7.37.0)
+Requirement already satisfied: typing_extensions>=4.7.1 in /home/eneko/.local/lib/python3.10/site-packages (from onnx>=1.14.0->onnx-graphsurgeon==0.6.1) (4.15.0)
+Downloading polygraphy-0.53.6-py3-none-any.whl (485 kB)
+Downloading onnx_graphsurgeon-0.6.1-py2.py3-none-any.whl (59 kB)
+Installing collected packages: polygraphy, onnx-graphsurgeon
+
+Successfully installed onnx-graphsurgeon-0.6.1 polygraphy-0.53.6
+
+[notice] A new release of pip is available: 26.1.2 -> 26.3.1
+[notice] To update, run: python3 -m pip install --upgrade pip
+pip install -> código 0
+
+===== pip freeze DESPUÉS y diferencias (solo deben aparecer polygraphy y onnx_graphsurgeon) =====
+63a64
+> onnx_graphsurgeon==0.6.1
+70a72
+> polygraphy==0.53.6
+
+===== Comprobación de importación y versiones =====
+[0;93m2026-12-15 12:09:02.455233963 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+numpy 1.26.4 | torch 2.5.0a0+872d972e41.nv24.08 | cuda True
+onnx 1.23.2 | onnxruntime 1.23.2 | protobuf 7.37.0
+tensorrt 10.3.0 | onnx_graphsurgeon 0.6.1 | polygraphy 0.53.6
+ENTORNO INTACTO: OK

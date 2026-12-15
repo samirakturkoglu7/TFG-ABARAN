@@ -1,7 +1,7 @@
 {
   "experimento": "EXP-P1",
   "perfil": "MAXN",
-  "fecha": "2026-12-03T14:35:14+01:00",
+  "fecha": "2026-12-15T11:27:09+01:00",
   "host": "eneko-desktop",
   "valido": true,
   "comprobaciones": [
@@ -273,15 +273,15 @@
       "zona_tj_policy": "step_wise",
       "nvfancontrol_activo": "inactive",
       "pwm1": 255,
-      "rpm": 5734
+      "rpm": 5251
     },
     "temperaturas_c": {
-      "cpu-thermal": 39.09,
-      "gpu-thermal": 40.66,
-      "soc0-thermal": 38.34,
-      "soc1-thermal": 37.69,
-      "soc2-thermal": 38.78,
-      "tj-thermal": 40.5
+      "cpu-thermal": 44.91,
+      "gpu-thermal": 46.56,
+      "soc0-thermal": 44.19,
+      "soc1-thermal": 43.72,
+      "soc2-thermal": 45.19,
+      "tj-thermal": 46.81
     }
   },
   "esperado": {
