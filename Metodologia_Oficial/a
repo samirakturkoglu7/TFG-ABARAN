@@ -1,0 +1,53 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-15 12:55:05 ===
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 38.906 °C
+--- Ejecutando: python3 P4/construir_engines.py construir --modelos unet16_resp_a0.3_s1 --precisiones fp32 --repeticion cache (TFG_PERFIL=MAXN)
+[EXP-P4-paso3-v2] construir | modelos=['unet16_resp_a0.3_s1'] | precisiones=['fp32'] | control=cache | timing cache=sí
+    TensorRT WORKSPACE=1 GiB | perfil batch {'min': 1, 'opt': 8, 'max': 32} | TFG_PERFIL=MAXN
+    grupo    0 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo    5 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo   10 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo   15 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo   20 dB: 1000 ejemplos en test; se toman los 100 primeros
+    RMS por valor real de la entrada: media 0.7071, min 0.7071, max 0.7071  (informativo: comprueba la normalización)
+
+--- unet16_resp_a0.3_s1_fp32_rep-cache
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+===== RESUMEN =====
+engine                                     estado    capas  dif ORT b32   dif ORT b1   vs oficial
+unet16_resp_a0.3_s1_fp32_rep-cache         SALTADO     106    3.016e-05    9.537e-07    0.000e+00
+[EXP-P4-paso3-v2] OK
+--- Comando terminado con código 0
+RESULTADO: OK

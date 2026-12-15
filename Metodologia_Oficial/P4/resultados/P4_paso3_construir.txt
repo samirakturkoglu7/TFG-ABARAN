@@ -1,0 +1,133 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-15 12:52:13 ===
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 39.218 °C
+--- Ejecutando: python3 P4/construir_engines.py construir (TFG_PERFIL=MAXN)
+[EXP-P4-paso3-v2] construir | modelos=['unet64_no_s2', 'unet16_no_s1', 'unet16_resp_a0.3_s1', 'unet16_akd_b0.03_s3', 'unet4_no_s3', 'unet4_resp_a0.3_s3', 'unet4_akd_b0.03_s3'] | precisiones=['fp32', 'tf32', 'fp16'] | control=None | timing cache=sí
+    TensorRT WORKSPACE=1 GiB | perfil batch {'min': 1, 'opt': 8, 'max': 32} | TFG_PERFIL=MAXN
+    grupo    0 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo    5 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo   10 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo   15 dB: 1000 ejemplos en test; se toman los 100 primeros
+    grupo   20 dB: 1000 ejemplos en test; se toman los 100 primeros
+    RMS por valor real de la entrada: media 0.7071, min 0.7071, max 0.7071  (informativo: comprueba la normalización)
+
+--- unet64_no_s2_fp32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet64_no_s2_tf32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet64_no_s2_fp16
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_no_s1_fp32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_no_s1_tf32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_no_s1_fp16
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_resp_a0.3_s1_fp32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_resp_a0.3_s1_tf32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_resp_a0.3_s1_fp16
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_akd_b0.03_s3_fp32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_akd_b0.03_s3_tf32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet16_akd_b0.03_s3_fp16
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_no_s3_fp32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_no_s3_tf32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_no_s3_fp16
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_resp_a0.3_s3_fp32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_resp_a0.3_s3_tf32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_resp_a0.3_s3_fp16
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_akd_b0.03_s3_fp32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_akd_b0.03_s3_tf32
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+--- unet4_akd_b0.03_s3_fp16
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+===== RESUMEN =====
+engine                                     estado    capas  dif ORT b32   dif ORT b1   vs oficial
+unet64_no_s2_fp32                          SALTADO     107    1.538e-05    7.749e-07             
+unet64_no_s2_tf32                          SALTADO     113    1.468e-02    1.275e-03             
+unet64_no_s2_fp16                          SALTADO     116    6.500e-02    3.213e-03             
+unet16_no_s1_fp32                          SALTADO     106    9.969e-06    1.162e-06             
+unet16_no_s1_tf32                          SALTADO     114    6.250e-02    2.171e-03             
+unet16_no_s1_fp16                          SALTADO     115    4.964e-02    5.075e-03             
+unet16_resp_a0.3_s1_fp32                   SALTADO     106    3.016e-05    9.537e-07             
+unet16_resp_a0.3_s1_tf32                   SALTADO     114    8.107e-02    1.736e-03             
+unet16_resp_a0.3_s1_fp16                   SALTADO     115    9.069e-02    4.825e-03             
+unet16_akd_b0.03_s3_fp32                   SALTADO     106    8.762e-06    7.153e-07             
+unet16_akd_b0.03_s3_tf32                   SALTADO     114    1.819e-02    1.824e-03             
+unet16_akd_b0.03_s3_fp16                   SALTADO     115    5.891e-02    4.207e-03             
+unet4_no_s3_fp32                           SALTADO      97    1.800e-05    1.788e-06             
+unet4_no_s3_tf32                           SALTADO     111    2.804e-01    5.905e-03             
+unet4_no_s3_fp16                           SALTADO     114    5.393e-01    1.136e-02             
+unet4_resp_a0.3_s3_fp32                    SALTADO      97    1.299e-05    1.431e-06             
+unet4_resp_a0.3_s3_tf32                    SALTADO     111    9.174e-02    7.497e-03             
+unet4_resp_a0.3_s3_fp16                    SALTADO     114    5.660e-01    1.104e-02             
+unet4_akd_b0.03_s3_fp32                    SALTADO      97    5.960e-06    1.609e-06             
+unet4_akd_b0.03_s3_tf32                    SALTADO     111    1.194e-01    5.209e-03             
+unet4_akd_b0.03_s3_fp16                    SALTADO     114    1.352e-01    1.433e-02             
+[EXP-P4-paso3-v2] OK
+--- Comando terminado con código 0
+RESULTADO: OK

@@ -1,4 +1,4 @@
-=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-15 12:22:35 ===
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-15 12:51:27 ===
 medir.py P2-4c-v1 · estado
   perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
     [OK ] nvpmodel_id                                   esperado=2 efectivo=2
@@ -31,9 +31,9 @@ medir.py P2-4c-v1 · estado
     [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
     [OK ] ventilador.pwm1                               esperado=255 efectivo=255
   condiciones: inválidas=ninguna avisos=ninguno
-  temperatura máx. de las zonas: 39.593 °C
+  temperatura máx. de las zonas: 39.125 °C
 --- Ejecutando: python3 P4/construir_engines.py construir --modelos unet4_no_s3 --precisiones fp32 (TFG_PERFIL=MAXN)
-[EXP-P4-paso3-v1] construir | modelos=['unet4_no_s3'] | precisiones=['fp32'] | control=None | timing cache=sí
+[EXP-P4-paso3-v2] construir | modelos=['unet4_no_s3'] | precisiones=['fp32'] | control=None | timing cache=sí
     TensorRT WORKSPACE=1 GiB | perfil batch {'min': 1, 'opt': 8, 'max': 32} | TFG_PERFIL=MAXN
     grupo    0 dB: 1000 ejemplos en test; se toman los 100 primeros
     grupo    5 dB: 1000 ejemplos en test; se toman los 100 primeros
@@ -43,19 +43,11 @@ medir.py P2-4c-v1 · estado
     RMS por valor real de la entrada: media 0.7071, min 0.7071, max 0.7071  (informativo: comprueba la normalización)
 
 --- unet4_no_s3_fp32
-Traceback (most recent call last):
-  File "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/construir_engines.py", line 511, in <module>
-    sys.exit(main())
-  File "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/construir_engines.py", line 507, in main
-    return cmd_construir(args) if args.cmd == "construir" else cmd_comparar(args)
-  File "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/construir_engines.py", line 381, in cmd_construir
-    t_ini = esperar_temp()
-  File "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/construir_engines.py", line 118, in esperar_temp
-    t = temp_max_c()
-  File "/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/construir_engines.py", line 110, in temp_max_c
-    vals.append(int(open(z).read().strip()) / 1000.0)
-  File "/usr/lib/python3.10/codecs.py", line 321, in decode
-    data = self.buffer + input
-TypeError: can't concat NoneType to bytes
---- Comando terminado con código 1
-RESULTADO: FALLO (código 1)
+    ya construido (SHA-256 coincide con el manifiesto): se salta
+
+===== RESUMEN =====
+engine                                     estado    capas  dif ORT b32   dif ORT b1   vs oficial
+unet4_no_s3_fp32                           SALTADO      97    1.800e-05    1.788e-06             
+[EXP-P4-paso3-v2] OK
+--- Comando terminado con código 0
+RESULTADO: OK
