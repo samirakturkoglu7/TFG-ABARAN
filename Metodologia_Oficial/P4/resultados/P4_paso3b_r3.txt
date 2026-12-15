@@ -1,0 +1,57 @@
+[EXP-P4-paso3b-v1] torch 2.5.0a0+872d972e41.nv24.08 | valores por defecto: cudnn.allow_tf32=True matmul.allow_tf32=False
+    500 ejemplos de test (100 por grupo de SNR), los mismos que en el Paso 3a
+
+--- unet64_no_s2 (umbral R3 1e-04)
+[0;93m2026-12-15 13:32:19.030362964 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+    referencia ONNX Runtime CPU: 500 ejemplos en 16.1 s
+    R3: TensorRT fp32 frente a PyTorch estricto GPU = 2.456e-05 -> OK
+    error frente a float64: torch estricto GPU 1.92e-05 | torch CPU 9.08e-06 | ORT 5.96e-06 | TRT fp32 1.42e-05
+                            torch TF32 5.93e-03 | TRT tf32 1.47e-02 | TRT fp16 6.50e-02   (214 s)
+
+--- unet16_no_s1 (umbral R3 1e-04)
+    referencia ONNX Runtime CPU: 500 ejemplos en 1.3 s
+    R3: TensorRT fp32 frente a PyTorch estricto GPU = 1.150e-05 -> OK
+    error frente a float64: torch estricto GPU 8.61e-06 | torch CPU 1.24e-05 | ORT 8.18e-06 | TRT fp32 9.66e-06
+                            torch TF32 1.34e-02 | TRT tf32 6.25e-02 | TRT fp16 4.96e-02   (29 s)
+
+--- unet16_resp_a0.3_s1 (umbral R3 1e-04)
+    referencia ONNX Runtime CPU: 500 ejemplos en 1.3 s
+    R3: TensorRT fp32 frente a PyTorch estricto GPU = 5.198e-05 -> OK
+    error frente a float64: torch estricto GPU 2.86e-05 | torch CPU 2.32e-05 | ORT 3.26e-05 | TRT fp32 4.82e-05
+                            torch TF32 2.67e-02 | TRT tf32 8.11e-02 | TRT fp16 9.07e-02   (29 s)
+
+--- unet16_akd_b0.03_s3 (umbral R3 1e-04)
+    referencia ONNX Runtime CPU: 500 ejemplos en 1.3 s
+    R3: TensorRT fp32 frente a PyTorch estricto GPU = 1.527e-05 -> OK
+    error frente a float64: torch estricto GPU 9.95e-06 | torch CPU 1.77e-05 | ORT 1.30e-05 | TRT fp32 1.31e-05
+                            torch TF32 1.27e-02 | TRT tf32 1.82e-02 | TRT fp16 5.89e-02   (28 s)
+
+--- unet4_no_s3 (umbral R3 1e-03)
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    R3: TensorRT fp32 frente a PyTorch estricto GPU = 5.271e-04 -> OK
+    error frente a float64: torch estricto GPU 8.06e-05 | torch CPU 4.87e-04 | ORT 4.32e-04 | TRT fp32 4.47e-04
+                            torch TF32 1.18e-01 | TRT tf32 2.80e-01 | TRT fp16 5.40e-01   (7 s)
+
+--- unet4_resp_a0.3_s3 (umbral R3 1e-03)
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    R3: TensorRT fp32 frente a PyTorch estricto GPU = 1.489e-04 -> OK
+    error frente a float64: torch estricto GPU 1.36e-04 | torch CPU 7.53e-04 | ORT 1.35e-04 | TRT fp32 1.47e-04
+                            torch TF32 2.30e-01 | TRT tf32 9.17e-02 | TRT fp16 5.66e-01   (6 s)
+
+--- unet4_akd_b0.03_s3 (umbral R3 1e-03)
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    R3: TensorRT fp32 frente a PyTorch estricto GPU = 1.621e-05 -> OK
+    error frente a float64: torch estricto GPU 3.04e-05 | torch CPU 3.47e-05 | ORT 3.06e-05 | TRT fp32 2.53e-05
+                            torch TF32 5.15e-02 | TRT tf32 1.19e-01 | TRT fp16 1.35e-01   (7 s)
+
+===== RESUMEN R3 (diferencia absoluta máxima; escala de la salida ~2,5) =====
+run                       umbral  TRT-torchE      R3 | f64:torchE  f64:TRT32 f64:torchTF  f64:TRTtf  f64:TRT16
+unet64_no_s2               1e-04    2.46e-05      OK |   1.92e-05   1.42e-05    5.93e-03   1.47e-02   6.50e-02
+unet16_no_s1               1e-04    1.15e-05      OK |   8.61e-06   9.66e-06    1.34e-02   6.25e-02   4.96e-02
+unet16_resp_a0.3_s1        1e-04    5.20e-05      OK |   2.86e-05   4.82e-05    2.67e-02   8.11e-02   9.07e-02
+unet16_akd_b0.03_s3        1e-04    1.53e-05      OK |   9.95e-06   1.31e-05    1.27e-02   1.82e-02   5.89e-02
+unet4_no_s3                1e-03    5.27e-04      OK |   8.06e-05   4.47e-04    1.18e-01   2.80e-01   5.40e-01
+unet4_resp_a0.3_s3         1e-03    1.49e-04      OK |   1.36e-04   1.47e-04    2.30e-01   9.17e-02   5.66e-01
+unet4_akd_b0.03_s3         1e-03    1.62e-05      OK |   3.04e-05   2.53e-05    5.15e-02   1.19e-01   1.35e-01
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso3b_r3.csv
+[EXP-P4-paso3b-v1] OK
