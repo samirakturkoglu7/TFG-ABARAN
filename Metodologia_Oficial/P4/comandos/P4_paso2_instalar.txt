@@ -1,0 +1,76 @@
+# EXP-P4 — Paso 2 de 10: decisiones de construcción (bitácora v3) e instalación de onnx-graphsurgeon y polygraphy
+# Versión de este fichero: EXP-P4-paso2-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: se instalan 2 paquetes Python puros en ~/.local (polygraphy 0.53.6,
+#   onnx-graphsurgeon 0.6.1). numpy, onnx, protobuf y onnxruntime quedan fijados con -c.
+# CÓMO SE DESHACE: python3 -m pip uninstall -y polygraphy onnx-graphsurgeon
+# Duración: ~1 min. Necesita red. No hace falta el lanzador (no es una medida ni una construcción).
+#
+# Ficheros que me tienen que llegar:
+#   Metodologia_Oficial/P4/resultados/P4_paso2_instalar.txt
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Sustituir la bitácora por la v3 (decisiones D74-D85 y reglas R1-R3)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A3. Mover el script de instalación
+mv ~/Descargas/p4_paso2_instalar.sh Metodologia_Oficial/P4/p4_paso2_instalar.sh
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso2_instalar.txt Metodologia_Oficial/P4/comandos/P4_paso2_instalar.txt
+
+# A5. Comprobar marcadores (si alguno falla, PARA)
+grep -n "EXP-P4-bitacora-v3" Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A6. (si falla, PARA)
+grep -n "EXP-P4-paso2-v1" Metodologia_Oficial/P4/p4_paso2_instalar.sh
+
+# A7. Sintaxis del script
+bash -n Metodologia_Oficial/P4/p4_paso2_instalar.sh && echo "sintaxis OK"
+
+# A8. Añadir a git
+git add Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/p4_paso2_instalar.sh Metodologia_Oficial/P4/comandos/P4_paso2_instalar.txt
+
+# A9. Commit (las reglas R1-R3 quedan registradas en git ANTES de construir nada)
+git commit -m "EXP-P4 paso 2: decisiones D74-D85 y reglas A5 (R1-R3) fijadas antes de construir"
+
+# A10. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (consola de texto, la placa sigue en MAXN)
+######################################################################
+
+# B1. Ir al repo
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador (si falla, PARA)
+grep -n "EXP-P4-paso2-v1" Metodologia_Oficial/P4/p4_paso2_instalar.sh
+
+# B4. Instalar y comprobar. Debe terminar con "ENTORNO INTACTO: OK".
+bash Metodologia_Oficial/P4/p4_paso2_instalar.sh
+
+# B5. Añadir los resultados
+git add Metodologia_Oficial/P4/resultados/P4_paso2_instalar.txt Metodologia_Oficial/P4/resultados/P4_paso2_pip_antes.txt Metodologia_Oficial/P4/resultados/P4_paso2_pip_despues.txt
+
+# B6. Commit
+git commit -m "EXP-P4 paso 2: instalacion de onnx-graphsurgeon y polygraphy"
+
+# B7. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme P4_paso2_instalar.txt
+cd /home/abaran/TFG && git pull

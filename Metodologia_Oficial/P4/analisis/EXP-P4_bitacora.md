@@ -1,87 +1,177 @@
-<!-- VERSION: EXP-P4-bitacora-v2 -->
+<!-- VERSION: EXP-P4-bitacora-v3 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
 
 - Identificador: EXP-P4. Inicio: 2026-12-11.
 - Etiquetas: [V] verificado en la Jetson o en un CSV/log; [E] estimación; [I] inferencia.
-- Decisiones: continúan la numeración global. EXP-P3 terminó en D71 [V, P4_paso1_repo.txt]; EXP-P4 empieza en D72.
+- Decisiones: continúan la numeración global. EXP-P3 terminó en D71 [V]; EXP-P4 empieza en D72.
 
 ## Objetivo
 
 Convertir los 7 modelos de P3 en engines de TensorRT en FP32, FP16 e INT8; medir cuánta calidad pierde cada precisión y en qué capas; y dejar los engines y su manifiesto listos para que P5 mida el coste por perfil. Todo en MAXN. Los números de coste de esta fase son sondas de cordura y no resultados.
+
+---
 
 ## Paso 1a — Diagnóstico del entorno (2026-12-11 12:10, 25W con escritorio)
 
 Ficheros: `P4/resultados/P4_paso1_{sistema,repo,entorno}.txt`, `P4_paso1_entorno.json`, `P4_paso1_pip_freeze.txt`. Resultado: 47 OK, 3 AVISO, 0 FALLO [V].
 
 **Entorno [V]**
-- L4T R36.4.7, kernel 5.15.148-tegra. Python 3.10.12 (/usr/bin/python3).
-- numpy 1.26.4, torch 2.5.0a0+872d972e41.nv24.08 (CUDA 12.6, cuDNN 9.3.0), onnx 1.23.2, onnxruntime 1.23.2 (solo CPU), protobuf 7.37.0, matplotlib 3.5.1, pip 26.1.2 (en ~/.local).
-- TensorRT 10.3.0.30 (dpkg; bindings en /usr/lib/python3.10/dist-packages). trtexec en /usr/src/tensorrt/bin (TensorRT v100300).
-- polygraphy, onnx_graphsurgeon y modelopt: no instalados.
-- GPU Orin, cc 8.7, 7620 MB visibles; num_DLA_cores = 0. TensorRT informa platform_has_tf32 / fast_fp16 / fast_int8 = True.
-- Flags por defecto de torch: cudnn.allow_tf32 = True, matmul.allow_tf32 = False (coincide con D53).
-- torch.backends.quantized.supported_engines = ['qnnpack', 'none']: el Paso 9 es viable.
-- Disco: 72 GB libres.
-- pip freeze de referencia, antes de cualquier instalación (A6): `P4_paso1_pip_freeze.txt`.
+- L4T R36.4.7, kernel 5.15.148-tegra. Python 3.10.12.
+- numpy 1.26.4, torch 2.5.0a0+872d972e41.nv24.08 (CUDA 12.6, cuDNN 9.3.0), onnx 1.23.2, onnxruntime 1.23.2 (CPU), protobuf 7.37.0, matplotlib 3.5.1, pip 26.1.2.
+- TensorRT 10.3.0.30 (bindings del sistema); trtexec en /usr/src/tensorrt/bin.
+- GPU Orin, cc 8.7, 7620 MB; 0 DLA. TensorRT: tf32, fast_fp16 y fast_int8 disponibles.
+- Valores por defecto de torch: cudnn.allow_tf32 = True, matmul.allow_tf32 = False.
+- qnnpack disponible (Paso 9).
+- La documentación de los bindings marca como "[DEPRECATED] Deprecated in TensorRT 10.1. Superseded by explicit quantization" todos los calibradores (IInt8Calibrator y derivados). add_quantize y add_dequantize están disponibles.
 
-**Calibración implícita obsoleta [V]**
-- La documentación de los bindings de TensorRT 10.3 marca IInt8Calibrator, IInt8EntropyCalibrator(2), IInt8MinMaxCalibrator e IInt8LegacyCalibrator como "[DEPRECATED] Deprecated in TensorRT 10.1. Superseded by explicit quantization".
-- La API de cuantización explícita está disponible (INetworkDefinition.add_quantize / add_dequantize).
-- Es la evidencia de partida para la PARADA 1 (Paso 2).
+**Modelos y datos [V]**
+- Los 7 .onnx coinciden en SHA-256 con modelos_onnx.json.
+- Todos: opset 17, entrada y salida [batch, 2, 1024]. Nodos: 19 Conv, 18 Relu, 4 MaxPool, 4 ConvTranspose, 4 Concat, 1 Sub. **Ningún nodo BatchNormalization.**
+- 46 inicializadores = 23 capas con peso y sesgo. [I] BatchNorm quedó plegada en cada Conv al exportar.
+- El parser de TensorRT acepta los 7 modelos: 374 capas antes de construir, la mayoría de manejo de formas (SHAPE, GATHER, SHUFFLE...). [I] Salen de la conversión 1D a 2D con batch dinámico; se comprueba en el Paso 5.
+- Los 15 .npy coinciden con hashes.txt; train_snr_db.npy está presente.
 
-**Modelos [V]**
-- Los 7 .onnx coinciden en SHA-256 con modelos_onnx.json (EXP-P3-paso8-v2), también el del teacher (65,2 MB, solo en la Jetson).
-- Todos tienen opset 17, entrada "entrada" [batch, 2, 1024] y salida "salida" [batch, 2, 1024].
-- Nodos ONNX en los 7 modelos: 19 Conv, 18 Relu, 4 MaxPool, 4 ConvTranspose, 4 Concat, 1 Sub. No hay ningún nodo BatchNormalization.
-- Hay 46 inicializadores, compatibles con 23 capas con pesos y sesgo cada una (19 Conv + 4 ConvTranspose). [I] BatchNorm quedó plegada en el peso y el sesgo de cada Conv al exportar en eval(). Esto contesta a la pregunta de A3 de si BN aparece como nodo propio: no aparece.
-- El parser de TensorRT acepta los 7 modelos sin errores: 374 capas antes de construir. 19 CONVOLUTION, 4 DECONVOLUTION, 4 POOLING, 18 ACTIVATION y 1 ELEMENTWISE; el resto (SHAPE, CAST, GATHER, SHUFFLE y CONSTANT, 54 de cada una salvo CONSTANT 81, y 31 CONCATENATION) son capas de manejo de formas. [I] Salen de la conversión de las operaciones 1D a 2D con batch dinámico y se espera que el builder las elimine o fusione; se comprobará en el Paso 5.
+**Repo [V]**
+- medir.py P2-4c-v1. medir_inferencia exige ejecutar en el stream actual de CUDA, "para TensorRT: torch.cuda.current_stream().cuda_stream".
+- Lanzador P2-4a-v1 y set_profile.sh disponibles.
+- Modos nvpmodel: 0 = 15W, 1 = 25W, 2 = MAXN_SUPER, 3 = 7W.
+- .gitignore: engines/*.engine, *.plan y datos/*.npy se ignoran. manifest.json y calib/*.cache se versionan. timing_cache no se ignoraba (corregido con D73).
 
-**Datos [V]**
-- Los 15 .npy coinciden con hashes.txt.
-- train 40000×2×1024, val y test 5000×2×1024 (float32), con sus ficheros _snr_db, _escala y _canal.
-- train_snr_db.npy está presente, necesario para estratificar la calibración (A1).
+**Discrepancia con D70 [V]:** no había copia del teacher fuera del repo (corregido con D72).
 
-**Repo y medida [V]**
-- medir.py versión P2-4c-v1. La documentación de medir_inferencia exige que infer_fn ejecute en el stream actual de CUDA ("para TensorRT: torch.cuda.current_stream().cuda_stream"). El instrumento prevé TensorRT, pero P2 no lo validó con TensorRT (limitación de EXP-P2).
-- Perfiles en P1/perfiles/set_profile.sh. Lanzador P2/scripts/p2_lanzar.sh (P2-4a-v1):
-  - rechaza la ejecución si display-manager está activo;
-  - pide la temperatura ambiente;
-  - aplica el perfil con set_profile.sh y estabiliza 60 s;
-  - comprueba el estado con `medir.py estado`.
-- Modos en /etc/nvpmodel.conf (enlace a nvpmodel_p3767_0003_super.conf): 0 = 15W, 1 = 25W, 2 = MAXN_SUPER, 3 = 7W.
-- .gitignore: *.engine, *.plan y datos/*.npy se ignoran. engines/manifest.json y engines/calib/*.cache no se ignoran, que es lo correcto (A12). **engines/timing_cache.bin NO se ignora**: se corrige con D73.
+## Paso 1b — Copia del teacher, instalabilidad y condiciones en MAXN (2026-12-15)
 
-**Estado de la placa al empezar [V]**
-- 25W (ID 1), sin jetson_clocks (gobernador schedutil, GPU de 306 a 918 MHz), ventilador en control dinámico (nvfancontrol, pwm1 = 52).
-- Escritorio activo (default graphical.target). RAM usada 2,4 GB. Temperaturas de 42 a 45 °C.
-- En la lectura por sysfs, tres zonas (soc1, soc2, tj) devolvieron "Resource temporarily unavailable"; tegrastats sí dio tj = 44,75 °C. [I] Fallo transitorio de lectura; se vuelve a comprobar en la parte 1b.
+Ficheros: `P4_paso1b_previo.txt`, `P4_paso1b_condiciones.txt`.
 
-**Discrepancia con D70 [V]**
-- Los .pth del teacher (unet64_no_s1/s2/s3.pth) y su .onnx solo existen dentro del repo local (modelos/, ignorados por git).
-- La búsqueda en ~ (profundidad 6) no encontró la "copia fuera del repo" que menciona D70. Si el directorio del repo se borra o se vuelve a clonar, el teacher se pierde. Se corrige con D72.
+- **D72 hecha [V]:** ~/ABARAN/respaldo_P3_teacher/ (262 MB) con los 3 .pth y el .onnx del teacher; sha256sum -c da 4 de 4 OK.
+- **Instalabilidad (pip --dry-run, sin instalar; pip freeze sin cambios) [V]:**
+  - polygraphy 0.53.6: solo se instalaría él mismo.
+  - onnx-graphsurgeon 0.6.1: solo él mismo; usa los ml-dtypes, numpy, onnx y protobuf ya instalados.
+  - nvidia-modelopt[onnx] 0.48.1: instalaría torch 2.14.1 (requiere torch >= 2.8), la pila CUDA 13 (cuda-toolkit 13.0.3, cudnn-cu13, nccl-cu13, triton...), onnx 1.21.0 y onnxruntime 1.22.1 (bajadas de versión), entre otros. **No es instalable sin romper el entorno.** Las versiones anteriores no se probaron [I].
+- **Condiciones en MAXN (lanzador P2-4a-v1, 11:28) [V]:**
+  - MAXN_SUPER (ID 2); CPU 6 × 1728 MHz; GPU 1020 MHz; EMC 3199 MHz; 4 TPC.
+  - Ventilador pwm1 = 255, nvfancontrol inactivo, zona tj desactivada.
+  - multi-user.target, display-manager inactivo.
+  - `medir.py estado`: 29 de 29 OK, sin condiciones inválidas, temperatura máxima 41,7 °C.
+  - Temperatura ambiente 23,5 °C [E: estimación del usuario].
+  - Línea base de sobrecorriente: soctherm_oc oc1/oc2/oc3_event_cnt = 0 y throt_en = 1.
+  - Zonas cv0 a cv2 no legibles. [I] Los aceleradores de visión están apagados; no afecta, porque medir.py lee la temperatura máxima de las zonas legibles.
+  - VDD_IN instantáneo de 7,50 W unos 3 min después de aplicar el perfil. No es una medida; la referencia sigue siendo 7,341 W.
 
-## Paso 1b — Condiciones de medida en MAXN
+---
 
-Estado: preparado (P4_paso1b_maxn.txt).
+## Paso 2 — Decisiones de construcción (2026-12-15)
 
-## Reglas fijadas antes de ver resultados (A5)
+### PARADA 1 resuelta
 
-Pendientes (Paso 2). No se construye ni se evalúa ningún engine hasta tener escrita esta sección.
+- **D74. Método de cuantización: opción D** (decisión del usuario en la PARADA 1, 2026-12-15).
+  - **Principal:** cuantización implícita de TensorRT con dos calibradores, entropía (IInt8EntropyCalibrator2) y min-max (IInt8MinMaxCalibrator), para los 7 modelos.
+  - **Contraste:** cuantización explícita con nodos Q/DQ insertados por un script propio (onnx-graphsurgeon), con escalas calculadas en numpy sobre las activaciones de calibración (min-max, percentil 99,99 y entropía/KL). Solo para los 2 modelos más informativos: unet16_resp_a0.3_s1 y unet4_no_s3.
+  - **Motivos:**
+    - La implícita está obsoleta desde TensorRT 10.1, pero funciona en 10.3, la versión congelada de la campaña.
+    - Model Optimizer no es instalable sin riesgo [V].
+    - El contraste explícito permite comprobar si la pérdida medida depende del método.
+    - El contraste deja hecha la herramienta de mitigación para la PARADA 2 (quitar los Q/DQ de las capas sensibles).
+  - **Coste:** unos 2 pasos más que la opción A [E].
 
-## Decisiones
+### Herramientas y configuración del builder
 
-- **D72. Copia de seguridad del teacher fuera del repo.** Se copian los tres .pth y el .onnx del teacher a ~/ABARAN/respaldo_P3_teacher/, con un fichero de SHA-256. Motivo: D70 daba por hecha una copia externa que no existe [V]. Es una copia (no se mueve nada) y se deshace borrando la carpeta.
-- **D73. La timing cache no se versiona.** Se añade la regla `timing_cache*` a engines/.gitignore. Motivo: depende de la GPU y de la versión de TensorRT (A12), y la comprobación con git check-ignore mostró que no estaba cubierta [V].
+- **D75. Herramienta principal: API de Python de TensorRT.**
+  - Permite controlar los flags y registrar el manifiesto sin interpretar texto de salida.
+  - **trtexec solo como contraste:** se construye un engine FP32 con trtexec y se compara su salida con la del engine de la API. trtexec también sirve de cronómetro independiente para validar medir_inferencia con TensorRT (Paso 8).
+- **D76. Un único optimization profile: batch mínimo 1, óptimo 8, máximo 32** (el que pide el enunciado).
+  - La calidad no depende del perfil.
+  - Para el coste, TensorRT elige las tácticas pensando en el batch 8 [I]. Control en el Paso 8: para un student, engine con perfil 1/8/32 frente a engines con batch fijo de 1 y de 32, midiendo la latencia en batch 1 y 32. Si la diferencia es apreciable, P5 decide si usa engines por batch.
+- **D77. Límite del pool WORKSPACE: 1 GiB.**
+  - La memoria es unificada (8 GB compartidos con la CPU), y P5 limitará memoria con cgroups.
+  - [E] 1 GiB sobra para estos modelos: las activaciones del teacher en batch 32 son del orden de decenas de MB.
+  - Si alguna táctica necesitara más, TensorRT la descarta. Queda registrado en el manifiesto.
+- **D78. Timing cache: un único fichero persistente**, engines/timing_cache_trt10.3.0.bin.
+  - Es local y no se versiona (D73); su SHA-256 se anota en el manifiesto.
+  - Con la caché, reconstruir un engine reutiliza los mismos tiempos y, por tanto, las mismas tácticas: la reconstrucción es reproducible.
+  - Si en una construcción sube un contador de soctherm_oc o aparece throttling, se borran la caché y los engines construidos desde ese momento y se repite (A7).
+- **D79. Determinismo.**
+  - TensorRT no tiene semilla: elige las tácticas cronometrando. Dos construcciones sin caché pueden dar engines distintos (en bytes y en tácticas) [I].
+  - Control en el Paso 3: el engine FP32 del unet16_resp se construye dos veces y se comparan el SHA-256 del engine y la diferencia máxima de salida.
+- **D80. Variantes de precisión y flags.**
+
+  | precisión | flags de TensorRT | qué mide |
+  |---|---|---|
+  | fp32 | ninguno, TF32 desactivado | FP32 estricto: referencia numérica (A4) |
+  | tf32 | TF32 activado (valor por defecto de TensorRT) | lo que se compara en P5 con PyTorch "FP32 (TF32 permitido)" |
+  | fp16 | FP16, TF32 desactivado | error de FP16 solo (las capas que no van en FP16 caen a FP32 estricto) |
+  | int8 | INT8 + FP16, TF32 desactivado | despliegue realista: las capas que no van en INT8 caen a FP16, no a FP32 |
+
+  - La pérdida de INT8 incluye la de FP16 en las capas que no se cuantizan. Se separan con la fila fp16 y el informe por capa (Paso 5).
+  - Los engines explícitos (Q/DQ) usan los mismos flags que int8, para que el contraste sea justo.
+- **D81. Dónde se guardan los resultados de calidad.**
+  - En modelos/calidad.csv entran solo los engines oficiales que medirá P5: runtime = tensorrt, precision = fp32 | tf32 | fp16 | int8 (int8 = implícito con el calibrador elegido), con la semilla de P3.
+  - "tf32" es un valor nuevo de la columna precision y se declara.
+  - Todo lo demás va a P4/resultados/P4_calidad_variantes.csv, con columnas adicionales metodo (implicita | explicita) y calibrador: el calibrador no elegido, los engines explícitos y las semillas adicionales.
+  - Motivo: la clave de calidad.csv no tiene columna de calibrador; mezclarlos provocaría duplicados y confundiría a P5.
+- **D82. Conjunto de calibración.**
+  - 1000 muestras de train, 200 por tramo de SNR: [0,4), [4,8), [8,12), [12,16) y [16,20] dB, según train_snr_db.npy.
+  - Muestreo sin reemplazo con semilla 20261215. Índices guardados en engines/calib/calib_indices.json (versionado).
+  - Las mismas 1000 muestras para todos los calibradores, los dos métodos y todos los modelos.
+  - Lotes de calibración de 8 (el batch óptimo del perfil).
+  - La normalización se comprueba (RMS de la entrada aproximadamente 1 por muestra) antes de calibrar; no se da por hecha.
+- **D83. ProfilingVerbosity.DETAILED en todos los engines**, necesario para el inspector por capa del Paso 5.
+  - [I] Solo añade información al engine y no cambia los kernels; se anota en el manifiesto.
+- **D84. Protección del test.** evaluar_engines.py se niega a evaluar en test un engine int8 hasta que exista engines/calib/seleccion_calibrador.json, escrito con la regla R1 a partir de la validación.
+- **D85. Semillas adicionales (A9): sí.**
+  - Se exportan a ONNX las otras 2 semillas de unet16_resp_a0.3 (s2, s3) y de unet4_no (s1, s2) con P3/exportar_onnx.py.
+  - Se construyen sus engines int8 con los dos calibradores.
+  - Coste bajo [E]: son students; cada construcción tarda del orden de un minuto.
+  - La pérdida por semilla se compara con PyTorch FP32 de la misma semilla, que está en calidad.csv.
+
+### Reglas fijadas ANTES de construir ningún engine (A5)
+
+Escritas el 2026-12-15, antes del Paso 3. Cualquier criterio añadido después se declarará como añadido a posteriori.
+
+**Convenio de signo.** Pérdida L = mejora_SNR(PyTorch FP32 del mismo modelo y semilla) − mejora_SNR(engine), en dB. L > 0 significa que el engine es peor. La referencia de calidad es "FP32 (TF32 permitido)" (calidad.csv en test; la misma evaluación de P3 en val), con un error menor de 0,0004 dB (A4).
+
+- **R1. Elección del calibrador (A5a), solo con VALIDACIÓN.**
+  - Para cada método se elige UN calibrador común a todos sus modelos.
+  - Criterio: la pérdida media L_val (mejora de SNR global en val, 5000 ejemplos) sobre los modelos del método (7 en el implícito, 2 en el explícito).
+  - Desempate: si los dos mejores difieren en menos de 0,01 dB, gana el de menor pérdida máxima entre modelos; si siguen a menos de 0,01 dB, gana entropía.
+  - Por qué un calibrador común y no uno por modelo: menos elecciones sobre val significa menos sesgo de selección, y es una regla que P5 puede aplicar tal cual.
+  - Se informa la L_val de todos los modelos con todos los calibradores.
+- **R2. PARADA 2 y criterios de calidad (A5b), en TEST.**
+  - PARADA 2: si algún engine int8 oficial (de los 7 modelos) tiene L_test global > 0,5 dB, se para. También se para si lo supera un engine explícito o de semilla adicional.
+  - Se informa, sin parar, cualquier L > 0,03 dB (el efecto del KD), global o por grupo de SNR, en cualquier precisión.
+  - Criterio de aceptación de FP16: L_test global < 0,1 dB en cada modelo.
+  - Todas las pérdidas se dan global y por grupo (0, 5, 10, 15 y 20 dB), en mejora de SNR y en PSNR.
+- **R3. Diferencia numérica aceptable de TensorRT fp32 (A5c).**
+  - Engine fp32 (estricto) frente a PyTorch FP32 estricto en GPU (cudnn.allow_tf32 = False, matmul.allow_tf32 = False), en 500 ejemplos de test (100 por SNR; solo comprobación numérica, no se ajusta nada).
+  - Criterio: diferencia absoluta máxima ≤ 1e-4 en w16 y w64, ≤ 1e-3 en w4. El w4 tiene un umbral mayor porque P3 ya midió 5,7e-4 y 8,8e-4 entre GPU estricta y CPU en FP32 [V, P3]; es un dato previo, no un resultado de P4.
+  - Si se supera, se usa como árbitro una referencia en float64 (PyTorch en CPU): se acepta si error(TensorRT frente a f64) ≤ 2 × error(PyTorch estricto frente a f64). Si no, es un fallo y se investiga.
+  - Se informa también la diferencia frente a ONNX Runtime en CPU.
+  - Para tf32, fp16 e int8 no hay criterio elemento a elemento (con TF32, diferencias de 1e-2 son normales, A4): solo se informan.
+
+### Plan de pasos actualizado por D74
+
+| Paso | Contenido |
+|---|---|
+| 2 | Decisiones y reglas (esta sección). Instalar onnx-graphsurgeon y polygraphy. |
+| 3 | construir_engines.py: fp32, tf32 y fp16 de los 7 modelos; manifest.json; R3; control de determinismo (D79); contraste con trtexec. |
+| 4a | Conjunto de calibración (D82); int8 implícito, entropía y min-max, de los 7 modelos; evaluación en val; R1 y seleccion_calibrador.json. |
+| 4b | Q/DQ explícitos para los 2 modelos de contraste (min-max, percentil 99,99, entropía); R1 en val. |
+| 4c | Semillas adicionales (D85). |
+| 5 | Informe por capa: qué capas quedan en cada precisión, fusiones, ConvTranspose, pesos por canal del w4 (A3). |
+| 6 | Calidad en test de todos los engines; R2 (PARADA 2). |
+| 7 | Portabilidad MAXN frente a 7W (un student, FP16). |
+| 8 | Validación de medir_inferencia con TensorRT; control del perfil de batch (D76); sonda de coste. |
+| 9 | PTQ en PyTorch (qnnpack, CPU), w16 con KD de respuesta. |
+| 10 | Figuras. |
 
 ## Avisos metodológicos abiertos
 
-- **Perfil de optimización 1/8/32.** TensorRT elige las tácticas para la forma "opt" (8). Si P5 mide batch 1 y 32 con ese engine, la latencia se mide con tácticas que no se eligieron para esos tamaños [I]. Se resuelve en el Paso 2.
-- **medir_inferencia con TensorRT no está validado (P2).** Antes de la sonda del Paso 8, un control: el mismo engine medido con medir_inferencia y con un cronómetro independiente (trtexec o la sincronización explícita del stream) tienen que coincidir.
-- **Sobrecorriente en modo texto.** En P3 el aviso "System throttled due to Over-current" se vio en el escritorio. En modo texto no hay ventana emergente. [I] Los contadores de hwmon "soctherm_oc" (hwmon2) registran esos eventos. En la parte 1b se toma su línea base; en cada construcción oficial se leerán antes y después.
+- **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8.
+- **Sobrecorriente:** leer soctherm_oc antes y después de cada construcción oficial (línea base: 0/0/0).
 
 ## Pendientes
 
-- Paso 1b: instalabilidad de polygraphy, onnx-graphsurgeon y nvidia-modelopt (simulación de pip, sin instalar), copia del teacher, MAXN con condiciones de medida, línea base de soctherm_oc.
-- Paso 2: decisiones de construcción, reglas A5 y PARADA 1.
+- Paso 2: instalar onnx-graphsurgeon y polygraphy (P4_paso2_instalar.txt).
+- Paso 3: construir_engines.py.
