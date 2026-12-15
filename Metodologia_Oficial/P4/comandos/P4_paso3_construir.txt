@@ -1,0 +1,112 @@
+# EXP-P4 — Paso 3 de 10 (parte 3a): construcción de los engines fp32, tf32 y fp16 y controles
+# Versión de este fichero: EXP-P4-paso3-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Escribe engines/*.engine (no versionados),
+#   engines/timing_cache_trt10.3.0.bin (no versionada, D73) y engines/manifest.json (versionado).
+# La placa sigue en MAXN sin escritorio (Paso 1b). El lanzador se usa con --ya-aplicado:
+#   no vuelve a aplicar el perfil, solo comprueba que es válido.
+#
+# DURACIÓN ESTIMADA [E]:
+#   B5 prueba de humo (1 engine): 1-3 min.
+#   B6 ejecución completa (20 engines más): 30-60 min. ES UNA EJECUCIÓN LARGA.
+#     Es reanudable: si se corta, se repite B6 y salta lo ya construido.
+#   B7-B10 controles: 5-10 min.
+#
+# Ficheros que me tienen que llegar:
+#   Metodologia_Oficial/P4/resultados/P4_paso3_humo.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso3_construir.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso3_controles.txt
+#   Metodologia_Oficial/P4/resultados/P4_paso3_engines.csv
+#   Metodologia_Oficial/engines/manifest.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script
+mv ~/Descargas/construir_engines.py Metodologia_Oficial/P4/construir_engines.py
+
+# A3. Mover este fichero de comandos
+mv ~/Descargas/P4_paso3_construir.txt Metodologia_Oficial/P4/comandos/P4_paso3_construir.txt
+
+# A4. Comprobar el marcador (si falla, PARA)
+grep -n "EXP-P4-paso3-v1" Metodologia_Oficial/P4/construir_engines.py
+
+# A5. Comprobar la sintaxis sin ejecutar
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/construir_engines.py
+
+# A6. Añadir a git
+git add Metodologia_Oficial/P4/construir_engines.py Metodologia_Oficial/P4/comandos/P4_paso3_construir.txt
+
+# A7. Commit
+git commit -m "EXP-P4 paso 3a: construir_engines.py (fp32, tf32, fp16)"
+
+# A8. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (consola de texto, MAXN)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador (si falla, PARA)
+grep -n "EXP-P4-paso3-v1" P4/construir_engines.py
+
+# B4. Temperatura ambiente para el lanzador, para que no la pregunte en cada comando
+#     (cámbiala si hoy no es 23.5; si abres otra terminal, repite B1 y B4)
+export TFG_TEMP_AMBIENTE=23.5
+
+# B5. PRUEBA DE HUMO: un solo engine (unet4_no_s3, fp32). Debe terminar con "RESULTADO: OK".
+#     Si no, PARA y mándame P4_paso3_humo.txt.
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/construir_engines.py construir --modelos unet4_no_s3 --precisiones fp32 2>&1 | tee P4/resultados/P4_paso3_humo.txt
+
+# B6. EJECUCIÓN COMPLETA (30-60 min): los 7 modelos x fp32, tf32, fp16 (salta el de la prueba de humo).
+#     Si sale "PARA: un contador de sobrecorriente...", no repitas: mándame el fichero.
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/construir_engines.py construir 2>&1 | tee P4/resultados/P4_paso3_construir.txt
+
+# B7. Control D79 (1): reconstruir unet16_resp fp32 CON timing cache y compararlo con el oficial
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/construir_engines.py construir --modelos unet16_resp_a0.3_s1 --precisiones fp32 --repeticion cache 2>&1 | tee P4/resultados/P4_paso3_controles.txt
+
+# B8. Control D79 (2): reconstruirlo SIN timing cache
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/construir_engines.py construir --modelos unet16_resp_a0.3_s1 --precisiones fp32 --repeticion sincache --sin-timing-cache 2>&1 | tee -a P4/resultados/P4_paso3_controles.txt
+
+# B9. Control D75: el mismo engine construido con trtexec (FP32 estricto, mismo perfil y workspace)
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- /usr/src/tensorrt/bin/trtexec --onnx=modelos/unet16_resp_a0.3_s1.onnx --saveEngine=engines/control_trtexec_unet16_resp_a0.3_s1_fp32.engine --minShapes=entrada:1x2x1024 --optShapes=entrada:8x2x1024 --maxShapes=entrada:32x2x1024 --noTF32 --memPoolSize=workspace:1024 --profilingVerbosity=detailed --skipInference 2>&1 | tee -a P4/resultados/P4_paso3_controles.txt
+
+# B10. Comparar el engine de trtexec con ONNX Runtime y con el engine oficial
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/construir_engines.py comparar --engine engines/control_trtexec_unet16_resp_a0.3_s1_fp32.engine --modelo unet16_resp_a0.3_s1 --precision fp32 --etiqueta trtexec_unet16_resp_a0.3_s1_fp32 2>&1 | tee -a P4/resultados/P4_paso3_controles.txt
+
+# B11. Añadir resultados y manifiesto (los .engine y la timing cache están ignorados)
+git add P4/resultados/P4_paso3_humo.txt P4/resultados/P4_paso3_construir.txt P4/resultados/P4_paso3_controles.txt P4/resultados/P4_paso3_engines.csv engines/manifest.json
+
+# B12. Comprobar que no se cuela ningún .engine ni la timing cache (no debe salir nada)
+git status --short | grep -E "\.engine|timing_cache"
+
+# B13. Commit
+git commit -m "EXP-P4 paso 3a: engines fp32, tf32 y fp16, manifiesto y controles"
+
+# B14. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los 5 ficheros de la cabecera
+cd /home/abaran/TFG && git pull
+
+# C2. Además, adjúntame estos ficheros de P3 (los necesito para la parte 3b, R3 frente a PyTorch,
+#     y para la evaluación de los Pasos 4 y 6; no los reescribo, los reutilizo):
+#     Metodologia_Oficial/P3/modelos.py
+#     Metodologia_Oficial/P3/calidad.py
+#     Metodologia_Oficial/P3/evaluar.py
+#     Metodologia_Oficial/P3/control_tf32.py
+#     Metodologia_Oficial/P3/exportar_onnx.py
