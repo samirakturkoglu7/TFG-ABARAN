@@ -1,0 +1,269 @@
+{
+ "version_script": "EXP-P4-paso4b-v1",
+ "fecha": "2026-12-16T11:27:58+0100",
+ "run": "unet64_no_s2",
+ "onnx_sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706",
+ "indices": "calib_indices.json",
+ "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+ "n_bins": 2048,
+ "n_niveles": 128,
+ "percentil": 99.99,
+ "pesos": "por canal de salida, max|w|/127 (Conv eje 0, ConvTranspose eje 1)",
+ "convs": [
+  {
+   "nodo": "/encoders.0/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "entrada"
+  },
+  {
+   "nodo": "/encoders.0/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/encoders.0/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/encoders.1/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/pool/MaxPool_output_0"
+  },
+  {
+   "nodo": "/encoders.1/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/encoders.1/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/encoders.2/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/pool_1/MaxPool_output_0"
+  },
+  {
+   "nodo": "/encoders.2/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/encoders.2/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/encoders.3/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/pool_2/MaxPool_output_0"
+  },
+  {
+   "nodo": "/encoders.3/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/encoders.3/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/bottleneck/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/pool_3/MaxPool_output_0"
+  },
+  {
+   "nodo": "/bottleneck/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/bottleneck/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/subidas.0/ConvTranspose",
+   "op": "ConvTranspose",
+   "tensor_entrada": "/bottleneck/red/red.5/Relu_output_0"
+  },
+  {
+   "nodo": "/decoders.0/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/Concat_output_0"
+  },
+  {
+   "nodo": "/decoders.0/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/decoders.0/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/subidas.1/ConvTranspose",
+   "op": "ConvTranspose",
+   "tensor_entrada": "/decoders.0/red/red.5/Relu_output_0"
+  },
+  {
+   "nodo": "/decoders.1/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/Concat_1_output_0"
+  },
+  {
+   "nodo": "/decoders.1/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/decoders.1/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/subidas.2/ConvTranspose",
+   "op": "ConvTranspose",
+   "tensor_entrada": "/decoders.1/red/red.5/Relu_output_0"
+  },
+  {
+   "nodo": "/decoders.2/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/Concat_2_output_0"
+  },
+  {
+   "nodo": "/decoders.2/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/decoders.2/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/subidas.3/ConvTranspose",
+   "op": "ConvTranspose",
+   "tensor_entrada": "/decoders.2/red/red.5/Relu_output_0"
+  },
+  {
+   "nodo": "/decoders.3/red/red.0/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/Concat_3_output_0"
+  },
+  {
+   "nodo": "/decoders.3/red/red.3/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/decoders.3/red/red.2/Relu_output_0"
+  },
+  {
+   "nodo": "/cabeza/Conv",
+   "op": "Conv",
+   "tensor_entrada": "/decoders.3/red/red.5/Relu_output_0"
+  }
+ ],
+ "umbrales": {
+  "/Concat_1_output_0": {
+   "minmax": 41.84413528442383,
+   "percentil": 4.781019363552332,
+   "entropia": 5.169221790507436,
+   "kl": 0.00034144303281318064
+  },
+  "/Concat_2_output_0": {
+   "minmax": 98.9212875366211,
+   "percentil": 13.476093370467424,
+   "entropia": 12.316859532147646,
+   "kl": 0.0007694790458090102
+  },
+  "/Concat_3_output_0": {
+   "minmax": 296.40899658203125,
+   "percentil": 70.62870621681213,
+   "entropia": 35.45908406376839,
+   "kl": 0.0026260515342027375
+  },
+  "/Concat_output_0": {
+   "minmax": 1178.7261962890625,
+   "percentil": 64.4615888595581,
+   "entropia": 79.4258862733841,
+   "kl": 0.00023245520554072258
+  },
+  "/bottleneck/red/red.2/Relu_output_0": {
+   "minmax": 50.446372985839844,
+   "percentil": 21.553015802055597,
+   "entropia": 6.281164605170488,
+   "kl": 0.0084370445561788
+  },
+  "/bottleneck/red/red.5/Relu_output_0": {
+   "minmax": 64.78723907470703,
+   "percentil": 28.724029824137688,
+   "entropia": 8.066770490258932,
+   "kl": 0.010999181741341279
+  },
+  "/decoders.0/red/red.2/Relu_output_0": {
+   "minmax": 110.04762268066406,
+   "percentil": 41.37532688677311,
+   "entropia": 13.702218644320965,
+   "kl": 0.006243422771222891
+  },
+  "/decoders.0/red/red.5/Relu_output_0": {
+   "minmax": 69.9740982055664,
+   "percentil": 6.765073947608471,
+   "entropia": 4.578383378684521,
+   "kl": 0.0005858252047003133
+  },
+  "/decoders.1/red/red.2/Relu_output_0": {
+   "minmax": 59.41823959350586,
+   "percentil": 7.456292761489749,
+   "entropia": 7.253203075379133,
+   "kl": 0.0004506155562711231
+  },
+  "/decoders.1/red/red.5/Relu_output_0": {
+   "minmax": 67.34867095947266,
+   "percentil": 19.796826131641865,
+   "entropia": 8.385698776692152,
+   "kl": 0.0029732813296537036
+  },
+  "/decoders.2/red/red.2/Relu_output_0": {
+   "minmax": 86.40658569335938,
+   "percentil": 24.217470794916153,
+   "entropia": 10.589869633316994,
+   "kl": 0.002154247298370095
+  },
+  "/decoders.2/red/red.5/Relu_output_0": {
+   "minmax": 89.71841430664062,
+   "percentil": 44.508744597435,
+   "entropia": 11.170993968844414,
+   "kl": 0.007803881599715954
+  },
+  "/decoders.3/red/red.2/Relu_output_0": {
+   "minmax": 118.51068115234375,
+   "percentil": 48.66576310992241,
+   "entropia": 14.755968600511551,
+   "kl": 0.006601720836894785
+  },
+  "/decoders.3/red/red.5/Relu_output_0": {
+   "minmax": 117.8551025390625,
+   "percentil": 44.598488509655,
+   "entropia": 8.344233334064484,
+   "kl": 0.006481654589983416
+  },
+  "/encoders.0/red/red.2/Relu_output_0": {
+   "minmax": 7.136574745178223,
+   "percentil": 4.258249188773334,
+   "entropia": 1.7806590306572616,
+   "kl": 0.6311086924495233
+  },
+  "/encoders.1/red/red.2/Relu_output_0": {
+   "minmax": 7.473966598510742,
+   "percentil": 3.9924411419779062,
+   "entropia": 1.397719339467585,
+   "kl": 0.6044341006647276
+  },
+  "/encoders.2/red/red.2/Relu_output_0": {
+   "minmax": 7.61461877822876,
+   "percentil": 3.9820589411538094,
+   "entropia": 0.948109271703288,
+   "kl": 0.42135351415484096
+  },
+  "/encoders.3/red/red.2/Relu_output_0": {
+   "minmax": 14.864692687988281,
+   "percentil": 4.187952969223261,
+   "entropia": 1.8508284352719784,
+   "kl": 0.05552761997179735
+  },
+  "/pool/MaxPool_output_0": {
+   "minmax": 7.827165126800537,
+   "percentil": 4.949306073831394,
+   "entropia": 2.931365064578131,
+   "kl": 0.5493441578110112
+  },
+  "/pool_1/MaxPool_output_0": {
+   "minmax": 8.63498306274414,
+   "percentil": 4.945720279589295,
+   "entropia": 2.6942159067839384,
+   "kl": 0.45527053872968576
+  },
+  "/pool_2/MaxPool_output_0": {
+   "minmax": 9.083216667175293,
+   "percentil": 4.812153361272067,
+   "entropia": 2.266369002405554,
+   "kl": 0.42074727307177134
+  },
+  "/pool_3/MaxPool_output_0": {
+   "minmax": 37.8006477355957,
+   "percentil": 11.99727589264512,
+   "entropia": 4.7066236194223166,
+   "kl": 0.0029388087369303056
+  },
+  "entrada": {
+   "minmax": 3.068449020385742,
+   "percentil": 2.3732535392045975,
+   "entropia": 2.788273255340755,
+   "kl": 0.0003963298151161766
+  }
+ }
+}

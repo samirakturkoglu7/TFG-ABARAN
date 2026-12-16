@@ -2099,6 +2099,663 @@
         "particion": "val"
       },
       "version_script": "EXP-P4-paso4a-v1"
+    },
+    "unet4_no_s3_qdq-minmax": {
+      "modelo": "unet4_no_s3",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "minmax",
+      "onnx": {
+        "archivo": "unet4_no_s3.onnx",
+        "sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet4_no_s3_qdq-minmax.onnx",
+        "sha256": "71e225e35c6eef2688f392e83d449732d96d55052de531a87df7541dd15cbf51",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet4_no_s3_qdq-minmax.engine",
+        "sha256": "c092d86dcfe9b6af7e85c4ba317b1750b77dc22a1235f73acdb3e49ab157312f",
+        "mb": 0.6381
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet4_no_s3_qdq_umbrales.json",
+        "umbrales_sha256": "1f9542d2c87ffad43a58952d9555c73922744aa6e216d52ce753663c4e12b346",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "fa65520016cd6a22b1e970b55181c5cbbde4c08b6f364baed2e83b7a52e84344",
+        "sha256_despues": "13ba17424efaca956808095d130747ab591bfc05bafee7c9c0ea1f9b5273ff8b"
+      },
+      "t_build_s": 20.63,
+      "fecha": "2026-12-16T11:06:04+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.468,
+      "temp_fin_c": 40.875,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "comprobacion": {
+        "n_capas_engine": 119,
+        "dif_max_ort_b32": 3.986407518386841,
+        "dif_max_ort_b1": 3.694157838821411,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 5.042920112609863,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet16_resp_a0.3_s1_qdq-minmax": {
+      "modelo": "unet16_resp_a0.3_s1",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "minmax",
+      "onnx": {
+        "archivo": "unet16_resp_a0.3_s1.onnx",
+        "sha256": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet16_resp_a0.3_s1_qdq-minmax.onnx",
+        "sha256": "493c8f65cc83c9644697931de7328e3ce937ef7a125cdba9c244ebb2baad991b",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet16_resp_a0.3_s1_qdq-minmax.engine",
+        "sha256": "9558c13447fb561e79b5e0ad0e3e6b7a738c49176e67cd378dc90aa5a4523849",
+        "mb": 1.611
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet16_resp_a0.3_s1_qdq_umbrales.json",
+        "umbrales_sha256": "e1f3248463051b3307886ad8f78b75cbb3ce80009843dcaf60f123dc429f0f72",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "13ba17424efaca956808095d130747ab591bfc05bafee7c9c0ea1f9b5273ff8b",
+        "sha256_despues": "2ead1a9d425d423d4e1a69e8d9d21a8df8ecff7d21e1d3964c4c02b086336a34"
+      },
+      "t_build_s": 12.55,
+      "fecha": "2026-12-16T11:22:44+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 39.75,
+      "temp_fin_c": 40.562,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "comprobacion": {
+        "n_capas_engine": 119,
+        "dif_max_ort_b32": 3.9066710472106934,
+        "dif_max_ort_b1": 2.61566162109375,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 3.9040446281433105,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet16_resp_a0.3_s1_qdq-percentil": {
+      "modelo": "unet16_resp_a0.3_s1",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "percentil",
+      "onnx": {
+        "archivo": "unet16_resp_a0.3_s1.onnx",
+        "sha256": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet16_resp_a0.3_s1_qdq-percentil.onnx",
+        "sha256": "2b8fb7c564fa583a2661989020d0141cca48d56858dd0039e4b6d653491567cc",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet16_resp_a0.3_s1_qdq-percentil.engine",
+        "sha256": "5f653295a98a787f871f9e863083a9a9c95fa3105d9a2f6d6e95270531f05f47",
+        "mb": 1.611
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet16_resp_a0.3_s1_qdq_umbrales.json",
+        "umbrales_sha256": "e1f3248463051b3307886ad8f78b75cbb3ce80009843dcaf60f123dc429f0f72",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "2ead1a9d425d423d4e1a69e8d9d21a8df8ecff7d21e1d3964c4c02b086336a34",
+        "sha256_despues": "c36a4ab55b678cc2674e8199a83e170333e0236513c6d8c4b0f7665765662f58"
+      },
+      "t_build_s": 1.11,
+      "fecha": "2026-12-16T11:22:49+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.937,
+      "temp_fin_c": 40.593,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "comprobacion": {
+        "n_capas_engine": 119,
+        "dif_max_ort_b32": 1.0752774477005005,
+        "dif_max_ort_b1": 0.8491058945655823,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.8867664337158203,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet16_resp_a0.3_s1_qdq-entropia": {
+      "modelo": "unet16_resp_a0.3_s1",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "entropia",
+      "onnx": {
+        "archivo": "unet16_resp_a0.3_s1.onnx",
+        "sha256": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet16_resp_a0.3_s1_qdq-entropia.onnx",
+        "sha256": "c5519fb6f0eb7a50f019f33cd5673f51d71ea7e1dca3df554e0aa7b7145b10d7",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet16_resp_a0.3_s1_qdq-entropia.engine",
+        "sha256": "ed0677016a67f3e12ba5a63e27e41c143c39500671add441edbe57a8f8e5375a",
+        "mb": 1.611
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet16_resp_a0.3_s1_qdq_umbrales.json",
+        "umbrales_sha256": "e1f3248463051b3307886ad8f78b75cbb3ce80009843dcaf60f123dc429f0f72",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "c36a4ab55b678cc2674e8199a83e170333e0236513c6d8c4b0f7665765662f58",
+        "sha256_despues": "251ddbf7155e2d9d91589ce7f57f1e6d1481788a2a864acdd3f15427d127ffa0"
+      },
+      "t_build_s": 1.08,
+      "fecha": "2026-12-16T11:22:54+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.937,
+      "temp_fin_c": 40.937,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "comprobacion": {
+        "n_capas_engine": 119,
+        "dif_max_ort_b32": 0.3527599573135376,
+        "dif_max_ort_b1": 0.30718815326690674,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.5711967945098877,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet4_no_s3_qdq-percentil": {
+      "modelo": "unet4_no_s3",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "percentil",
+      "onnx": {
+        "archivo": "unet4_no_s3.onnx",
+        "sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet4_no_s3_qdq-percentil.onnx",
+        "sha256": "32d8709ad79adaf0fe74b32e8ee5990b4e1e43ea22f27efe351f06d2c9429690",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet4_no_s3_qdq-percentil.engine",
+        "sha256": "f93e132339389cf3177f536eb8bd5f0299c28183855c920713f74470995d03ee",
+        "mb": 0.6381
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet4_no_s3_qdq_umbrales.json",
+        "umbrales_sha256": "b85c6ddae7cdf32e5a8a3d7ee59530cce862a0d408732824ca94ba5083989b0f",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "251ddbf7155e2d9d91589ce7f57f1e6d1481788a2a864acdd3f15427d127ffa0",
+        "sha256_despues": "527b8e0798cf1a64f07d53b8f46e5d3049ba7857f33c55419d49cb89e3d76710"
+      },
+      "t_build_s": 1.06,
+      "fecha": "2026-12-16T11:24:41+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.343,
+      "temp_fin_c": 40.187,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "comprobacion": {
+        "n_capas_engine": 119,
+        "dif_max_ort_b32": 2.096038341522217,
+        "dif_max_ort_b1": 2.0435450077056885,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 3.474503993988037,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet4_no_s3_qdq-entropia": {
+      "modelo": "unet4_no_s3",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "entropia",
+      "onnx": {
+        "archivo": "unet4_no_s3.onnx",
+        "sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet4_no_s3_qdq-entropia.onnx",
+        "sha256": "7f1632b0885802482b238d4801bee876eac3e3bf37773b551d6e6506aaf2b1c7",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet4_no_s3_qdq-entropia.engine",
+        "sha256": "9fd5f1bcfe72a67eca4d3c13092e77f8a10fa09d1829d8d3dfdccd6cc55bd4f5",
+        "mb": 0.6381
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet4_no_s3_qdq_umbrales.json",
+        "umbrales_sha256": "b85c6ddae7cdf32e5a8a3d7ee59530cce862a0d408732824ca94ba5083989b0f",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "527b8e0798cf1a64f07d53b8f46e5d3049ba7857f33c55419d49cb89e3d76710",
+        "sha256_despues": "2d1d72ad5a1748bc2275f02551542fffe3515ce9a66b4841fda0c26153d2423c"
+      },
+      "t_build_s": 1.06,
+      "fecha": "2026-12-16T11:24:44+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.5,
+      "temp_fin_c": 40.093,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "comprobacion": {
+        "n_capas_engine": 119,
+        "dif_max_ort_b32": 0.32778307795524597,
+        "dif_max_ort_b1": 0.3254908323287964,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 3.0534656047821045,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet64_no_s2_qdq-minmax": {
+      "modelo": "unet64_no_s2",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "minmax",
+      "onnx": {
+        "archivo": "unet64_no_s2.onnx",
+        "sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet64_no_s2_qdq-minmax.onnx",
+        "sha256": "6c8d434752cfc8495ad3602f52f4b060e4894a8291091bce4fee5cb8c9331ea1",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet64_no_s2_qdq-minmax.engine",
+        "sha256": "44f9e78ef8768a322fe6a502b579bf527976e1a9708b4c69abaf01049bfedcae",
+        "mb": 16.9555
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet64_no_s2_qdq_umbrales.json",
+        "umbrales_sha256": "50da8e0179f3479dd55311fb5a798f671e23ea13974ca35d639246b9bda66ef3",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "2d1d72ad5a1748bc2275f02551542fffe3515ce9a66b4841fda0c26153d2423c",
+        "sha256_despues": "bce66861c8c95ab4539909357efdee721a344c63756ca49d0e929f46f171156d"
+      },
+      "t_build_s": 11.84,
+      "fecha": "2026-12-16T11:28:30+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.562,
+      "temp_fin_c": 41.375,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "comprobacion": {
+        "n_capas_engine": 115,
+        "dif_max_ort_b32": 1.004528522491455,
+        "dif_max_ort_b1": 0.6328470706939697,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.573137044906616,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet64_no_s2_qdq-percentil": {
+      "modelo": "unet64_no_s2",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "percentil",
+      "onnx": {
+        "archivo": "unet64_no_s2.onnx",
+        "sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet64_no_s2_qdq-percentil.onnx",
+        "sha256": "0fb21a256a899f180b4deb757c1ad53fd0945f64764920d55fe5f85c5d98cf3c",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet64_no_s2_qdq-percentil.engine",
+        "sha256": "662ade48aff7164b0f1fe48348f55ad1cfa1080cbfc25eb6c05108c4acb16364",
+        "mb": 16.9555
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet64_no_s2_qdq_umbrales.json",
+        "umbrales_sha256": "50da8e0179f3479dd55311fb5a798f671e23ea13974ca35d639246b9bda66ef3",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "bce66861c8c95ab4539909357efdee721a344c63756ca49d0e929f46f171156d",
+        "sha256_despues": "dc2e11700bc39d3724ddc763c354db5173b23269b08b62f38f8acdc426c277c4"
+      },
+      "t_build_s": 1.21,
+      "fecha": "2026-12-16T11:28:50+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 42.687,
+      "temp_fin_c": 42.281,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 8
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 8
+      },
+      "comprobacion": {
+        "n_capas_engine": 115,
+        "dif_max_ort_b32": 0.3122673034667969,
+        "dif_max_ort_b1": 0.25178462266921997,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.7386295795440674,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet64_no_s2_qdq-entropia": {
+      "modelo": "unet64_no_s2",
+      "precision": "int8",
+      "metodo": "explicita",
+      "calibrador": "entropia",
+      "onnx": {
+        "archivo": "unet64_no_s2.onnx",
+        "sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet64_no_s2_qdq-entropia.onnx",
+        "sha256": "47c2af61b9330d6fa5ebda7fd4126440072cd9a4fadad62e7953fd1fcc7a91be",
+        "n_convs_qdq": 23
+      },
+      "engine": {
+        "archivo": "unet64_no_s2_qdq-entropia.engine",
+        "sha256": "bccf0f9a193f2334eda27e1e9ba82decb4ad3f5f1e4f8ad73b83a0fe5c62a338",
+        "mb": 16.9555
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibracion": {
+        "umbrales": "unet64_no_s2_qdq_umbrales.json",
+        "umbrales_sha256": "50da8e0179f3479dd55311fb5a798f671e23ea13974ca35d639246b9bda66ef3",
+        "n_muestras": 1000,
+        "indices": "calib_indices.json",
+        "indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+        "particion": "train",
+        "motor": "onnxruntime-cpu"
+      },
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "dc2e11700bc39d3724ddc763c354db5173b23269b08b62f38f8acdc426c277c4",
+        "sha256_despues": "2bbf81d44c427cc899de6dd81ed4572e00acf85b0cfc49e5d0fbe2965e682d66"
+      },
+      "t_build_s": 1.2,
+      "fecha": "2026-12-16T11:29:11+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 43.718,
+      "temp_fin_c": 43.0,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 20
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 20
+      },
+      "comprobacion": {
+        "n_capas_engine": 115,
+        "dif_max_ort_b32": 0.07197427749633789,
+        "dif_max_ort_b1": 0.0658411979675293,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6144158840179443,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-paso4b-v1"
     }
   },
   "controles": {
@@ -2233,7 +2890,7 @@
     }
   },
   "version_script": "EXP-P4-paso3-v2",
-  "actualizado": "2026-12-15T13:57:06+0100",
+  "actualizado": "2026-12-16T11:29:11+0100",
   "tensorrt": "10.3.0",
   "torch": "2.5.0a0+872d972e41.nv24.08",
   "gpu": "Orin",
@@ -2246,6 +2903,6 @@
   "timing_cache": {
     "archivo": "timing_cache_trt10.3.0.bin",
     "versionado": false,
-    "sha256": "fa65520016cd6a22b1e970b55181c5cbbde4c08b6f364baed2e83b7a52e84344"
+    "sha256": "2bbf81d44c427cc899de6dd81ed4572e00acf85b0cfc49e5d0fbe2965e682d66"
   }
 }
