@@ -1,0 +1,56 @@
+{
+  "modelos": {
+    "unet16_resp_a0.3_s2": {
+      "archivo": "unet16_resp_a0.3_s2.onnx",
+      "run": "unet16_resp_a0.3_s2",
+      "pth": "unet16_resp_a0.3_s2.pth",
+      "pth_sha256": "b14fe08cc8dece3d789fb197bbf6c948d49674bd798773bab59c6afa06de4d70",
+      "sha256": "89916a17cb72bfe8121391d9aaa6c394fe8e2ab3b2e8c553ef3cfddc7ffaaf42",
+      "opset": 17,
+      "estado": "OK",
+      "dif_max": 2.779066562652588e-06,
+      "err_torch_vs_fp64": 3.5096836203951653e-06,
+      "err_ort_vs_fp64": 6.072683345736962e-06
+    },
+    "unet16_resp_a0.3_s3": {
+      "archivo": "unet16_resp_a0.3_s3.onnx",
+      "run": "unet16_resp_a0.3_s3",
+      "pth": "unet16_resp_a0.3_s3.pth",
+      "pth_sha256": "9baef28a0c83f26896eea2347fa3f8ddec728bf68b4f385c0038d416bb541dd0",
+      "sha256": "1ddaef4b2515f34ba6d2eb2a0c0e45c1a23a9353695ad4c74b332ab07020cca6",
+      "opset": 17,
+      "estado": "OK",
+      "dif_max": 3.427267074584961e-06,
+      "err_torch_vs_fp64": 2.6208252872361726e-06,
+      "err_ort_vs_fp64": 4.453772847051729e-06
+    },
+    "unet4_no_s1": {
+      "archivo": "unet4_no_s1.onnx",
+      "run": "unet4_no_s1",
+      "pth": "unet4_no_s1.pth",
+      "pth_sha256": "7ed4ba2abe86e7c345ad3a5f75b579437ee9bf61304ead446115dfc8c7994cf0",
+      "sha256": "88d8fe7cd73e7c5afc610ae5756d82aaffeb886f3ab00b4545387d0327d12a1c",
+      "opset": 17,
+      "estado": "OK",
+      "dif_max": 2.586841583251953e-05,
+      "err_torch_vs_fp64": 3.2743545519353656e-05,
+      "err_ort_vs_fp64": 6.875129686834125e-06
+    },
+    "unet4_no_s2": {
+      "archivo": "unet4_no_s2.onnx",
+      "run": "unet4_no_s2",
+      "pth": "unet4_no_s2.pth",
+      "pth_sha256": "ac0fb2dd75dddbef8802de6194d817a5b1d80a7e2bed7ed64aded6544101a86e",
+      "sha256": "df15cd4e0fb207f3ae3b34c21ea22253da30c6c1f8f095f67c396604ab15bd09",
+      "opset": 17,
+      "estado": "OK",
+      "dif_max": 3.129243850708008e-06,
+      "err_torch_vs_fp64": 2.251444181089468e-06,
+      "err_ort_vs_fp64": 2.4248408474480954e-06
+    }
+  },
+  "version": "EXP-P4-paso4c-v1",
+  "fecha": "2026-12-16T13:54:44+0100",
+  "decision": "D85",
+  "comprobacion": "160 ejemplos de validaci\u00f3n (32 por tramo), lotes 1/7/32, criterio de P3 (D68)"
+}

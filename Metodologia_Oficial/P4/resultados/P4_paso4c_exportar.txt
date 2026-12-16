@@ -1,0 +1,8 @@
+[0;93m2026-12-16 13:54:34.927128273 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[EXP-P4-paso4c-v1] exportar | torch 2.5.0a0+872d972e41.nv24.08 | onnx 1.23.2 | ort 1.23.2 | opset 17 | comprobación con 160 ejemplos de VALIDACIÓN
+  unet16_resp_a0.3_s2.onnx       4187 KB | dif b1/b7/b32 9.54e-07 1.04e-06 2.78e-06 | OK
+  unet16_resp_a0.3_s3.onnx       4187 KB | dif b1/b7/b32 8.94e-07 1.09e-06 3.43e-06 | OK
+  unet4_no_s1.onnx                272 KB | dif b1/b7/b32 4.29e-06 4.77e-06 2.59e-05 | OK
+  unet4_no_s2.onnx                272 KB | dif b1/b7/b32 2.21e-06 3.04e-06 3.13e-06 | OK
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/onnx_semillas/semillas_onnx.json
+[EXP-P4-paso4c-v1] exportar OK
