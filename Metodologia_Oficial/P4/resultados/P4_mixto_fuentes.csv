@@ -1,0 +1,4 @@
+run,L_ort_val_propio_db,L_ort_val_trt_db,L_trt_0-4,L_trt_4-8,L_trt_8-12,L_trt_12-16,L_trt_16-20,tensores_sin_cache,fuente_elegida,n,version
+unet16_resp_a0.3_s1,+2.0515,+3.6882,+1.2357,+1.8862,+3.1417,+4.9442,+7.0745,0,propio,5000,EXP-P4-mixto-v1
+unet4_no_s3,+2.8008,+2.4074,+0.6815,+1.0666,+1.8585,+3.2076,+5.0998,0,trt,5000,EXP-P4-mixto-v1
+unet64_no_s2,+0.7406,+0.2273,+0.0245,+0.0407,+0.0765,+0.1665,+0.7997,0,trt,5000,EXP-P4-mixto-v1

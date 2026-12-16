@@ -1,0 +1,50 @@
+{
+ "version_script": "EXP-P4-mixto-v1",
+ "fecha": "2026-12-16T13:01:03+0100",
+ "run": "unet4_no_s3",
+ "regla": "D96",
+ "objetivo_db": 0.25,
+ "fuente_umbrales": "trt",
+ "L_ort_val_todas_db": {
+  "propio": 2.8008,
+  "trt": 2.407390471146679
+ },
+ "k_excluidas": 5,
+ "excluidas_fp16": [
+  "/decoders.3/red/red.0/Conv",
+  "/cabeza/Conv",
+  "/encoders.0/red/red.3/Conv",
+  "/decoders.3/red/red.3/Conv",
+  "/subidas.3/ConvTranspose"
+ ],
+ "n_convs_int8": 18,
+ "L_ort_val_final_db": 0.14585402132866054,
+ "onnx_sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444",
+ "onnx_qdq_sha256": "757946c15c6d883a14b2f8c1dbe20460e4d65cbbfedc828585ca95afea9cf201",
+ "umbrales_usados": {
+  "entrada": 2.66017154045403,
+  "/encoders.0/red/red.2/Relu_output_0": 5.721003543585539,
+  "/pool/MaxPool_output_0": 3.71362679079175,
+  "/encoders.1/red/red.2/Relu_output_0": 6.057661432772875,
+  "/pool_1/MaxPool_output_0": 6.093980338424444,
+  "/encoders.2/red/red.2/Relu_output_0": 7.248486842960119,
+  "/pool_2/MaxPool_output_0": 7.277771048247814,
+  "/encoders.3/red/red.2/Relu_output_0": 8.072868660092354,
+  "/pool_3/MaxPool_output_0": 11.625751435756683,
+  "/bottleneck/red/red.2/Relu_output_0": 22.874661698937416,
+  "/bottleneck/red/red.5/Relu_output_0": 6.166487097740173,
+  "/Concat_output_0": 18.001711651682854,
+  "/decoders.0/red/red.2/Relu_output_0": 16.16347523033619,
+  "/decoders.0/red/red.5/Relu_output_0": 25.410162821412086,
+  "/Concat_1_output_0": 15.354980036616325,
+  "/decoders.1/red/red.2/Relu_output_0": 23.474225014448166,
+  "/decoders.1/red/red.5/Relu_output_0": 31.257783874869347,
+  "/Concat_2_output_0": 21.6806503534317,
+  "/decoders.2/red/red.2/Relu_output_0": 10.421621173620224,
+  "/decoders.2/red/red.5/Relu_output_0": 7.043804455548525,
+  "/Concat_3_output_0": 8.672151893377304,
+  "/decoders.3/red/red.2/Relu_output_0": 6.5647389478981495,
+  "/decoders.3/red/red.5/Relu_output_0": 4.448773559182882
+ },
+ "pesos": "por canal de salida, max|w|/127 (Conv eje 0, ConvTranspose eje 1)"
+}

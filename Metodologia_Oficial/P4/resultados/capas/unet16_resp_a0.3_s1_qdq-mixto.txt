@@ -1,0 +1,123 @@
+# unet16_resp_a0.3_s1_qdq-mixto | 121 capas | EXP-P4-paso5-v1
+   # tipo                   entrada      salida       nombre | táctica
+   0 NoOp                   fp32         fp32         Reformatting CopyNode for Network Input entrada | 
+   1 Reformat               fp32         int8         mixto_QuantizeLinear_0 | 
+   2 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor | 
+   3 NoOp                   int8         int8         shuffle_between_d_a0_dq_and_onnx::Conv_188 + mixto_QuantizeLinear_1 + ONNXTRT_unsqueezeTensor_41 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu) | 
+   4 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to onnx::Conv_188 + mixto_QuantizeLinear_1 + ONNXTRT_unsqueezeTensor_41 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu) | 
+   5 CaskConvolution        int8         int8         onnx::Conv_188 + mixto_QuantizeLinear_1 + ONNXTRT_unsqueezeTensor_41 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu) | ampere_int8x4_icudnn_int8x4_128x32_relu_medium_c32_nn_v1
+   6 NoOp                   int8         int8         shuffle_after_/encoders.0/red/red.2/Relu_output_0 | 
+   7 NoOp                   int8         int8         shuffle_between_/encoders.0/red/red.2/Relu_output_0_and_onnx::Conv_191 + mixto_QuantizeLinear_2 + ONNXTRT_unsqueezeTensor_61 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu) | 
+   8 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to onnx::Conv_191 + mixto_QuantizeLinear_2 + ONNXTRT_unsqueezeTensor_61 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu) | 
+   9 CaskConvolution        int8         fp32         onnx::Conv_191 + mixto_QuantizeLinear_2 + ONNXTRT_unsqueezeTensor_61 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu) | ampere_fp32_icudnn_int8x4_128x32_relu_small_nn_v1
+  10 NoOp                   fp32         fp32         shuffle_after_/encoders.0/red/red.3/Conv_output_0 | 
+  11 NoOp                   fp32         fp32         ONNXTRT_squeezeTensor_68 | 
+  12 Reformat               fp32         fp16         ONNXTRT_squeezeTensor_68_copy_output | 
+  13 Reformat               fp16         int8         mixto_QuantizeLinear_45 | 
+  14 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor_78 | 
+  15 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to /pool/MaxPool | 
+  16 CaskPooling            int8         int8         /pool/MaxPool | sm50_xmma_pooling_CHWPacked_NCxHW4_kMAX
+  17 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to shuffle_between_/pool/MaxPool_output_0_and_onnx::Conv_194 + mixto_QuantizeLinear_3 + ONNXTRT_unsqueezeTensor_99 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu) | 
+  18 NoOp                   int8         int8         shuffle_between_/pool/MaxPool_output_0_and_onnx::Conv_194 + mixto_QuantizeLinear_3 + ONNXTRT_unsqueezeTensor_99 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu) | 
+  19 CaskConvolution        int8         fp16         onnx::Conv_194 + mixto_QuantizeLinear_3 + ONNXTRT_unsqueezeTensor_99 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_indexed_i8f16_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x32x64_stage4_warpsize4x1x1_g1_tensor16x8x32
+  20 Reformat               fp16         fp16         Reformatting CopyNode for Input Tensor 0 to shuffle_after_/encoders.1/red/red.0/Conv_output_0 | 
+  21 NoOp                   fp16         fp16         shuffle_after_/encoders.1/red/red.0/Conv_output_0 | 
+  22 NoOp                   fp16         fp16         shuffle_between_/encoders.1/red/red.0/Conv_output_0_and_/encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu) | 
+  23 CaskConvolution        fp16         fp16         /encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc8
+  24 Reformat               fp16         fp16         Reformatting CopyNode for Input Tensor 0 to shuffle_after_/encoders.1/red/red.3/Conv_output_0 | 
+  25 NoOp                   fp16         fp16         shuffle_after_/encoders.1/red/red.3/Conv_output_0 | 
+  26 NoOp                   fp16         fp16         ONNXTRT_squeezeTensor_123 | 
+  27 Reformat               fp16         int8         mixto_QuantizeLinear_52 | 
+  28 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor_133 | 
+  29 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to /pool_1/MaxPool | 
+  30 CaskPooling            int8         int8         /pool_1/MaxPool | sm50_xmma_pooling_CHWPacked_NCxHW4_kMAX
+  31 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to shuffle_between_/pool_1/MaxPool_output_0_and_onnx::Conv_200 + mixto_QuantizeLinear_4 + ONNXTRT_unsqueezeTensor_154 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu) | 
+  32 NoOp                   int8         int8         shuffle_between_/pool_1/MaxPool_output_0_and_onnx::Conv_200 + mixto_QuantizeLinear_4 + ONNXTRT_unsqueezeTensor_154 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu) | 
+  33 CaskConvolution        int8         fp16         onnx::Conv_200 + mixto_QuantizeLinear_4 + ONNXTRT_unsqueezeTensor_154 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu) | sm86_xmma_fprop_implicit_gemm_interleaved_indexed_i8f16_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x64x64_stage2_warpsize4x1x1_g1_tensor16x8x32
+  34 NoOp                   fp16         fp16         shuffle_after_/encoders.2/red/red.0/Conv_output_0 | 
+  35 Reformat               fp16         fp16         Reformatting CopyNode for Input Tensor 0 to shuffle_between_/encoders.2/red/red.0/Conv_output_0_and_/encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu) | 
+  36 NoOp                   fp16         fp16         shuffle_between_/encoders.2/red/red.0/Conv_output_0_and_/encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu) | 
+  37 CaskConvolution        fp16         fp16         /encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize256x64x32_stage3_warpsize4x1x1_g1_tensor16x8x16
+  38 NoOp                   fp16         fp16         shuffle_after_/encoders.2/red/red.3/Conv_output_0 | 
+  39 Reformat               fp16         fp16         Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_178 | 
+  40 NoOp                   fp16         fp16         ONNXTRT_squeezeTensor_178 | 
+  41 Reformat               fp16         int8         mixto_QuantizeLinear_59 | 
+  42 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor_188 | 
+  43 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to /pool_2/MaxPool | 
+  44 CaskPooling            int8         int8         /pool_2/MaxPool | sm50_xmma_pooling_CHWPacked_NCxHW4_kMAX
+  45 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to shuffle_between_/pool_2/MaxPool_output_0_and_onnx::Conv_206 + mixto_QuantizeLinear_5 + ONNXTRT_unsqueezeTensor_209 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu) | 
+  46 NoOp                   int8         int8         shuffle_between_/pool_2/MaxPool_output_0_and_onnx::Conv_206 + mixto_QuantizeLinear_5 + ONNXTRT_unsqueezeTensor_209 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu) | 
+  47 CaskConvolution        int8         int8         onnx::Conv_206 + mixto_QuantizeLinear_5 + ONNXTRT_unsqueezeTensor_209 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32
+  48 NoOp                   int8         int8         shuffle_after_/encoders.3/red/red.2/Relu_output_0 | 
+  49 NoOp                   int8         int8         shuffle_between_/encoders.3/red/red.2/Relu_output_0_and_onnx::Conv_209 + mixto_QuantizeLinear_6 + ONNXTRT_unsqueezeTensor_230 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu) | 
+  50 CaskConvolution        int8         fp16         onnx::Conv_209 + mixto_QuantizeLinear_6 + ONNXTRT_unsqueezeTensor_230 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8f16_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32
+  51 NoOp                   fp16         fp16         shuffle_after_/encoders.3/red/red.3/Conv_output_0 | 
+  52 Reformat               fp16         fp16         Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_237 | 
+  53 NoOp                   fp16         fp16         ONNXTRT_squeezeTensor_237 | 
+  54 Reformat               fp16         int8         mixto_QuantizeLinear_68 | 
+  55 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor_247 | 
+  56 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to /pool_3/MaxPool | 
+  57 CaskPooling            int8         int8         /pool_3/MaxPool | sm50_xmma_pooling_CHWPacked_NCxHW4_kMAX
+  58 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to shuffle_between_/pool_3/MaxPool_output_0_and_onnx::Conv_212 + mixto_QuantizeLinear_7 + ONNXTRT_unsqueezeTensor_268 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu) | 
+  59 NoOp                   int8         int8         shuffle_between_/pool_3/MaxPool_output_0_and_onnx::Conv_212 + mixto_QuantizeLinear_7 + ONNXTRT_unsqueezeTensor_268 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu) | 
+  60 CaskConvolution        int8         int8         onnx::Conv_212 + mixto_QuantizeLinear_7 + ONNXTRT_unsqueezeTensor_268 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32
+  61 NoOp                   int8         int8         shuffle_after_/bottleneck/red/red.2/Relu_output_0 | 
+  62 NoOp                   int8         int8         shuffle_between_/bottleneck/red/red.2/Relu_output_0_and_onnx::Conv_215 + mixto_QuantizeLinear_8 + ONNXTRT_unsqueezeTensor_289 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu) | 
+  63 CaskConvolution        int8         int8         onnx::Conv_215 + mixto_QuantizeLinear_8 + ONNXTRT_unsqueezeTensor_289 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32
+  64 NoOp                   int8         int8         shuffle_after_/bottleneck/red/red.5/Relu_output_0 | 
+  65 CaskDeconvolutionV2    int8         int8         subidas.0.weight + mixto_QuantizeLinear_9 + ONNXTRT_unsqueezeTensor_310 + /subidas.0/ConvTranspose | sm80_xmma_deconv_implicit_gemm_interleaved_indexed_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_n_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32_strided
+  66 Reformat               fp16         int8         mixto_QuantizeLinear_80_clone_1 | 
+  67 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_317 | 
+  68 NoOp                   int8         int8         ONNXTRT_squeezeTensor_317 | 
+  69 Reformat               int8         int8         ONNXTRT_squeezeTensor_317_copy_output | 
+  70 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor_329 | 
+  71 NoOp                   int8         int8         shuffle_between_d_a11_dq_and_onnx::Conv_218 + mixto_QuantizeLinear_10 + ONNXTRT_unsqueezeTensor_331 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu) | 
+  72 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to onnx::Conv_218 + mixto_QuantizeLinear_10 + ONNXTRT_unsqueezeTensor_331 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu) | 
+  73 CaskConvolution        int8         int8         onnx::Conv_218 + mixto_QuantizeLinear_10 + ONNXTRT_unsqueezeTensor_331 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32
+  74 NoOp                   int8         int8         shuffle_after_/decoders.0/red/red.2/Relu_output_0 | 
+  75 NoOp                   int8         int8         shuffle_between_/decoders.0/red/red.2/Relu_output_0_and_onnx::Conv_221 + mixto_QuantizeLinear_11 + ONNXTRT_unsqueezeTensor_352 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu) | 
+  76 CaskConvolution        int8         int8         onnx::Conv_221 + mixto_QuantizeLinear_11 + ONNXTRT_unsqueezeTensor_352 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32
+  77 NoOp                   int8         int8         shuffle_after_/decoders.0/red/red.5/Relu_output_0 | 
+  78 CaskDeconvolutionV2    int8         int8         subidas.1.weight + mixto_QuantizeLinear_12 + ONNXTRT_unsqueezeTensor_373 + /subidas.1/ConvTranspose | sm80_xmma_deconv_implicit_gemm_interleaved_indexed_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_n_32_nchw_vect_c_32_tilesize128x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_strided
+  79 Reformat               fp16         int8         mixto_QuantizeLinear_92_clone_1 | 
+  80 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_380 | 
+  81 NoOp                   int8         int8         ONNXTRT_squeezeTensor_380 | 
+  82 Reformat               int8         int8         ONNXTRT_squeezeTensor_380_copy_output | 
+  83 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor_392 | 
+  84 NoOp                   int8         int8         shuffle_between_d_a14_dq_and_onnx::Conv_224 + mixto_QuantizeLinear_13 + ONNXTRT_unsqueezeTensor_394 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu) | 
+  85 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to onnx::Conv_224 + mixto_QuantizeLinear_13 + ONNXTRT_unsqueezeTensor_394 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu) | 
+  86 CaskConvolution        int8         int8         onnx::Conv_224 + mixto_QuantizeLinear_13 + ONNXTRT_unsqueezeTensor_394 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x64x64_stage4_warpsize4x1x1_g1_tensor16x8x32
+  87 NoOp                   int8         int8         shuffle_after_/decoders.1/red/red.2/Relu_output_0 | 
+  88 NoOp                   int8         int8         shuffle_between_/decoders.1/red/red.2/Relu_output_0_and_onnx::Conv_227 + mixto_QuantizeLinear_14 + ONNXTRT_unsqueezeTensor_415 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu) | 
+  89 CaskConvolution        int8         int8         onnx::Conv_227 + mixto_QuantizeLinear_14 + ONNXTRT_unsqueezeTensor_415 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x64x64_stage4_warpsize4x1x1_g1_tensor16x8x32
+  90 NoOp                   int8         int8         shuffle_after_/decoders.1/red/red.5/Relu_output_0 | 
+  91 CaskDeconvolutionV2    int8         int8         subidas.2.weight + mixto_QuantizeLinear_15 + ONNXTRT_unsqueezeTensor_436 + /subidas.2/ConvTranspose | sm80_xmma_deconv_implicit_gemm_interleaved_indexed_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_n_32_nchw_vect_c_32_tilesize256x32x64_stage4_warpsize4x1x1_g1_tensor16x8x32_strided
+  92 Reformat               fp16         int8         mixto_QuantizeLinear_104_clone_1 | 
+  93 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_443 | 
+  94 NoOp                   int8         int8         ONNXTRT_squeezeTensor_443 | 
+  95 Reformat               int8         int8         ONNXTRT_squeezeTensor_443_copy_output | 
+  96 NoOp                   int8         int8         ONNXTRT_unsqueezeTensor_455 | 
+  97 NoOp                   int8         int8         shuffle_between_d_a17_dq_and_onnx::Conv_230 + mixto_QuantizeLinear_16 + ONNXTRT_unsqueezeTensor_457 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu) | 
+  98 Reformat               int8         int8         Reformatting CopyNode for Input Tensor 0 to onnx::Conv_230 + mixto_QuantizeLinear_16 + ONNXTRT_unsqueezeTensor_457 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu) | 
+  99 CaskConvolution        int8         int8         onnx::Conv_230 + mixto_QuantizeLinear_16 + ONNXTRT_unsqueezeTensor_457 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x32x64_stage4_warpsize4x1x1_g1_tensor16x8x32
+ 100 NoOp                   int8         int8         shuffle_after_/decoders.2/red/red.2/Relu_output_0 | 
+ 101 NoOp                   int8         int8         shuffle_between_/decoders.2/red/red.2/Relu_output_0_and_onnx::Conv_233 + mixto_QuantizeLinear_17 + ONNXTRT_unsqueezeTensor_478 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu) | 
+ 102 CaskConvolution        int8         int8         onnx::Conv_233 + mixto_QuantizeLinear_17 + ONNXTRT_unsqueezeTensor_478 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x32x64_stage4_warpsize4x1x1_g1_tensor16x8x32
+ 103 NoOp                   int8         int8         shuffle_after_/decoders.2/red/red.5/Relu_output_0 | 
+ 104 CaskDeconvolution      int8         fp32         subidas.3.weight + mixto_QuantizeLinear_18 + ONNXTRT_unsqueezeTensor_499 + /subidas.3/ConvTranspose | sm80_xmma_fprop_implicit_gemm_interleaved_i8f32_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_simple_t1r1s1
+ 105 NoOp                   fp32         fp32         ONNXTRT_squeezeTensor_506 | 
+ 106 Reformat               fp32         fp16         /subidas.3/ConvTranspose_output_0 copy | 
+ 107 NoOp                   fp16         fp16         ONNXTRT_unsqueezeTensor_516 | 
+ 108 Reformat               fp16         fp16         Reformatting CopyNode for Input Tensor 0 to shuffle_between_ONNXTRT_unsqueezeTensor_516_output_and_/decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu) | 
+ 109 NoOp                   fp16         fp16         shuffle_between_ONNXTRT_unsqueezeTensor_516_output_and_/decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu) | 
+ 110 CaskConvolution        fp16         fp16         /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu) | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+ 111 NoOp                   fp16         fp16         shuffle_after_/decoders.3/red/red.0/Conv_output_0 | 
+ 112 NoOp                   fp16         fp16         shuffle_between_/decoders.3/red/red.0/Conv_output_0_and_/decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu) | 
+ 113 CaskConvolution        fp16         fp16         /decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu) | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc8
+ 114 NoOp                   fp16         fp16         shuffle_after_/decoders.3/red/red.3/Conv_output_0 | 
+ 115 NoOp                   fp16         fp16         shuffle_between_/decoders.3/red/red.3/Conv_output_0_and_/cabeza/Conv | 
+ 116 CaskConvolution        fp16         fp16         /cabeza/Conv | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x32_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc8
+ 117 NoOp                   fp16         fp16         shuffle_after_/cabeza/Conv_output | 
+ 118 Reformat               fp16         fp32         Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_557 | 
+ 119 NoOp                   fp32         fp32         ONNXTRT_squeezeTensor_557 | 
+ 120 PointWiseV2            fp32/fp32    fp32         PWN(/Sub) | 

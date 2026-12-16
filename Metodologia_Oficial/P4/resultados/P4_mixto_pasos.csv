@@ -1,0 +1,14 @@
+run,fuente,k,excluida,L_capa_sola_db,L_ort_val_db,n,version
+unet16_resp_a0.3_s1,propio,0,,,+2.0515,5000,EXP-P4-mixto-v1
+unet16_resp_a0.3_s1,propio,1,/decoders.3/red/red.3/Conv,+1.3755,+1.0566,5000,EXP-P4-mixto-v1
+unet16_resp_a0.3_s1,propio,2,/decoders.3/red/red.0/Conv,+0.4734,+0.7388,5000,EXP-P4-mixto-v1
+unet16_resp_a0.3_s1,propio,3,/cabeza/Conv,+0.3034,+0.4758,5000,EXP-P4-mixto-v1
+unet16_resp_a0.3_s1,propio,4,/encoders.1/red/red.3/Conv,+0.2290,+0.2989,5000,EXP-P4-mixto-v1
+unet16_resp_a0.3_s1,propio,5,/encoders.2/red/red.3/Conv,+0.1005,+0.2083,5000,EXP-P4-mixto-v1
+unet4_no_s3,trt,0,,,+2.4074,5000,EXP-P4-mixto-v1
+unet4_no_s3,trt,1,/decoders.3/red/red.0/Conv,+1.4120,+1.4544,5000,EXP-P4-mixto-v1
+unet4_no_s3,trt,2,/cabeza/Conv,+1.1065,+1.3729,5000,EXP-P4-mixto-v1
+unet4_no_s3,trt,3,/encoders.0/red/red.3/Conv,+0.8315,+1.3629,5000,EXP-P4-mixto-v1
+unet4_no_s3,trt,4,/decoders.3/red/red.3/Conv,+0.4727,+0.2582,5000,EXP-P4-mixto-v1
+unet4_no_s3,trt,5,/subidas.3/ConvTranspose,+0.0719,+0.1459,5000,EXP-P4-mixto-v1
+unet64_no_s2,trt,0,,,+0.2273,5000,EXP-P4-mixto-v1

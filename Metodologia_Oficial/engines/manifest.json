@@ -2756,6 +2756,234 @@
         "referencia": "onnxruntime_qdq"
       },
       "version_script": "EXP-P4-paso4b-v1"
+    },
+    "unet16_resp_a0.3_s1_qdq-mixto": {
+      "modelo": "unet16_resp_a0.3_s1",
+      "precision": "int8",
+      "metodo": "mixta",
+      "calibrador": "entropia",
+      "onnx": {
+        "archivo": "unet16_resp_a0.3_s1.onnx",
+        "sha256": "43b1bdb7c3a1f7ef10271e0cb6f960a1cff020d41be0be5078c8a4f602621dec"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet16_resp_a0.3_s1_qdq-mixto.onnx",
+        "sha256": "56db36163e9e790f8398b4caf524e5309723b20533a4651379b7c8f0955c8ebc",
+        "n_convs_qdq": 18
+      },
+      "mixto": {
+        "regla": "D96",
+        "excluidas_fp16": [
+          "/decoders.3/red/red.3/Conv",
+          "/decoders.3/red/red.0/Conv",
+          "/cabeza/Conv",
+          "/encoders.1/red/red.3/Conv",
+          "/encoders.2/red/red.3/Conv"
+        ],
+        "fuente_umbrales": "propio",
+        "config": "unet16_resp_a0.3_s1_mixto.json",
+        "config_sha256": "7a9dab59972f0c5384dc2c819e237f070dec9a8e9aac37fb9bff6663d3e0f5b6",
+        "L_ort_val_db": 0.20833416779114078
+      },
+      "engine": {
+        "archivo": "unet16_resp_a0.3_s1_qdq-mixto.engine",
+        "sha256": "75e901ea5647c2291fb3b8a5b1a355c05dc3acf2da7c61f50c0d3803a258ac62",
+        "mb": 1.6837
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "2bbf81d44c427cc899de6dd81ed4572e00acf85b0cfc49e5d0fbe2965e682d66",
+        "sha256_despues": "760ed620efe1b5a26a73622faf2ffa035ee5a97d51d5e9f1edd74794164360c2"
+      },
+      "t_build_s": 5.99,
+      "fecha": "2026-12-16T13:18:34+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 39.968,
+      "temp_fin_c": 40.062,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 3293
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 3293
+      },
+      "comprobacion": {
+        "n_capas_engine": 121,
+        "dif_max_ort_b32": 0.07277730107307434,
+        "dif_max_ort_b1": 0.055230021476745605,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.5372464656829834,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-mixto-v1"
+    },
+    "unet4_no_s3_qdq-mixto": {
+      "modelo": "unet4_no_s3",
+      "precision": "int8",
+      "metodo": "mixta",
+      "calibrador": "entropia-trt",
+      "onnx": {
+        "archivo": "unet4_no_s3.onnx",
+        "sha256": "6142219d889b63b9dbd8881fd2abbcc8b8051ecebc1c563b9731f80d431a2444"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet4_no_s3_qdq-mixto.onnx",
+        "sha256": "757946c15c6d883a14b2f8c1dbe20460e4d65cbbfedc828585ca95afea9cf201",
+        "n_convs_qdq": 18
+      },
+      "mixto": {
+        "regla": "D96",
+        "excluidas_fp16": [
+          "/decoders.3/red/red.0/Conv",
+          "/cabeza/Conv",
+          "/encoders.0/red/red.3/Conv",
+          "/decoders.3/red/red.3/Conv",
+          "/subidas.3/ConvTranspose"
+        ],
+        "fuente_umbrales": "trt",
+        "config": "unet4_no_s3_mixto.json",
+        "config_sha256": "de110af2be7f69d0bd6544f726eef94ae8e2ef41f48148ba12b3907bff8e1bed",
+        "L_ort_val_db": 0.14585402132866054
+      },
+      "engine": {
+        "archivo": "unet4_no_s3_qdq-mixto.engine",
+        "sha256": "27d3a3be854c236138eb0090930ea5e52f5a7c5bdfc5e9b4f59bd275135bcc4e",
+        "mb": 0.6527
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "760ed620efe1b5a26a73622faf2ffa035ee5a97d51d5e9f1edd74794164360c2",
+        "sha256_despues": "73fafdd77ef9e0fb5270150468131b6d282f24be6ae1dc4037b68e7195b05d24"
+      },
+      "t_build_s": 2.98,
+      "fecha": "2026-12-16T13:18:39+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.843,
+      "temp_fin_c": 40.343,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 3293
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 3293
+      },
+      "comprobacion": {
+        "n_capas_engine": 119,
+        "dif_max_ort_b32": 0.16590344905853271,
+        "dif_max_ort_b1": 0.11960691213607788,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6585164070129395,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-mixto-v1"
+    },
+    "unet64_no_s2_qdq-mixto": {
+      "modelo": "unet64_no_s2",
+      "precision": "int8",
+      "metodo": "mixta",
+      "calibrador": "entropia-trt",
+      "onnx": {
+        "archivo": "unet64_no_s2.onnx",
+        "sha256": "73d09a430f46bc907bcab912465559e26443a1944d5c340623551100385a2706"
+      },
+      "onnx_qdq": {
+        "archivo": "qdq/unet64_no_s2_qdq-mixto.onnx",
+        "sha256": "7fb0679af3ab106d7f168848e4df8bc3c035387842b659653c486c049e8b5814",
+        "n_convs_qdq": 23
+      },
+      "mixto": {
+        "regla": "D96",
+        "excluidas_fp16": [],
+        "fuente_umbrales": "trt",
+        "config": "unet64_no_s2_mixto.json",
+        "config_sha256": "1bb1d71faabc80e5eae976d5496900df790ec7f61d554c475fe6b0d9971177e2",
+        "L_ort_val_db": 0.22727982010774017
+      },
+      "engine": {
+        "archivo": "unet64_no_s2_qdq-mixto.engine",
+        "sha256": "f89aa7dace77b9085713427f696af2508ddcd8c9df00e0a6a8b6a6a01e6090d3",
+        "mb": 16.963
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "tf32": false,
+      "nivel_optimizacion": 3,
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "timing_cache": {
+        "usada": true,
+        "sha256_antes": "73fafdd77ef9e0fb5270150468131b6d282f24be6ae1dc4037b68e7195b05d24",
+        "sha256_despues": "2c32c3a5ecaf3543b4a73a2ae17c95bf513fcbf6ff8313d97ca3d7de33c70465"
+      },
+      "t_build_s": 1.21,
+      "fecha": "2026-12-16T13:19:00+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 40.5,
+      "temp_fin_c": 40.531,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 3293
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 3293
+      },
+      "comprobacion": {
+        "n_capas_engine": 115,
+        "dif_max_ort_b32": 0.18493470549583435,
+        "dif_max_ort_b1": 0.0658336877822876,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6100270748138428,
+        "n_ejemplos": 500,
+        "particion": "val",
+        "referencia": "onnxruntime_qdq"
+      },
+      "version_script": "EXP-P4-mixto-v1"
     }
   },
   "controles": {
@@ -2890,7 +3118,7 @@
     }
   },
   "version_script": "EXP-P4-paso3-v2",
-  "actualizado": "2026-12-16T11:29:11+0100",
+  "actualizado": "2026-12-16T13:19:00+0100",
   "tensorrt": "10.3.0",
   "torch": "2.5.0a0+872d972e41.nv24.08",
   "gpu": "Orin",
@@ -2903,6 +3131,6 @@
   "timing_cache": {
     "archivo": "timing_cache_trt10.3.0.bin",
     "versionado": false,
-    "sha256": "2bbf81d44c427cc899de6dd81ed4572e00acf85b0cfc49e5d0fbe2965e682d66"
+    "sha256": "2c32c3a5ecaf3543b4a73a2ae17c95bf513fcbf6ff8313d97ca3d7de33c70465"
   }
 }

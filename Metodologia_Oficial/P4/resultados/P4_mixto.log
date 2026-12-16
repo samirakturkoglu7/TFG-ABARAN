@@ -1,0 +1,11 @@
+nohup: ignoring input
+[EXP-P4-mixto-v1] simular | regla D96 | objetivo L_val <= 0.25 dB | ONNX Runtime CPU, ORT_DISABLE_ALL
+    validación completa: 5000 ejemplos
+
+=== unet16_resp_a0.3_s1: ya hecho (unet16_resp_a0.3_s1_mixto.json); se salta
+
+=== unet4_no_s3: ya hecho (unet4_no_s3_mixto.json); se salta
+
+=== unet64_no_s2: ya hecho (unet64_no_s2_mixto.json); se salta
+
+[EXP-P4-mixto-v1] simular OK
