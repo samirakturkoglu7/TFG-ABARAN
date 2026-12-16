@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v12 -->
+<!-- VERSION: EXP-P4-bitacora-v13 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -458,6 +458,30 @@ Ficheros: P4_paso4c_exportar.txt, P4_paso4c_int8.txt, P4_paso4c_engines.csv, P4_
   - Se informa además todo grupo de SNR con L > 0,5 dB en un candidato (aviso, sin parar), por lo visto en el teacher a 16-20 dB.
   - El test se evalúa una sola vez, con todos los engines del manifiesto.
 
+## Paso 6 — Resultados en TEST (2026-12-16 14:14-14:16; evaluar_engines.py EXP-P4-eval-v3)
+
+Ficheros: P4_paso6_test.txt, P4_calidad_variantes.csv (filas test), modelos/calidad.csv (filas runtime=tensorrt).
+
+- **Tubería [V]:** la referencia PyTorch recalculada coincide con modelos/calidad.csv en ≤ 5e-5 dB en los 11 modelos.
+- **R2 [V]: no hay PARADA 2.** Todos los candidatos (D100) pierden < 0,5 dB en el global. FP16: los 7 cumplen (máximo 0,0137 dB por grupo, w4_akd a 20 dB).
+- **L global en test (dB) de los int8 candidatos [V]:**
+
+  | modelo | implícito entropía (oficial) | val | mixto (D96) | val |
+  |---|---|---|---|---|
+  | unet64_no_s2 | **0,4627** | 0,2618 | 0,4360 | 0,2279 |
+  | unet16_no_s1 | −0,0047 | 0,0003 | | |
+  | unet16_resp_a0.3_s1 | −0,0165 | 0,0042 | 0,2114 | 0,2076 |
+  | unet16_akd_b0.03_s3 | 0,0008 | 0,0007 | | |
+  | unet4_no_s3 | 0,0036 | 0,0031 | 0,1628 | 0,1496 |
+  | unet4_resp_a0.3_s3 | 0,0044 | 0,0035 | | |
+  | unet4_akd_b0.03_s3 | 0,0046 | 0,0039 | | |
+
+  Semillas D85 en test: unet16_resp s2 −0,0074 y s3 −0,0100; unet4_no s1 0,0090 y s2 0,0027 [V].
+- **Hallazgo (teacher):** pasa R2 por poco (0,46 frente a 0,5 dB). La pérdida está en el grupo de 20 dB: 1,84 dB (implícito) y 1,85 dB (mixto), frente a < 0,26 dB en los demás grupos. En ese grupo, la desviación típica de la mejora sube de 0,48 dB (PyTorch) a 2,11 dB (int8) y el MSE pasa de 1,55e-3 a 2,70e-3. [I] Unos pocos ejemplos se degradan mucho (cola), no todos un poco. En val, el tramo 16-20 mezcla SNR y diluye el efecto (0,84 dB): por eso la L global en test (0,46) es mayor que en val (0,26).
+- **Hallazgo (pérdidas negativas a 20 dB):** en los int8 implícitos de los w16, el grupo de 20 dB mejora frente a la referencia (unet16_resp −0,108 dB; s2 −0,086; s3 −0,092; unet16_no −0,029). En unet16_resp s1, la desviación típica de la mejora a 20 dB baja de 0,85 dB (PyTorch) a 0,39 dB (int8) [V]. [I] La referencia tiene a 20 dB unos pocos ejemplos que fallan (la desviación de P3 en ese grupo ya era alta), y el recorte de rango de INT8 los corrige por casualidad. No es una mejora del modelo; se informará como efecto sobre una cola de ejemplos.
+- **Explícitos con todas las capas en INT8 y min-max (descartados en val) [V]:** se confirman en test (w16_resp entropía 2,29; w4_no 3,09; teacher 0,84; min-max implícito w16_resp 1,05 y teacher 4,87 dB).
+- **Aviso de trazabilidad:** las filas runtime=tensorrt de calidad.csv llevan version = EXP-P3-paso3-v1, que es la versión del código de métricas (calidad.py), no del script de P4. La trazabilidad del engine está en P4_calidad_variantes.csv (sha_engine_16, EXP-P4-eval-v3).
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -468,5 +492,5 @@ Ficheros: P4_paso4c_exportar.txt, P4_paso4c_int8.txt, P4_paso4c_engines.csv, P4_
 
 ## Pendientes
 
-- Paso 6: test de todos los engines (D100).
-- Paso 7: portabilidad 7W. Paso 8: medir_inferencia con TensorRT, perfil de batch y sonda de coste. Paso 9: PTQ PyTorch. Paso 10: figuras.
+- Paso 7: portabilidad MAXN frente a 7W (un student, FP16; dos reinicios).
+- Paso 8: medir_inferencia con TensorRT, perfil de batch (D76) y sonda de coste. Paso 9: PTQ PyTorch (qnnpack, CPU). Paso 10: figuras.
