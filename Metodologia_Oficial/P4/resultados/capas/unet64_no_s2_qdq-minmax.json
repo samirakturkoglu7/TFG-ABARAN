@@ -1,0 +1,4939 @@
+{
+ "Layers": [
+  {
+   "Name": "Reformatting CopyNode for Network Input entrada",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "entrada",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted entrada",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "qdq_a1_Q",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "Reformatted entrada",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a1_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a1_Q]"
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a1_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a1_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "shuffle_between_qdq_a1_dq_and_onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a1_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_qdq_a1_dq_and_onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w1_Q]\u001e[ONNX Layer: /encoders.0/red/red.0/Conv]\u001e[ONNX Layer: qdq_a2_Q]\u001e[ONNX Layer: qdq_a1_DQ]\u001e[ONNX Layer: qdq_a1_Q]\u001e[ONNX Layer: qdq_w1_DQ]\u001e[ONNX Layer: /encoders.0/red/red.2/Relu]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_qdq_a1_dq_and_onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Four wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Four wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 64,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 640
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 64
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "ampere_int8x4_icudnn_int8x4_128x32_relu_small_c32_nn_v1",
+   "TacticValue": "0x0f47434ace2a7d18",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w1_Q]\u001e[ONNX Layer: /encoders.0/red/red.0/Conv]\u001e[ONNX Layer: qdq_a2_Q]\u001e[ONNX Layer: qdq_a1_DQ]\u001e[ONNX Layer: qdq_a1_Q]\u001e[ONNX Layer: qdq_w1_DQ]\u001e[ONNX Layer: /encoders.0/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/encoders.0/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_188 + qdq_w1_Q + ONNXTRT_unsqueezeTensor_51 + /encoders.0/red/red.0/Conv + PWN(/encoders.0/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.0/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w1_Q]\u001e[ONNX Layer: /encoders.0/red/red.0/Conv]\u001e[ONNX Layer: qdq_a2_Q]\u001e[ONNX Layer: qdq_a1_DQ]\u001e[ONNX Layer: qdq_a1_Q]\u001e[ONNX Layer: qdq_w1_DQ]\u001e[ONNX Layer: /encoders.0/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/encoders.0/red/red.2/Relu_output_0_and_onnx::Conv_191 + qdq_w2_Q + ONNXTRT_unsqueezeTensor_71 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/encoders.0/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/encoders.0/red/red.2/Relu_output_0_and_onnx::Conv_191 + qdq_w2_Q + ONNXTRT_unsqueezeTensor_71 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w2_Q]\u001e[ONNX Layer: /encoders.0/red/red.3/Conv]\u001e[ONNX Layer: /encoders.0/red/red.5/Relu]\u001e[ONNX Layer: qdq_a2_DQ]\u001e[ONNX Layer: qdq_a2_Q]\u001e[ONNX Layer: qdq_w2_DQ]"
+  },
+  {
+   "Name": "onnx::Conv_191 + qdq_w2_Q + ONNXTRT_unsqueezeTensor_71 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/encoders.0/red/red.2/Relu_output_0_and_onnx::Conv_191 + qdq_w2_Q + ONNXTRT_unsqueezeTensor_71 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_191 + qdq_w2_Q + ONNXTRT_unsqueezeTensor_71 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 64,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 20480
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 64
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8f16_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x64x64_stage4_warpsize4x1x1_g1_tensor16x8x32",
+   "TacticValue": "0x264d83735b1cba13",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w2_Q]\u001e[ONNX Layer: /encoders.0/red/red.3/Conv]\u001e[ONNX Layer: /encoders.0/red/red.5/Relu]\u001e[ONNX Layer: qdq_a2_DQ]\u001e[ONNX Layer: qdq_a2_Q]\u001e[ONNX Layer: qdq_w2_DQ]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to shuffle_after_/encoders.0/red/red.3/Conv_output_0",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_191 + qdq_w2_Q + ONNXTRT_unsqueezeTensor_71 + /encoders.0/red/red.3/Conv + PWN(/encoders.0/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_after_/encoders.0/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "shuffle_after_/encoders.0/red/red.3/Conv_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_after_/encoders.0/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.0/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w2_Q]\u001e[ONNX Layer: /encoders.0/red/red.3/Conv]\u001e[ONNX Layer: /encoders.0/red/red.5/Relu]\u001e[ONNX Layer: qdq_a2_DQ]\u001e[ONNX Layer: qdq_a2_Q]\u001e[ONNX Layer: qdq_w2_DQ]"
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_78",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/encoders.0/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.0/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "qdq_a3_Q",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.0/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 184) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a3_Q]"
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_88",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 184) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 185) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to /pool/MaxPool",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 185) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "/pool/MaxPool",
+   "LayerType": "CaskPooling",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/pool/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Pooling",
+   "PoolingType": "MAX",
+   "WindowSize": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "BlendFactor": 0,
+   "AverageCountExcludesPadding": 1,
+   "TacticName": "sm72_xmma_pooling_IMMA_NCxHW32_generic_kMAX",
+   "TacticValue": "0x94215b398b8eb3ba",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: /pool/MaxPool]"
+  },
+  {
+   "Name": "shuffle_between_/pool/MaxPool_output_0_and_onnx::Conv_194 + qdq_w3_Q + ONNXTRT_unsqueezeTensor_109 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/pool/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/pool/MaxPool_output_0_and_onnx::Conv_194 + qdq_w3_Q + ONNXTRT_unsqueezeTensor_109 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w3_Q]\u001e[ONNX Layer: /encoders.1/red/red.0/Conv]\u001e[ONNX Layer: qdq_a4_Q]\u001e[ONNX Layer: qdq_a3_DQ]\u001e[ONNX Layer: qdq_a3_Q]\u001e[ONNX Layer: qdq_w3_DQ]\u001e[ONNX Layer: /encoders.1/red/red.2/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_194 + qdq_w3_Q + ONNXTRT_unsqueezeTensor_109 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/pool/MaxPool_output_0_and_onnx::Conv_194 + qdq_w3_Q + ONNXTRT_unsqueezeTensor_109 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_194 + qdq_w3_Q + ONNXTRT_unsqueezeTensor_109 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 128,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 40960
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 128
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x8d50646eff0cde6d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w3_Q]\u001e[ONNX Layer: /encoders.1/red/red.0/Conv]\u001e[ONNX Layer: qdq_a4_Q]\u001e[ONNX Layer: qdq_a3_DQ]\u001e[ONNX Layer: qdq_a3_Q]\u001e[ONNX Layer: qdq_w3_DQ]\u001e[ONNX Layer: /encoders.1/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/encoders.1/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_194 + qdq_w3_Q + ONNXTRT_unsqueezeTensor_109 + /encoders.1/red/red.0/Conv + PWN(/encoders.1/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.1/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w3_Q]\u001e[ONNX Layer: /encoders.1/red/red.0/Conv]\u001e[ONNX Layer: qdq_a4_Q]\u001e[ONNX Layer: qdq_a3_DQ]\u001e[ONNX Layer: qdq_a3_Q]\u001e[ONNX Layer: qdq_w3_DQ]\u001e[ONNX Layer: /encoders.1/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/encoders.1/red/red.2/Relu_output_0_and_onnx::Conv_197 + qdq_w4_Q + ONNXTRT_unsqueezeTensor_130 + /encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/encoders.1/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/encoders.1/red/red.2/Relu_output_0_and_onnx::Conv_197 + qdq_w4_Q + ONNXTRT_unsqueezeTensor_130 + /encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w4_Q]\u001e[ONNX Layer: /encoders.1/red/red.3/Conv]\u001e[ONNX Layer: /encoders.1/red/red.5/Relu]\u001e[ONNX Layer: qdq_a4_DQ]\u001e[ONNX Layer: qdq_a4_Q]\u001e[ONNX Layer: qdq_w4_DQ]"
+  },
+  {
+   "Name": "onnx::Conv_197 + qdq_w4_Q + ONNXTRT_unsqueezeTensor_130 + /encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/encoders.1/red/red.2/Relu_output_0_and_onnx::Conv_197 + qdq_w4_Q + ONNXTRT_unsqueezeTensor_130 + /encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_197 + qdq_w4_Q + ONNXTRT_unsqueezeTensor_130 + /encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 128,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 81920
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 128
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8f16_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x43e3804f158e597d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w4_Q]\u001e[ONNX Layer: /encoders.1/red/red.3/Conv]\u001e[ONNX Layer: /encoders.1/red/red.5/Relu]\u001e[ONNX Layer: qdq_a4_DQ]\u001e[ONNX Layer: qdq_a4_Q]\u001e[ONNX Layer: qdq_w4_DQ]"
+  },
+  {
+   "Name": "shuffle_after_/encoders.1/red/red.3/Conv_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_197 + qdq_w4_Q + ONNXTRT_unsqueezeTensor_130 + /encoders.1/red/red.3/Conv + PWN(/encoders.1/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.1/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w4_Q]\u001e[ONNX Layer: /encoders.1/red/red.3/Conv]\u001e[ONNX Layer: /encoders.1/red/red.5/Relu]\u001e[ONNX Layer: qdq_a4_DQ]\u001e[ONNX Layer: qdq_a4_Q]\u001e[ONNX Layer: qdq_w4_DQ]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_137",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.1/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_137",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_137",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_137",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.1/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "qdq_a5_Q",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.1/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 237) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a5_Q]"
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_147",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 237) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 238) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to /pool_1/MaxPool",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 238) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool_1/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "/pool_1/MaxPool",
+   "LayerType": "CaskPooling",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool_1/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/pool_1/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Pooling",
+   "PoolingType": "MAX",
+   "WindowSize": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "BlendFactor": 0,
+   "AverageCountExcludesPadding": 1,
+   "TacticName": "sm72_xmma_pooling_IMMA_NCxHW32_generic_kMAX",
+   "TacticValue": "0x94215b398b8eb3ba",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: /pool_1/MaxPool]"
+  },
+  {
+   "Name": "shuffle_between_/pool_1/MaxPool_output_0_and_onnx::Conv_200 + qdq_w5_Q + ONNXTRT_unsqueezeTensor_168 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/pool_1/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/pool_1/MaxPool_output_0_and_onnx::Conv_200 + qdq_w5_Q + ONNXTRT_unsqueezeTensor_168 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w5_Q]\u001e[ONNX Layer: /encoders.2/red/red.0/Conv]\u001e[ONNX Layer: qdq_a6_Q]\u001e[ONNX Layer: qdq_a5_DQ]\u001e[ONNX Layer: qdq_a5_Q]\u001e[ONNX Layer: qdq_w5_DQ]\u001e[ONNX Layer: /encoders.2/red/red.2/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_200 + qdq_w5_Q + ONNXTRT_unsqueezeTensor_168 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/pool_1/MaxPool_output_0_and_onnx::Conv_200 + qdq_w5_Q + ONNXTRT_unsqueezeTensor_168 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_200 + qdq_w5_Q + ONNXTRT_unsqueezeTensor_168 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 256,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 163840
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 256
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x8d50646eff0cde6d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w5_Q]\u001e[ONNX Layer: /encoders.2/red/red.0/Conv]\u001e[ONNX Layer: qdq_a6_Q]\u001e[ONNX Layer: qdq_a5_DQ]\u001e[ONNX Layer: qdq_a5_Q]\u001e[ONNX Layer: qdq_w5_DQ]\u001e[ONNX Layer: /encoders.2/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/encoders.2/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_200 + qdq_w5_Q + ONNXTRT_unsqueezeTensor_168 + /encoders.2/red/red.0/Conv + PWN(/encoders.2/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.2/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w5_Q]\u001e[ONNX Layer: /encoders.2/red/red.0/Conv]\u001e[ONNX Layer: qdq_a6_Q]\u001e[ONNX Layer: qdq_a5_DQ]\u001e[ONNX Layer: qdq_a5_Q]\u001e[ONNX Layer: qdq_w5_DQ]\u001e[ONNX Layer: /encoders.2/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/encoders.2/red/red.2/Relu_output_0_and_onnx::Conv_203 + qdq_w6_Q + ONNXTRT_unsqueezeTensor_189 + /encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/encoders.2/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/encoders.2/red/red.2/Relu_output_0_and_onnx::Conv_203 + qdq_w6_Q + ONNXTRT_unsqueezeTensor_189 + /encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w6_Q]\u001e[ONNX Layer: /encoders.2/red/red.3/Conv]\u001e[ONNX Layer: /encoders.2/red/red.5/Relu]\u001e[ONNX Layer: qdq_a6_DQ]\u001e[ONNX Layer: qdq_a6_Q]\u001e[ONNX Layer: qdq_w6_DQ]"
+  },
+  {
+   "Name": "onnx::Conv_203 + qdq_w6_Q + ONNXTRT_unsqueezeTensor_189 + /encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/encoders.2/red/red.2/Relu_output_0_and_onnx::Conv_203 + qdq_w6_Q + ONNXTRT_unsqueezeTensor_189 + /encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_203 + qdq_w6_Q + ONNXTRT_unsqueezeTensor_189 + /encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 256,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 327680
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 256
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8f16_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x43e3804f158e597d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w6_Q]\u001e[ONNX Layer: /encoders.2/red/red.3/Conv]\u001e[ONNX Layer: /encoders.2/red/red.5/Relu]\u001e[ONNX Layer: qdq_a6_DQ]\u001e[ONNX Layer: qdq_a6_Q]\u001e[ONNX Layer: qdq_w6_DQ]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to shuffle_after_/encoders.2/red/red.3/Conv_output_0",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_203 + qdq_w6_Q + ONNXTRT_unsqueezeTensor_189 + /encoders.2/red/red.3/Conv + PWN(/encoders.2/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_after_/encoders.2/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "shuffle_after_/encoders.2/red/red.3/Conv_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_after_/encoders.2/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.2/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w6_Q]\u001e[ONNX Layer: /encoders.2/red/red.3/Conv]\u001e[ONNX Layer: /encoders.2/red/red.5/Relu]\u001e[ONNX Layer: qdq_a6_DQ]\u001e[ONNX Layer: qdq_a6_Q]\u001e[ONNX Layer: qdq_w6_DQ]"
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_196",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/encoders.2/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.2/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "qdq_a7_Q",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.2/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 290) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a7_Q]"
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_206",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 290) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 291) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to /pool_2/MaxPool",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 291) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool_2/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "/pool_2/MaxPool",
+   "LayerType": "CaskPooling",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool_2/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/pool_2/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Pooling",
+   "PoolingType": "MAX",
+   "WindowSize": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "BlendFactor": 0,
+   "AverageCountExcludesPadding": 1,
+   "TacticName": "sm72_xmma_pooling_IMMA_NCxHW32_generic_kMAX",
+   "TacticValue": "0x94215b398b8eb3ba",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: /pool_2/MaxPool]"
+  },
+  {
+   "Name": "shuffle_between_/pool_2/MaxPool_output_0_and_onnx::Conv_206 + qdq_w7_Q + ONNXTRT_unsqueezeTensor_227 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/pool_2/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/pool_2/MaxPool_output_0_and_onnx::Conv_206 + qdq_w7_Q + ONNXTRT_unsqueezeTensor_227 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w7_Q]\u001e[ONNX Layer: /encoders.3/red/red.0/Conv]\u001e[ONNX Layer: qdq_a8_Q]\u001e[ONNX Layer: qdq_a7_DQ]\u001e[ONNX Layer: qdq_a7_Q]\u001e[ONNX Layer: qdq_w7_DQ]\u001e[ONNX Layer: /encoders.3/red/red.2/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_206 + qdq_w7_Q + ONNXTRT_unsqueezeTensor_227 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/pool_2/MaxPool_output_0_and_onnx::Conv_206 + qdq_w7_Q + ONNXTRT_unsqueezeTensor_227 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_206 + qdq_w7_Q + ONNXTRT_unsqueezeTensor_227 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 512,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 655360
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 512
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x8d50646eff0cde6d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w7_Q]\u001e[ONNX Layer: /encoders.3/red/red.0/Conv]\u001e[ONNX Layer: qdq_a8_Q]\u001e[ONNX Layer: qdq_a7_DQ]\u001e[ONNX Layer: qdq_a7_Q]\u001e[ONNX Layer: qdq_w7_DQ]\u001e[ONNX Layer: /encoders.3/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/encoders.3/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_206 + qdq_w7_Q + ONNXTRT_unsqueezeTensor_227 + /encoders.3/red/red.0/Conv + PWN(/encoders.3/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.3/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w7_Q]\u001e[ONNX Layer: /encoders.3/red/red.0/Conv]\u001e[ONNX Layer: qdq_a8_Q]\u001e[ONNX Layer: qdq_a7_DQ]\u001e[ONNX Layer: qdq_a7_Q]\u001e[ONNX Layer: qdq_w7_DQ]\u001e[ONNX Layer: /encoders.3/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/encoders.3/red/red.2/Relu_output_0_and_onnx::Conv_209 + qdq_w8_Q + ONNXTRT_unsqueezeTensor_248 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/encoders.3/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/encoders.3/red/red.2/Relu_output_0_and_onnx::Conv_209 + qdq_w8_Q + ONNXTRT_unsqueezeTensor_248 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w8_Q]\u001e[ONNX Layer: /encoders.3/red/red.3/Conv]\u001e[ONNX Layer: /encoders.3/red/red.5/Relu]\u001e[ONNX Layer: qdq_a8_DQ]\u001e[ONNX Layer: qdq_a8_Q]\u001e[ONNX Layer: qdq_w8_DQ]"
+  },
+  {
+   "Name": "onnx::Conv_209 + qdq_w8_Q + ONNXTRT_unsqueezeTensor_248 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/encoders.3/red/red.2/Relu_output_0_and_onnx::Conv_209 + qdq_w8_Q + ONNXTRT_unsqueezeTensor_248 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_209 + qdq_w8_Q + ONNXTRT_unsqueezeTensor_248 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 512,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 1310720
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 512
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8f16_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x43e3804f158e597d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w8_Q]\u001e[ONNX Layer: /encoders.3/red/red.3/Conv]\u001e[ONNX Layer: /encoders.3/red/red.5/Relu]\u001e[ONNX Layer: qdq_a8_DQ]\u001e[ONNX Layer: qdq_a8_Q]\u001e[ONNX Layer: qdq_w8_DQ]"
+  },
+  {
+   "Name": "shuffle_after_/encoders.3/red/red.3/Conv_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_209 + qdq_w8_Q + ONNXTRT_unsqueezeTensor_248 + /encoders.3/red/red.3/Conv + PWN(/encoders.3/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.3/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w8_Q]\u001e[ONNX Layer: /encoders.3/red/red.3/Conv]\u001e[ONNX Layer: /encoders.3/red/red.5/Relu]\u001e[ONNX Layer: qdq_a8_DQ]\u001e[ONNX Layer: qdq_a8_Q]\u001e[ONNX Layer: qdq_w8_DQ]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_255",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.3/red/red.3/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_255",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_255",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_255",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/encoders.3/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "qdq_a9_Q",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.3/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 343) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a9_Q]"
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_265",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 343) [Shuffle]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 344) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to /pool_3/MaxPool",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 344) [Pooling]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool_3/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "/pool_3/MaxPool",
+   "LayerType": "CaskPooling",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to /pool_3/MaxPool",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/pool_3/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      64,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Pooling",
+   "PoolingType": "MAX",
+   "WindowSize": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "BlendFactor": 0,
+   "AverageCountExcludesPadding": 1,
+   "TacticName": "sm72_xmma_pooling_IMMA_NCxHW32_generic_kMAX",
+   "TacticValue": "0x94215b398b8eb3ba",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: /pool_3/MaxPool]"
+  },
+  {
+   "Name": "shuffle_between_/pool_3/MaxPool_output_0_and_onnx::Conv_212 + qdq_w9_Q + ONNXTRT_unsqueezeTensor_286 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/pool_3/MaxPool_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      64,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/pool_3/MaxPool_output_0_and_onnx::Conv_212 + qdq_w9_Q + ONNXTRT_unsqueezeTensor_286 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w9_Q]\u001e[ONNX Layer: /bottleneck/red/red.0/Conv]\u001e[ONNX Layer: qdq_a10_Q]\u001e[ONNX Layer: qdq_a9_DQ]\u001e[ONNX Layer: qdq_a9_Q]\u001e[ONNX Layer: qdq_w9_DQ]\u001e[ONNX Layer: /bottleneck/red/red.2/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_212 + qdq_w9_Q + ONNXTRT_unsqueezeTensor_286 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/pool_3/MaxPool_output_0_and_onnx::Conv_212 + qdq_w9_Q + ONNXTRT_unsqueezeTensor_286 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_212 + qdq_w9_Q + ONNXTRT_unsqueezeTensor_286 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 1024,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 2621440
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 1024
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x256x64_stage4_warpsize2x4x1_g1_tensor16x8x32",
+   "TacticValue": "0x41b4640eb250ffd0",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w9_Q]\u001e[ONNX Layer: /bottleneck/red/red.0/Conv]\u001e[ONNX Layer: qdq_a10_Q]\u001e[ONNX Layer: qdq_a9_DQ]\u001e[ONNX Layer: qdq_a9_Q]\u001e[ONNX Layer: qdq_w9_DQ]\u001e[ONNX Layer: /bottleneck/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/bottleneck/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_212 + qdq_w9_Q + ONNXTRT_unsqueezeTensor_286 + /bottleneck/red/red.0/Conv + PWN(/bottleneck/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/bottleneck/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      64,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w9_Q]\u001e[ONNX Layer: /bottleneck/red/red.0/Conv]\u001e[ONNX Layer: qdq_a10_Q]\u001e[ONNX Layer: qdq_a9_DQ]\u001e[ONNX Layer: qdq_a9_Q]\u001e[ONNX Layer: qdq_w9_DQ]\u001e[ONNX Layer: /bottleneck/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/bottleneck/red/red.2/Relu_output_0_and_onnx::Conv_215 + qdq_w10_Q + ONNXTRT_unsqueezeTensor_307 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/bottleneck/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      64,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/bottleneck/red/red.2/Relu_output_0_and_onnx::Conv_215 + qdq_w10_Q + ONNXTRT_unsqueezeTensor_307 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w10_Q]\u001e[ONNX Layer: /bottleneck/red/red.3/Conv]\u001e[ONNX Layer: qdq_a11_Q]\u001e[ONNX Layer: qdq_a10_DQ]\u001e[ONNX Layer: qdq_a10_Q]\u001e[ONNX Layer: qdq_w10_DQ]\u001e[ONNX Layer: /bottleneck/red/red.5/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_215 + qdq_w10_Q + ONNXTRT_unsqueezeTensor_307 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/bottleneck/red/red.2/Relu_output_0_and_onnx::Conv_215 + qdq_w10_Q + ONNXTRT_unsqueezeTensor_307 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_215 + qdq_w10_Q + ONNXTRT_unsqueezeTensor_307 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 1024,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 5242880
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 1024
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x256x64_stage4_warpsize2x4x1_g1_tensor16x8x32",
+   "TacticValue": "0x41b4640eb250ffd0",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w10_Q]\u001e[ONNX Layer: /bottleneck/red/red.3/Conv]\u001e[ONNX Layer: qdq_a11_Q]\u001e[ONNX Layer: qdq_a10_DQ]\u001e[ONNX Layer: qdq_a10_Q]\u001e[ONNX Layer: qdq_w10_DQ]\u001e[ONNX Layer: /bottleneck/red/red.5/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/bottleneck/red/red.5/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_215 + qdq_w10_Q + ONNXTRT_unsqueezeTensor_307 + /bottleneck/red/red.3/Conv + PWN(/bottleneck/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      64
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/bottleneck/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      64,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w10_Q]\u001e[ONNX Layer: /bottleneck/red/red.3/Conv]\u001e[ONNX Layer: qdq_a11_Q]\u001e[ONNX Layer: qdq_a10_DQ]\u001e[ONNX Layer: qdq_a10_Q]\u001e[ONNX Layer: qdq_w10_DQ]\u001e[ONNX Layer: /bottleneck/red/red.5/Relu]"
+  },
+  {
+   "Name": "subidas.0.weight + qdq_w11_Q + ONNXTRT_unsqueezeTensor_328 + /subidas.0/ConvTranspose",
+   "LayerType": "CaskDeconvolutionV2",
+   "Inputs": [
+    {
+     "Name": "/bottleneck/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      64,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/subidas.0/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 512,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 1048576
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 512
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "NONE",
+   "TacticName": "sm80_xmma_deconv_implicit_gemm_interleaved_indexed_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_n_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32_strided",
+   "TacticValue": "0x200bdac2249e7c31",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w11_Q]\u001e[ONNX Layer: /subidas.0/ConvTranspose]\u001e[ONNX Layer: qdq_a12_Q]\u001e[ONNX Layer: qdq_a11_DQ]\u001e[ONNX Layer: qdq_a11_Q]\u001e[ONNX Layer: qdq_w11_DQ]"
+  },
+  {
+   "Name": "qdq_a12_Q_clone_1",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.3/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a12_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a12_Q]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_335",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/subidas.0/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_335",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_335",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_335",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_335_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_335_copy_output",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_335_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a12_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "CONCAT",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_347",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a12_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a12_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "shuffle_between_qdq_a12_dq_and_onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a12_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      128,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_qdq_a12_dq_and_onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w12_Q]\u001e[ONNX Layer: /decoders.0/red/red.0/Conv]\u001e[ONNX Layer: qdq_a13_Q]\u001e[ONNX Layer: qdq_a12_DQ]\u001e[ONNX Layer: qdq_a12_Q]\u001e[ONNX Layer: qdq_w12_DQ]\u001e[ONNX Layer: /decoders.0/red/red.2/Relu]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_qdq_a12_dq_and_onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      128
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      1024,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 512,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 2621440
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 512
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x256x64_stage4_warpsize2x4x1_g1_tensor16x8x32",
+   "TacticValue": "0x41b4640eb250ffd0",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w12_Q]\u001e[ONNX Layer: /decoders.0/red/red.0/Conv]\u001e[ONNX Layer: qdq_a13_Q]\u001e[ONNX Layer: qdq_a12_DQ]\u001e[ONNX Layer: qdq_a12_Q]\u001e[ONNX Layer: qdq_w12_DQ]\u001e[ONNX Layer: /decoders.0/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.0/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_218 + qdq_w12_Q + ONNXTRT_unsqueezeTensor_349 + /decoders.0/red/red.0/Conv + PWN(/decoders.0/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.0/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w12_Q]\u001e[ONNX Layer: /decoders.0/red/red.0/Conv]\u001e[ONNX Layer: qdq_a13_Q]\u001e[ONNX Layer: qdq_a12_DQ]\u001e[ONNX Layer: qdq_a12_Q]\u001e[ONNX Layer: qdq_w12_DQ]\u001e[ONNX Layer: /decoders.0/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/decoders.0/red/red.2/Relu_output_0_and_onnx::Conv_221 + qdq_w13_Q + ONNXTRT_unsqueezeTensor_370 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/decoders.0/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/decoders.0/red/red.2/Relu_output_0_and_onnx::Conv_221 + qdq_w13_Q + ONNXTRT_unsqueezeTensor_370 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w13_Q]\u001e[ONNX Layer: /decoders.0/red/red.3/Conv]\u001e[ONNX Layer: qdq_a14_Q]\u001e[ONNX Layer: qdq_a13_DQ]\u001e[ONNX Layer: qdq_a13_Q]\u001e[ONNX Layer: qdq_w13_DQ]\u001e[ONNX Layer: /decoders.0/red/red.5/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_221 + qdq_w13_Q + ONNXTRT_unsqueezeTensor_370 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/decoders.0/red/red.2/Relu_output_0_and_onnx::Conv_221 + qdq_w13_Q + ONNXTRT_unsqueezeTensor_370 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_221 + qdq_w13_Q + ONNXTRT_unsqueezeTensor_370 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 512,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 1310720
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 512
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x8d50646eff0cde6d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w13_Q]\u001e[ONNX Layer: /decoders.0/red/red.3/Conv]\u001e[ONNX Layer: qdq_a14_Q]\u001e[ONNX Layer: qdq_a13_DQ]\u001e[ONNX Layer: qdq_a13_Q]\u001e[ONNX Layer: qdq_w13_DQ]\u001e[ONNX Layer: /decoders.0/red/red.5/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.0/red/red.5/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_221 + qdq_w13_Q + ONNXTRT_unsqueezeTensor_370 + /decoders.0/red/red.3/Conv + PWN(/decoders.0/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      128
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.0/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w13_Q]\u001e[ONNX Layer: /decoders.0/red/red.3/Conv]\u001e[ONNX Layer: qdq_a14_Q]\u001e[ONNX Layer: qdq_a13_DQ]\u001e[ONNX Layer: qdq_a13_Q]\u001e[ONNX Layer: qdq_w13_DQ]\u001e[ONNX Layer: /decoders.0/red/red.5/Relu]"
+  },
+  {
+   "Name": "subidas.1.weight + qdq_w14_Q + ONNXTRT_unsqueezeTensor_391 + /subidas.1/ConvTranspose",
+   "LayerType": "CaskDeconvolutionV2",
+   "Inputs": [
+    {
+     "Name": "/decoders.0/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      128,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/subidas.1/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 256,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 262144
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 256
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "NONE",
+   "TacticName": "sm80_xmma_deconv_implicit_gemm_interleaved_indexed_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_n_32_nchw_vect_c_32_tilesize128x256x64_stage4_warpsize2x4x1_g1_tensor16x8x32_strided",
+   "TacticValue": "0x0f3e88030de90cfc",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w14_Q]\u001e[ONNX Layer: /subidas.1/ConvTranspose]\u001e[ONNX Layer: qdq_a15_Q]\u001e[ONNX Layer: qdq_a14_DQ]\u001e[ONNX Layer: qdq_a14_Q]\u001e[ONNX Layer: qdq_w14_DQ]"
+  },
+  {
+   "Name": "qdq_a15_Q_clone_1",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.2/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a15_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a15_Q]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_398",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/subidas.1/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_398",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_398",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_398",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_398_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_398_copy_output",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_398_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a15_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "CONCAT",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_410",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a15_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      256
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a15_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to shuffle_between_qdq_a15_dq_and_onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "qdq_a15_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      256,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_between_qdq_a15_dq_and_onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "shuffle_between_qdq_a15_dq_and_onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_between_qdq_a15_dq_and_onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_qdq_a15_dq_and_onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w15_Q]\u001e[ONNX Layer: /decoders.1/red/red.0/Conv]\u001e[ONNX Layer: qdq_a16_Q]\u001e[ONNX Layer: qdq_a15_DQ]\u001e[ONNX Layer: qdq_a15_Q]\u001e[ONNX Layer: qdq_w15_DQ]\u001e[ONNX Layer: /decoders.1/red/red.2/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_qdq_a15_dq_and_onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      512,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 256,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 655360
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 256
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x256x64_stage4_warpsize2x4x1_g1_tensor16x8x32",
+   "TacticValue": "0x41b4640eb250ffd0",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w15_Q]\u001e[ONNX Layer: /decoders.1/red/red.0/Conv]\u001e[ONNX Layer: qdq_a16_Q]\u001e[ONNX Layer: qdq_a15_DQ]\u001e[ONNX Layer: qdq_a15_Q]\u001e[ONNX Layer: qdq_w15_DQ]\u001e[ONNX Layer: /decoders.1/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.1/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_224 + qdq_w15_Q + ONNXTRT_unsqueezeTensor_412 + /decoders.1/red/red.0/Conv + PWN(/decoders.1/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.1/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w15_Q]\u001e[ONNX Layer: /decoders.1/red/red.0/Conv]\u001e[ONNX Layer: qdq_a16_Q]\u001e[ONNX Layer: qdq_a15_DQ]\u001e[ONNX Layer: qdq_a15_Q]\u001e[ONNX Layer: qdq_w15_DQ]\u001e[ONNX Layer: /decoders.1/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/decoders.1/red/red.2/Relu_output_0_and_onnx::Conv_227 + qdq_w16_Q + ONNXTRT_unsqueezeTensor_433 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/decoders.1/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/decoders.1/red/red.2/Relu_output_0_and_onnx::Conv_227 + qdq_w16_Q + ONNXTRT_unsqueezeTensor_433 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w16_Q]\u001e[ONNX Layer: /decoders.1/red/red.3/Conv]\u001e[ONNX Layer: qdq_a17_Q]\u001e[ONNX Layer: qdq_a16_DQ]\u001e[ONNX Layer: qdq_a16_Q]\u001e[ONNX Layer: qdq_w16_DQ]\u001e[ONNX Layer: /decoders.1/red/red.5/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_227 + qdq_w16_Q + ONNXTRT_unsqueezeTensor_433 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/decoders.1/red/red.2/Relu_output_0_and_onnx::Conv_227 + qdq_w16_Q + ONNXTRT_unsqueezeTensor_433 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_227 + qdq_w16_Q + ONNXTRT_unsqueezeTensor_433 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 256,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 327680
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 256
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x8d50646eff0cde6d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w16_Q]\u001e[ONNX Layer: /decoders.1/red/red.3/Conv]\u001e[ONNX Layer: qdq_a17_Q]\u001e[ONNX Layer: qdq_a16_DQ]\u001e[ONNX Layer: qdq_a16_Q]\u001e[ONNX Layer: qdq_w16_DQ]\u001e[ONNX Layer: /decoders.1/red/red.5/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.1/red/red.5/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_227 + qdq_w16_Q + ONNXTRT_unsqueezeTensor_433 + /decoders.1/red/red.3/Conv + PWN(/decoders.1/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      256
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.1/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w16_Q]\u001e[ONNX Layer: /decoders.1/red/red.3/Conv]\u001e[ONNX Layer: qdq_a17_Q]\u001e[ONNX Layer: qdq_a16_DQ]\u001e[ONNX Layer: qdq_a16_Q]\u001e[ONNX Layer: qdq_w16_DQ]\u001e[ONNX Layer: /decoders.1/red/red.5/Relu]"
+  },
+  {
+   "Name": "subidas.2.weight + qdq_w17_Q + ONNXTRT_unsqueezeTensor_454 + /subidas.2/ConvTranspose",
+   "LayerType": "CaskDeconvolutionV2",
+   "Inputs": [
+    {
+     "Name": "/decoders.1/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      256,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/subidas.2/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 128,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 65536
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 128
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "NONE",
+   "TacticName": "sm80_xmma_deconv_implicit_gemm_interleaved_indexed_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_n_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32_strided",
+   "TacticValue": "0x200bdac2249e7c31",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w17_Q]\u001e[ONNX Layer: /subidas.2/ConvTranspose]\u001e[ONNX Layer: qdq_a18_Q]\u001e[ONNX Layer: qdq_a17_DQ]\u001e[ONNX Layer: qdq_a17_Q]\u001e[ONNX Layer: qdq_w17_DQ]"
+  },
+  {
+   "Name": "qdq_a18_Q_clone_1",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.1/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a18_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a18_Q]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_461",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/subidas.2/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_461",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_461",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_461",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_461_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_461_copy_output",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_461_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a18_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "CONCAT",
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_473",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a18_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a18_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "shuffle_between_qdq_a18_dq_and_onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a18_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      512,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_qdq_a18_dq_and_onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w18_Q]\u001e[ONNX Layer: /decoders.2/red/red.0/Conv]\u001e[ONNX Layer: qdq_a19_Q]\u001e[ONNX Layer: qdq_a18_DQ]\u001e[ONNX Layer: qdq_a18_Q]\u001e[ONNX Layer: qdq_w18_DQ]\u001e[ONNX Layer: /decoders.2/red/red.2/Relu]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_qdq_a18_dq_and_onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      512
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      256,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 128,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 163840
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 128
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x8d50646eff0cde6d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w18_Q]\u001e[ONNX Layer: /decoders.2/red/red.0/Conv]\u001e[ONNX Layer: qdq_a19_Q]\u001e[ONNX Layer: qdq_a18_DQ]\u001e[ONNX Layer: qdq_a18_Q]\u001e[ONNX Layer: qdq_w18_DQ]\u001e[ONNX Layer: /decoders.2/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.2/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_230 + qdq_w18_Q + ONNXTRT_unsqueezeTensor_475 + /decoders.2/red/red.0/Conv + PWN(/decoders.2/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.2/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w18_Q]\u001e[ONNX Layer: /decoders.2/red/red.0/Conv]\u001e[ONNX Layer: qdq_a19_Q]\u001e[ONNX Layer: qdq_a18_DQ]\u001e[ONNX Layer: qdq_a18_Q]\u001e[ONNX Layer: qdq_w18_DQ]\u001e[ONNX Layer: /decoders.2/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/decoders.2/red/red.2/Relu_output_0_and_onnx::Conv_233 + qdq_w19_Q + ONNXTRT_unsqueezeTensor_496 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/decoders.2/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/decoders.2/red/red.2/Relu_output_0_and_onnx::Conv_233 + qdq_w19_Q + ONNXTRT_unsqueezeTensor_496 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w19_Q]\u001e[ONNX Layer: /decoders.2/red/red.3/Conv]\u001e[ONNX Layer: qdq_a20_Q]\u001e[ONNX Layer: qdq_a19_DQ]\u001e[ONNX Layer: qdq_a19_Q]\u001e[ONNX Layer: qdq_w19_DQ]\u001e[ONNX Layer: /decoders.2/red/red.5/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_233 + qdq_w19_Q + ONNXTRT_unsqueezeTensor_496 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/decoders.2/red/red.2/Relu_output_0_and_onnx::Conv_233 + qdq_w19_Q + ONNXTRT_unsqueezeTensor_496 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_233 + qdq_w19_Q + ONNXTRT_unsqueezeTensor_496 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 128,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 81920
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 128
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize128x128x64_stage4_warpsize2x2x1_g1_tensor16x8x32",
+   "TacticValue": "0x8d50646eff0cde6d",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w19_Q]\u001e[ONNX Layer: /decoders.2/red/red.3/Conv]\u001e[ONNX Layer: qdq_a20_Q]\u001e[ONNX Layer: qdq_a19_DQ]\u001e[ONNX Layer: qdq_a19_Q]\u001e[ONNX Layer: qdq_w19_DQ]\u001e[ONNX Layer: /decoders.2/red/red.5/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.2/red/red.5/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_233 + qdq_w19_Q + ONNXTRT_unsqueezeTensor_496 + /decoders.2/red/red.3/Conv + PWN(/decoders.2/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      512
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.2/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w19_Q]\u001e[ONNX Layer: /decoders.2/red/red.3/Conv]\u001e[ONNX Layer: qdq_a20_Q]\u001e[ONNX Layer: qdq_a19_DQ]\u001e[ONNX Layer: qdq_a19_Q]\u001e[ONNX Layer: qdq_w19_DQ]\u001e[ONNX Layer: /decoders.2/red/red.5/Relu]"
+  },
+  {
+   "Name": "subidas.3.weight + qdq_w20_Q + ONNXTRT_unsqueezeTensor_517 + /subidas.3/ConvTranspose",
+   "LayerType": "CaskDeconvolutionV2",
+   "Inputs": [
+    {
+     "Name": "/decoders.2/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      512,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/subidas.3/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    2,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    2,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 64,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 16384
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 64
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "NONE",
+   "TacticName": "sm80_xmma_deconv_implicit_gemm_interleaved_indexed_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_n_32_nchw_vect_c_32_tilesize128x64x64_stage6_warpsize2x2x1_g1_tensor16x8x32_strided",
+   "TacticValue": "0xb18b2a8bdfdea672",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w20_Q]\u001e[ONNX Layer: /subidas.3/ConvTranspose]\u001e[ONNX Layer: qdq_a21_Q]\u001e[ONNX Layer: qdq_a20_DQ]\u001e[ONNX Layer: qdq_a20_Q]\u001e[ONNX Layer: qdq_w20_DQ]"
+  },
+  {
+   "Name": "qdq_a21_Q_clone_1",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/encoders.0/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP16 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a21_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "QDQ",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_a21_Q]"
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to ONNXTRT_squeezeTensor_524",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "/subidas.3/ConvTranspose_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_524",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_524",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to ONNXTRT_squeezeTensor_524",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_524_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_524_copy_output",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "ONNXTRT_squeezeTensor_524_copy_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a21_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "CONCAT",
+   "TacticValue": "0x00000000000003e8",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "ONNXTRT_unsqueezeTensor_536",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "qdq_a21_q",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1024
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "qdq_a21_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "Reformatting CopyNode for Input Tensor 0 to shuffle_between_qdq_a21_dq_and_onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)",
+   "LayerType": "Reformat",
+   "Inputs": [
+    {
+     "Name": "qdq_a21_dq",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_between_qdq_a21_dq_and_onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Reformat",
+   "Origin": "REFORMAT",
+   "TacticValue": "0x00000000000003ea",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "shuffle_between_qdq_a21_dq_and_onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "Reformatted Input Tensor 0 to shuffle_between_qdq_a21_dq_and_onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_qdq_a21_dq_and_onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w21_Q]\u001e[ONNX Layer: /decoders.3/red/red.0/Conv]\u001e[ONNX Layer: qdq_a22_Q]\u001e[ONNX Layer: qdq_a21_DQ]\u001e[ONNX Layer: qdq_a21_Q]\u001e[ONNX Layer: qdq_w21_DQ]\u001e[ONNX Layer: /decoders.3/red/red.2/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_qdq_a21_dq_and_onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      128,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 64,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 40960
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 64
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x64x64_stage4_warpsize4x1x1_g1_tensor16x8x32",
+   "TacticValue": "0x204424cb4da28c02",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w21_Q]\u001e[ONNX Layer: /decoders.3/red/red.0/Conv]\u001e[ONNX Layer: qdq_a22_Q]\u001e[ONNX Layer: qdq_a21_DQ]\u001e[ONNX Layer: qdq_a21_Q]\u001e[ONNX Layer: qdq_w21_DQ]\u001e[ONNX Layer: /decoders.3/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.3/red/red.2/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_236 + qdq_w21_Q + ONNXTRT_unsqueezeTensor_538 + /decoders.3/red/red.0/Conv + PWN(/decoders.3/red/red.2/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.3/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w21_Q]\u001e[ONNX Layer: /decoders.3/red/red.0/Conv]\u001e[ONNX Layer: qdq_a22_Q]\u001e[ONNX Layer: qdq_a21_DQ]\u001e[ONNX Layer: qdq_a21_Q]\u001e[ONNX Layer: qdq_w21_DQ]\u001e[ONNX Layer: /decoders.3/red/red.2/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/decoders.3/red/red.2/Relu_output_0_and_onnx::Conv_239 + qdq_w22_Q + ONNXTRT_unsqueezeTensor_559 + /decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu)",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/decoders.3/red/red.2/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/decoders.3/red/red.2/Relu_output_0_and_onnx::Conv_239 + qdq_w22_Q + ONNXTRT_unsqueezeTensor_559 + /decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w22_Q]\u001e[ONNX Layer: /decoders.3/red/red.3/Conv]\u001e[ONNX Layer: qdq_a23_Q]\u001e[ONNX Layer: qdq_a22_DQ]\u001e[ONNX Layer: qdq_a22_Q]\u001e[ONNX Layer: qdq_w22_DQ]\u001e[ONNX Layer: /decoders.3/red/red.5/Relu]"
+  },
+  {
+   "Name": "onnx::Conv_239 + qdq_w22_Q + ONNXTRT_unsqueezeTensor_559 + /decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu)",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/decoders.3/red/red.2/Relu_output_0_and_onnx::Conv_239 + qdq_w22_Q + ONNXTRT_unsqueezeTensor_559 + /decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu)_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "onnx::Conv_239 + qdq_w22_Q + ONNXTRT_unsqueezeTensor_559 + /decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    5
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    2
+   ],
+   "PostPadding": [
+    0,
+    2
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 64,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 20480
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 64
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "CLIPPED_RELU",
+   "ParameterSubType": "[0.000000,inf]",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8i8_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_vect_c_32_tilesize256x64x64_stage4_warpsize4x1x1_g1_tensor16x8x32",
+   "TacticValue": "0x204424cb4da28c02",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w22_Q]\u001e[ONNX Layer: /decoders.3/red/red.3/Conv]\u001e[ONNX Layer: qdq_a23_Q]\u001e[ONNX Layer: qdq_a22_DQ]\u001e[ONNX Layer: qdq_a22_Q]\u001e[ONNX Layer: qdq_w22_DQ]\u001e[ONNX Layer: /decoders.3/red/red.5/Relu]"
+  },
+  {
+   "Name": "shuffle_after_/decoders.3/red/red.5/Relu_output_0",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "onnx::Conv_239 + qdq_w22_Q + ONNXTRT_unsqueezeTensor_559 + /decoders.3/red/red.3/Conv + PWN(/decoders.3/red/red.5/Relu)_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/decoders.3/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w22_Q]\u001e[ONNX Layer: /decoders.3/red/red.3/Conv]\u001e[ONNX Layer: qdq_a23_Q]\u001e[ONNX Layer: qdq_a22_DQ]\u001e[ONNX Layer: qdq_a22_Q]\u001e[ONNX Layer: qdq_w22_DQ]\u001e[ONNX Layer: /decoders.3/red/red.5/Relu]"
+  },
+  {
+   "Name": "shuffle_between_/decoders.3/red/red.5/Relu_output_0_and_cabeza.weight + qdq_w23_Q + ONNXTRT_unsqueezeTensor_580 + /cabeza/Conv",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "/decoders.3/red/red.5/Relu_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "shuffle_between_/decoders.3/red/red.5/Relu_output_0_and_cabeza.weight + qdq_w23_Q + ONNXTRT_unsqueezeTensor_580 + /cabeza/Conv_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w23_Q]\u001e[ONNX Layer: /cabeza/Conv]\u001e[ONNX Layer: qdq_a23_DQ]\u001e[ONNX Layer: qdq_a23_Q]\u001e[ONNX Layer: qdq_w23_DQ]"
+  },
+  {
+   "Name": "cabeza.weight + qdq_w23_Q + ONNXTRT_unsqueezeTensor_580 + /cabeza/Conv",
+   "LayerType": "CaskConvolution",
+   "Inputs": [
+    {
+     "Name": "shuffle_between_/decoders.3/red/red.5/Relu_output_0_and_cabeza.weight + qdq_w23_Q + ONNXTRT_unsqueezeTensor_580 + /cabeza/Conv_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      64,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Thirty-two wide channel vectorized row major Int8 format"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "cabeza.weight + qdq_w23_Q + ONNXTRT_unsqueezeTensor_580 + /cabeza/Conv_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "ParameterType": "Convolution",
+   "Kernel": [
+    1,
+    1
+   ],
+   "PaddingMode": "kEXPLICIT_ROUND_DOWN",
+   "PrePadding": [
+    0,
+    0
+   ],
+   "PostPadding": [
+    0,
+    0
+   ],
+   "Stride": [
+    1,
+    1
+   ],
+   "Dilation": [
+    1,
+    1
+   ],
+   "OutMaps": 2,
+   "Groups": 1,
+   "Weights": {
+    "Type": "Int8",
+    "Count": 128
+   },
+   "Bias": {
+    "Type": "Float",
+    "Count": 2
+   },
+   "HasBias": 1,
+   "HasReLU": 0,
+   "HasSparseWeights": 0,
+   "HasDynamicFilter": 0,
+   "HasDynamicBias": 0,
+   "HasResidual": 0,
+   "ConvXAsActInputIdx": -1,
+   "BiasAsActInputIdx": -1,
+   "ResAsActInputIdx": -1,
+   "Activation": "NONE",
+   "TacticName": "sm80_xmma_fprop_implicit_gemm_interleaved_i8f32_i8i32_f32_nchw_vect_c_32kcrs_vect_c_32_nchw_tilesize128x32x64_stage4_warpsize4x1x1_g1_tensor16x8x32_t1r1s1_alignc4",
+   "TacticValue": "0x733ba2a91a48d431",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w23_Q]\u001e[ONNX Layer: /cabeza/Conv]\u001e[ONNX Layer: qdq_a23_DQ]\u001e[ONNX Layer: qdq_a23_Q]\u001e[ONNX Layer: qdq_w23_DQ]"
+  },
+  {
+   "Name": "shuffle_after_/cabeza/Conv_output",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "cabeza.weight + qdq_w23_Q + ONNXTRT_unsqueezeTensor_580 + /cabeza/Conv_new_out_region",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "(Unnamed Layer* 643) [Convolution]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: qdq_w23_Q]\u001e[ONNX Layer: /cabeza/Conv]\u001e[ONNX Layer: qdq_a23_DQ]\u001e[ONNX Layer: qdq_a23_Q]\u001e[ONNX Layer: qdq_w23_DQ]"
+  },
+  {
+   "Name": "ONNXTRT_squeezeTensor_587",
+   "LayerType": "NoOp",
+   "Inputs": [
+    {
+     "Name": "(Unnamed Layer* 643) [Convolution]_output",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024,
+      1
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "/cabeza/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "TacticValue": "0x0000000000000000",
+   "StreamId": 0,
+   "Metadata": ""
+  },
+  {
+   "Name": "PWN(/Sub)",
+   "LayerType": "PointWiseV2",
+   "Inputs": [
+    {
+     "Name": "Reformatted entrada",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    },
+    {
+     "Name": "/cabeza/Conv_output_0",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "Outputs": [
+    {
+     "Name": "salida",
+     "Location": "Device",
+     "Dimensions": [
+      8,
+      2,
+      1024
+     ],
+     "Format/Datatype": "Row major linear FP32"
+    }
+   ],
+   "ParameterType": "PointWise",
+   "ParameterSubType": "PointWiseExpression",
+   "NbInputArgs": 2,
+   "InputArgs": [
+    "arg0",
+    "arg1"
+   ],
+   "NbOutputVars": 1,
+   "OutputVars": [
+    "var0"
+   ],
+   "NbParams": 0,
+   "Params": [],
+   "NbLiterals": 0,
+   "Literals": [],
+   "NbOperations": 1,
+   "Operations": [
+    "auto const var0 = pwgen::iMinus(arg0, arg1);"
+   ],
+   "TacticValue": "0x0000000000000005",
+   "StreamId": 0,
+   "Metadata": "[ONNX Layer: /Sub]"
+  }
+ ],
+ "Bindings": [
+  "entrada",
+  "salida"
+ ]
+}

@@ -1,0 +1,101 @@
+nohup: ignoring input
+[0;93m2026-12-16 12:03:42.752331619 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[EXP-P4-diag-v1] ONNX Runtime CPU, ORT_DISABLE_ALL (cuantización simulada ideal); validación
+    (A) 5000 ejemplos | (B) 1000 ejemplos (200 por tramo)
+
+=== unet16_resp_a0.3_s1: referencia ORT FP32 calculada (16 s)
+  (A) minmax     L_ORT +7.5458 dB | L_TensorRT +7.5460 dB | 16-20: +9.2305 (16 s)
+  (A) percentil  L_ORT +6.7912 dB | L_TensorRT +6.7944 dB | 16-20: +11.8906 (16 s)
+  (A) entropia   L_ORT +2.0515 dB | L_TensorRT +2.0502 dB | 16-20: +4.4426 (16 s)
+  (B) todas                                    L +2.0354 dB | 16-20 +4.4508
+  (B) solo_pesos                               L +0.0348 dB | 16-20 +0.1580
+  (B) solo_activaciones                        L +2.0349 dB | 16-20 +4.4443
+  (B) solo_/encoders.0/red/red.0/Conv          L +0.0207 dB | 16-20 +0.0575
+  (B) solo_/encoders.0/red/red.3/Conv          L +0.0457 dB | 16-20 +0.0859
+  (B) solo_/encoders.1/red/red.0/Conv          L +0.0149 dB | 16-20 +0.0210
+  (B) solo_/encoders.1/red/red.3/Conv          L +0.2290 dB | 16-20 +0.4735
+  (B) solo_/encoders.2/red/red.0/Conv          L +0.0086 dB | 16-20 +0.0148
+  (B) solo_/encoders.2/red/red.3/Conv          L +0.1005 dB | 16-20 +0.1567
+  (B) solo_/encoders.3/red/red.0/Conv          L +0.0030 dB | 16-20 +0.0037
+  (B) solo_/encoders.3/red/red.3/Conv          L +0.0847 dB | 16-20 +0.0711
+  (B) solo_/bottleneck/red/red.0/Conv          L +0.0039 dB | 16-20 -0.0158
+  (B) solo_/bottleneck/red/red.3/Conv          L -0.0055 dB | 16-20 -0.0278
+  (B) solo_/subidas.0/ConvTranspose            L -0.0059 dB | 16-20 -0.0299
+  (B) solo_/decoders.0/red/red.0/Conv          L -0.0029 dB | 16-20 -0.0157
+  (B) solo_/decoders.0/red/red.3/Conv          L -0.0035 dB | 16-20 -0.0184
+  (B) solo_/subidas.1/ConvTranspose            L -0.0036 dB | 16-20 -0.0189
+  (B) solo_/decoders.1/red/red.0/Conv          L -0.0023 dB | 16-20 -0.0128
+  (B) solo_/decoders.1/red/red.3/Conv          L -0.0018 dB | 16-20 -0.0141
+  (B) solo_/subidas.2/ConvTranspose            L +0.0188 dB | 16-20 +0.0898
+  (B) solo_/decoders.2/red/red.0/Conv          L +0.0460 dB | 16-20 +0.2215
+  (B) solo_/decoders.2/red/red.3/Conv          L +0.0113 dB | 16-20 +0.0354
+  (B) solo_/subidas.3/ConvTranspose            L +0.0575 dB | 16-20 +0.2478
+  (B) solo_/decoders.3/red/red.0/Conv          L +0.4734 dB | 16-20 +1.4561
+  (B) solo_/decoders.3/red/red.3/Conv          L +1.3755 dB | 16-20 +3.5317
+  (B) solo_/cabeza/Conv                        L +0.3034 dB | 16-20 +0.8603
+
+=== unet4_no_s3: referencia ORT FP32 calculada (2 s)
+  (A) minmax     L_ORT +17.7490 dB | L_TensorRT +17.7480 dB | 16-20: +23.7504 (3 s)
+  (A) percentil  L_ORT +11.8031 dB | L_TensorRT +11.8060 dB | 16-20: +17.0468 (3 s)
+  (A) entropia   L_ORT +2.8008 dB | L_TensorRT +2.8020 dB | 16-20: +4.3987 (3 s)
+  (B) todas                                    L +2.7915 dB | 16-20 +4.3983
+  (B) solo_pesos                               L +0.1498 dB | 16-20 +0.3789
+  (B) solo_activaciones                        L +2.7670 dB | 16-20 +4.3251
+  (B) solo_/encoders.0/red/red.0/Conv          L +0.0161 dB | 16-20 +0.0385
+  (B) solo_/encoders.0/red/red.3/Conv          L +0.8315 dB | 16-20 +0.8376
+  (B) solo_/encoders.1/red/red.0/Conv          L +0.0058 dB | 16-20 +0.0149
+  (B) solo_/encoders.1/red/red.3/Conv          L +0.0657 dB | 16-20 +0.1614
+  (B) solo_/encoders.2/red/red.0/Conv          L +0.0095 dB | 16-20 +0.0185
+  (B) solo_/encoders.2/red/red.3/Conv          L +0.0488 dB | 16-20 +0.0732
+  (B) solo_/encoders.3/red/red.0/Conv          L -0.0270 dB | 16-20 -0.1037
+  (B) solo_/encoders.3/red/red.3/Conv          L +0.0574 dB | 16-20 -0.0266
+  (B) solo_/bottleneck/red/red.0/Conv          L -0.0214 dB | 16-20 -0.0777
+  (B) solo_/bottleneck/red/red.3/Conv          L -0.0250 dB | 16-20 -0.0979
+  (B) solo_/subidas.0/ConvTranspose            L -0.0248 dB | 16-20 -0.0981
+  (B) solo_/decoders.0/red/red.0/Conv          L -0.0057 dB | 16-20 -0.0208
+  (B) solo_/decoders.0/red/red.3/Conv          L +0.0121 dB | 16-20 +0.0600
+  (B) solo_/subidas.1/ConvTranspose            L +0.0017 dB | 16-20 +0.0071
+  (B) solo_/decoders.1/red/red.0/Conv          L +0.0019 dB | 16-20 +0.0049
+  (B) solo_/decoders.1/red/red.3/Conv          L +0.0053 dB | 16-20 +0.0174
+  (B) solo_/subidas.2/ConvTranspose            L +0.0071 dB | 16-20 +0.0192
+  (B) solo_/decoders.2/red/red.0/Conv          L +0.0143 dB | 16-20 +0.0373
+  (B) solo_/decoders.2/red/red.3/Conv          L +0.0251 dB | 16-20 +0.0660
+  (B) solo_/subidas.3/ConvTranspose            L +0.0719 dB | 16-20 +0.1860
+  (B) solo_/decoders.3/red/red.0/Conv          L +1.4120 dB | 16-20 +3.3274
+  (B) solo_/decoders.3/red/red.3/Conv          L +0.4727 dB | 16-20 +1.1934
+  (B) solo_/cabeza/Conv                        L +1.1065 dB | 16-20 +1.5929
+
+=== unet64_no_s2: referencia ORT FP32 calculada (198 s)
+  (A) minmax     L_ORT +4.9145 dB | L_TensorRT +4.9143 dB | 16-20: +6.2814 (184 s)
+  (A) percentil  L_ORT +2.6003 dB | L_TensorRT +2.6006 dB | 16-20: +5.5930 (184 s)
+  (A) entropia   L_ORT +0.7406 dB | L_TensorRT +0.7408 dB | 16-20: +0.9668 (183 s)
+  (B) todas                                    L +0.7406 dB | 16-20 +0.9593
+  (B) solo_pesos                               L -0.0055 dB | 16-20 -0.0283
+  (B) solo_activaciones                        L +0.7425 dB | 16-20 +0.9666
+  (B) solo_/encoders.0/red/red.0/Conv          L +0.0199 dB | 16-20 +0.0538
+  (B) solo_/encoders.0/red/red.3/Conv          L +0.4350 dB | 16-20 +0.4042
+  (B) solo_/encoders.1/red/red.0/Conv          L +0.0033 dB | 16-20 +0.0095
+  (B) solo_/encoders.1/red/red.3/Conv          L +0.1818 dB | 16-20 +0.3642
+  (B) solo_/encoders.2/red/red.0/Conv          L +0.0036 dB | 16-20 +0.0054
+  (B) solo_/encoders.2/red/red.3/Conv          L +0.1575 dB | 16-20 +0.1414
+  (B) solo_/encoders.3/red/red.0/Conv          L -0.0035 dB | 16-20 -0.0386
+  (B) solo_/encoders.3/red/red.3/Conv          L -0.0065 dB | 16-20 -0.0369
+  (B) solo_/bottleneck/red/red.0/Conv          L -0.0101 dB | 16-20 -0.0502
+  (B) solo_/bottleneck/red/red.3/Conv          L -0.0072 dB | 16-20 -0.0362
+  (B) solo_/subidas.0/ConvTranspose            L -0.0045 dB | 16-20 -0.0229
+  (B) solo_/decoders.0/red/red.0/Conv          L -0.0019 dB | 16-20 -0.0110
+  (B) solo_/decoders.0/red/red.3/Conv          L -0.0043 dB | 16-20 -0.0217
+  (B) solo_/subidas.1/ConvTranspose            L -0.0048 dB | 16-20 -0.0245
+  (B) solo_/decoders.1/red/red.0/Conv          L -0.0032 dB | 16-20 -0.0152
+  (B) solo_/decoders.1/red/red.3/Conv          L -0.0036 dB | 16-20 -0.0183
+  (B) solo_/subidas.2/ConvTranspose            L -0.0035 dB | 16-20 -0.0179
+  (B) solo_/decoders.2/red/red.0/Conv          L -0.0022 dB | 16-20 -0.0105
+  (B) solo_/decoders.2/red/red.3/Conv          L -0.0003 dB | 16-20 -0.0037
+  (B) solo_/subidas.3/ConvTranspose            L -0.0038 dB | 16-20 -0.0203
+  (B) solo_/decoders.3/red/red.0/Conv          L +0.1642 dB | 16-20 +0.7229
+  (B) solo_/decoders.3/red/red.3/Conv          L +0.2383 dB | 16-20 +1.0509
+  (B) solo_/cabeza/Conv                        L +0.3399 dB | 16-20 +1.6022
+
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_diag_completo.csv
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_diag_sensibilidad.csv
+[EXP-P4-diag-v1] OK

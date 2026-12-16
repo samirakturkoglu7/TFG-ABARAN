@@ -1,80 +1,103 @@
-[EXP-P4-eval-v2] partición=val | 9 engines | referencia PyTorch FP32 (TF32 permitido), lote 500
-    5000 ejemplos; grupos: todos (5000), 0-4 (979), 4-8 (978), 8-12 (1042), 12-16 (959), 16-20 (1042)
+[12/16/2026-12:02:54] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:54] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:55] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:56] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:57] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:57] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:57] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:57] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:57] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:57] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:58] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:58] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:59] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/16/2026-12:02:59] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[EXP-P4-paso5-v1] 44 engines | inspector con batch 8
+  unet16_akd_b0.03_s3_fp16               capas  115 | reformateo  31 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_akd_b0.03_s3_fp32               capas  106 | reformateo  22 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_akd_b0.03_s3_int8-entropia      capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_akd_b0.03_s3_int8-minmax        capas  115 | reformateo  31 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_akd_b0.03_s3_tf32               capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_no_s1_fp16                      capas  115 | reformateo  31 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_no_s1_fp32                      capas  106 | reformateo  22 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_no_s1_int8-entropia             capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_no_s1_int8-minmax               capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_no_s1_tf32                      capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_resp_a0.3_s1_fp16               capas  115 | reformateo  31 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_resp_a0.3_s1_fp32               capas  106 | reformateo  22 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet16_resp_a0.3_s1_int8-entropia      capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_resp_a0.3_s1_int8-minmax        capas  113 | reformateo  29 | Conv int8/fp16/fp32 4/15/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet16_resp_a0.3_s1_qdq-entropia       capas  119 | reformateo  35 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet16_resp_a0.3_s1_qdq-minmax         capas  119 | reformateo  35 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet16_resp_a0.3_s1_qdq-percentil      capas  119 | reformateo  35 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet16_resp_a0.3_s1_tf32               capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_akd_b0.03_s3_fp16                capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_akd_b0.03_s3_fp32                capas   97 | reformateo  13 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_akd_b0.03_s3_int8-entropia       capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_akd_b0.03_s3_int8-minmax         capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_akd_b0.03_s3_tf32                capas  111 | reformateo  27 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_no_s3_fp16                       capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_no_s3_fp32                       capas   97 | reformateo  13 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_no_s3_int8-entropia              capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_no_s3_int8-minmax                capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_no_s3_qdq-entropia               capas  119 | reformateo  35 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet4_no_s3_qdq-minmax                 capas  119 | reformateo  35 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet4_no_s3_qdq-percentil              capas  119 | reformateo  35 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet4_no_s3_tf32                       capas  111 | reformateo  27 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_resp_a0.3_s3_fp16                capas  114 | reformateo  30 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_resp_a0.3_s3_fp32                capas   97 | reformateo  13 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet4_resp_a0.3_s3_int8-entropia       capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_resp_a0.3_s3_int8-minmax         capas  110 | reformateo  26 | Conv int8/fp16/fp32 0/17/2 | ConvT int8/fp16/fp32 0/3/1 | otro 0
+  unet4_resp_a0.3_s3_tf32                capas  111 | reformateo  27 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet64_no_s2_fp16                      capas  116 | reformateo  32 | Conv int8/fp16/fp32 0/19/0 | ConvT int8/fp16/fp32 0/4/0 | otro 0
+  unet64_no_s2_fp32                      capas  107 | reformateo  23 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+  unet64_no_s2_int8-entropia             capas  110 | reformateo  26 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet64_no_s2_int8-minmax               capas  110 | reformateo  26 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet64_no_s2_qdq-entropia              capas  115 | reformateo  31 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet64_no_s2_qdq-minmax                capas  115 | reformateo  31 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet64_no_s2_qdq-percentil             capas  115 | reformateo  31 | Conv int8/fp16/fp32 19/0/0 | ConvT int8/fp16/fp32 4/0/0 | otro 0
+  unet64_no_s2_tf32                      capas  113 | reformateo  29 | Conv int8/fp16/fp32 0/0/19 | ConvT int8/fp16/fp32 0/0/4 | otro 0
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_capas_resumen.csv
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_conv_precision.csv
 
-=== referencia PyTorch unet16_resp_a0.3_s1: mejora de SNR global 6.0347 dB (4 s)
-  unet16_resp_a0.3_s1_qdq-entropia       L (dB) todos:+2.0502 0-4:+0.7307 4-8:+0.9006 8-12:+1.4636 12-16:+2.6142 16-20:+4.4365
-  unet16_resp_a0.3_s1_qdq-minmax         L (dB) todos:+7.5460 0-4:+7.1932 4-8:+6.7384 8-12:+6.8942 12-16:+7.6077 16-20:+9.2305
-  unet16_resp_a0.3_s1_qdq-percentil      L (dB) todos:+6.7944 0-4:+2.9213 4-8:+4.0026 8-12:+6.0969 12-16:+8.8069 16-20:+11.8988
+=== Pesos por canal de salida (max |w| por canal; BatchNorm plegada en el ONNX) ===
+  unet64_no_s2             max |w| global     1.586 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx      18.5
+  unet16_no_s1             max |w| global     2.299 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       9.3
+  unet16_resp_a0.3_s1      max |w| global     2.230 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       9.4
+  unet16_akd_b0.03_s3      max |w| global     2.376 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       9.6
+  unet4_no_s3              max |w| global     2.285 (en /decoders.3/red/red.3/Conv) | dispersión entre canales máx      12.7
+  unet4_resp_a0.3_s3       max |w| global     2.923 (en /decoders.3/red/red.3/Conv) | dispersión entre canales máx      11.3
+  unet4_akd_b0.03_s3       max |w| global     1.837 (en /encoders.0/red/red.0/Conv) | dispersión entre canales máx       5.9
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_pesos.csv
 
-=== referencia PyTorch unet4_no_s3: mejora de SNR global 5.4718 dB (1 s)
-  unet4_no_s3_qdq-entropia               L (dB) todos:+2.8020 0-4:+2.4802 4-8:+2.0773 8-12:+2.1259 12-16:+2.8647 16-20:+4.4030
-  unet4_no_s3_qdq-minmax                 L (dB) todos:+17.7480 0-4:+12.3382 4-8:+14.3941 8-12:+17.3500 12-16:+20.5989 16-20:+23.7528
-  unet4_no_s3_qdq-percentil              L (dB) todos:+11.8060 0-4:+7.0131 4-8:+9.2569 8-12:+11.3999 12-16:+14.0365 16-20:+17.0547
-
-=== referencia PyTorch unet64_no_s2: mejora de SNR global 6.0532 dB (9 s)
-  unet64_no_s2_qdq-entropia              L (dB) todos:+0.7408 0-4:+0.9250 4-8:+0.6104 8-12:+0.5373 12-16:+0.6606 16-20:+0.9674
-  unet64_no_s2_qdq-minmax                L (dB) todos:+4.9143 0-4:+3.3258 4-8:+4.2307 8-12:+5.0630 12-16:+5.5835 16-20:+6.2838
-  unet64_no_s2_qdq-percentil             L (dB) todos:+2.6006 0-4:+0.4121 4-8:+0.8264 8-12:+1.9362 12-16:+4.1145 16-20:+5.5932
-
-escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_calidad_variantes.csv
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-entropia grupo todos: +2.0502 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-entropia grupo 0-4: +0.7307 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-entropia grupo 4-8: +0.9006 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-entropia grupo 8-12: +1.4636 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-entropia grupo 12-16: +2.6142 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-entropia grupo 16-20: +4.4365 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-minmax grupo todos: +7.5460 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-minmax grupo 0-4: +7.1932 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-minmax grupo 4-8: +6.7384 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-minmax grupo 8-12: +6.8942 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-minmax grupo 12-16: +7.6077 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-minmax grupo 16-20: +9.2305 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-percentil grupo todos: +6.7944 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-percentil grupo 0-4: +2.9213 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-percentil grupo 4-8: +4.0026 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-percentil grupo 8-12: +6.0969 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-percentil grupo 12-16: +8.8069 dB
-  AVISO L > 0,03 dB: unet16_resp_a0.3_s1_qdq-percentil grupo 16-20: +11.8988 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-entropia grupo todos: +2.8020 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-entropia grupo 0-4: +2.4802 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-entropia grupo 4-8: +2.0773 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-entropia grupo 8-12: +2.1259 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-entropia grupo 12-16: +2.8647 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-entropia grupo 16-20: +4.4030 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-minmax grupo todos: +17.7480 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-minmax grupo 0-4: +12.3382 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-minmax grupo 4-8: +14.3941 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-minmax grupo 8-12: +17.3500 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-minmax grupo 12-16: +20.5989 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-minmax grupo 16-20: +23.7528 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-percentil grupo todos: +11.8060 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-percentil grupo 0-4: +7.0131 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-percentil grupo 4-8: +9.2569 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-percentil grupo 8-12: +11.3999 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-percentil grupo 12-16: +14.0365 dB
-  AVISO L > 0,03 dB: unet4_no_s3_qdq-percentil grupo 16-20: +17.0547 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-entropia grupo todos: +0.7408 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-entropia grupo 0-4: +0.9250 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-entropia grupo 4-8: +0.6104 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-entropia grupo 8-12: +0.5373 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-entropia grupo 12-16: +0.6606 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-entropia grupo 16-20: +0.9674 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-minmax grupo todos: +4.9143 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-minmax grupo 0-4: +3.3258 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-minmax grupo 4-8: +4.2307 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-minmax grupo 8-12: +5.0630 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-minmax grupo 12-16: +5.5835 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-minmax grupo 16-20: +6.2838 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-percentil grupo todos: +2.6006 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-percentil grupo 0-4: +0.4121 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-percentil grupo 4-8: +0.8264 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-percentil grupo 8-12: +1.9362 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-percentil grupo 12-16: +4.1145 dB
-  AVISO L > 0,03 dB: unet64_no_s2_qdq-percentil grupo 16-20: +5.5932 dB
-
-  R1 explicita: elegido 'entropia' (menor pérdida media en val)
-     entropia   L_val media +2.4261 dB | máxima +2.8020 dB
-     minmax     L_val media +12.6470 dB | máxima +17.7480 dB
-     percentil  L_val media +9.3002 dB | máxima +11.8060 dB
-  escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/engines/calib/seleccion_calibrador.json
-[EXP-P4-eval-v2] OK
+=== Rangos de activación (umbral = escala x 127) de las cachés: min-max frente a entropía ===
+  unet64_no_s2             105 tensores | cociente min-max/entropía: mediana 2.79, máx 13.73 (ONNXTRT_unsqueezeTensor_442_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet16_no_s1             105 tensores | cociente min-max/entropía: mediana 2.26, máx 14.60 (/subidas.2/ConvTranspose_output_0) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet16_resp_a0.3_s1      105 tensores | cociente min-max/entropía: mediana 2.51, máx 15.45 (/subidas.2/ConvTranspose_output_0) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet16_akd_b0.03_s3      105 tensores | cociente min-max/entropía: mediana 1.25, máx 2.10 (ONNXTRT_unsqueezeTensor_255_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet4_no_s3              105 tensores | cociente min-max/entropía: mediana 1.93, máx 14.16 (/decoders.3/red/red.0/Conv_output_0) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet4_resp_a0.3_s3       105 tensores | cociente min-max/entropía: mediana 1.75, máx 12.44 (ONNXTRT_unsqueezeTensor_357_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+  unet4_akd_b0.03_s3       105 tensores | cociente min-max/entropía: mediana 1.44, máx 14.71 (ONNXTRT_unsqueezeTensor_408_output) | cabeceras: TRT-100300-EntropyCalibration2 / TRT-100300-MinMaxCalibration
+escrito /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4/resultados/P4_paso5_rangos.csv
+[EXP-P4-paso5-v1] OK
