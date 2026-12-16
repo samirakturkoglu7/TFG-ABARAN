@@ -1,0 +1,96 @@
+# EXP-P4 — Paso 4c: semillas adicionales (D85, D99)
+# Versión de este fichero: EXP-P4-paso4c-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Escribe P4/onnx_semillas/*.onnx y semillas_onnx.json (versionados),
+#   engines/<run>_int8-*.engine (no versionados), engines/calib/<run>_*.cache, manifest.json y resultados.
+# PYTHONUTF8=1 solo vale para la sesión de consola (codificación de los ficheros de texto con el lanzador).
+# El test NO se usa.
+#
+# DURACIÓN ESTIMADA [E]: B4 exportar 1-2 min | B7 int8 (4 modelos x 2 calibradores) 5-15 min |
+#   B8 evaluación en val 2-4 min.
+#
+# Ficheros que me tienen que llegar:
+#   P4/resultados/P4_paso4c_exportar.txt, P4_paso4c_int8.txt, P4_paso4c_engines.csv, P4_paso4c_val.txt,
+#   P4/onnx_semillas/semillas_onnx.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script de las semillas
+mv ~/Descargas/semillas_d85.py Metodologia_Oficial/P4/semillas_d85.py
+
+# A3. Sustituir la bitácora por la v11 (D97, D98, D99)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso4c_semillas.txt Metodologia_Oficial/P4/comandos/P4_paso4c_semillas.txt
+
+# A5. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4-paso4c-v1|EXP-P4-bitacora-v11" Metodologia_Oficial/P4/semillas_d85.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A6. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/semillas_d85.py
+
+# A7. Añadir a git
+git add Metodologia_Oficial/P4/semillas_d85.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso4c_semillas.txt
+
+# A8. Commit
+git commit -m "EXP-P4 paso 4c: semillas_d85.py (D85, D99); bitacora v11 (D97, D98, D99)"
+
+# A9. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (consola de texto, MAXN)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador
+grep -n "^VERSION" P4/semillas_d85.py
+
+# B4. Exportar las 4 semillas a ONNX y comprobarlas (CPU). Debe terminar con "exportar OK".
+python3 P4/semillas_d85.py exportar 2>&1 | tee P4/resultados/P4_paso4c_exportar.txt
+
+# B5. Codificación UTF-8 y temperatura ambiente para el lanzador
+export PYTHONUTF8=1
+
+# B6. Temperatura ambiente
+export TFG_TEMP_AMBIENTE=23.5
+
+# B7. INT8 implícito (entropía y min-max) de las 4 semillas en MAXN. Si dice que el estado no es válido para
+#     MAXN, repite SIN --ya-aplicado.
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/semillas_d85.py int8 2>&1 | tee P4/resultados/P4_paso4c_int8.txt
+
+# B8. Evaluación en VALIDACIÓN de los 8 engines nuevos
+python3 P4/evaluar_engines.py --particion val --engines unet16_resp_a0.3_s2_int8-entropia unet16_resp_a0.3_s2_int8-minmax unet16_resp_a0.3_s3_int8-entropia unet16_resp_a0.3_s3_int8-minmax unet4_no_s1_int8-entropia unet4_no_s1_int8-minmax unet4_no_s2_int8-entropia unet4_no_s2_int8-minmax 2>&1 | tee P4/resultados/P4_paso4c_val.txt
+
+# B9. Comprobar que los ONNX de las semillas NO están ignorados por git (no debe salir nada)
+git check-ignore -v P4/onnx_semillas/unet4_no_s1.onnx
+
+# B10. Añadir ONNX, resultados, manifiesto y cachés
+git add P4/onnx_semillas/ P4/resultados/ engines/manifest.json engines/calib/
+
+# B11. Comprobar que no se cuela ningún .engine ni la timing cache (no debe salir nada)
+git status --short | grep -E "\.engine|timing_cache"
+
+# B12. Commit
+git commit -m "EXP-P4 paso 4c: semillas adicionales (D85), int8 implicito y evaluacion en val"
+
+# B13. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull

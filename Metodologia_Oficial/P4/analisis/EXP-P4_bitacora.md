@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v10 -->
+<!-- VERSION: EXP-P4-bitacora-v11 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -420,6 +420,17 @@ Ficheros: P4_mixto.log, P4_mixto_fuentes.csv, P4_mixto_pasos.csv, engines/calib/
   - **Aviso:** el tramo de 16-20 dB del teacher pierde 0,80 dB, igual que el implícito oficial del teacher en ese tramo. R2 se definió sobre la L global; en el informe se dará también por tramo.
 - **QAT:** con 5 capas protegidas ya se cumple el objetivo, así que la mitigación sin reentrenar basta. Se propone dejar QAT como trabajo futuro (decisión del usuario pendiente).
 
+## Decisiones tras la PARADA 2 (2026-12-16 13:38)
+
+- **D97. No se amplía la parte oficial a todas las semillas.** Se mantiene D85: semillas extra solo para unet16_resp_a0.3 (s2, s3) y unet4_no (s1, s2). Consecuencia que se declarará en el informe: las comparaciones entre tipos de KD frente a la cuantización se basan en una semilla por configuración (la representativa de P3) y no permiten separar el efecto del KD del de la semilla.
+  - Criterio de P3 para esa semilla [V] (P3/exportar_onnx.py): la de mejora de SNR en test más cercana a la media de sus 3 semillas; ante empate, la menor.
+- **D98. QAT queda como trabajo futuro.** Motivos: la cuantización mixta sin reentrenar (D96) ya cumple; QAT cambiaría los pesos del P3 que comparan P4 y P5; ModelOpt no es instalable en este entorno (Paso 1b); en el trabajo de Unai, QAT perdió más que PTQ.
+- **D99. Implementación de D85 (semillas_d85.py EXP-P4-paso4c-v1).**
+  - ONNX exportados con la misma función que P3 (P3/exportar_onnx.py, opset 17) en P4/onnx_semillas/, con su propio manifiesto (semillas_onnx.json). No se toca modelos/modelos_onnx.json. Se versionan, como los ONNX de students de P3.
+  - Comprobación ONNX frente a PyTorch con el criterio de P3 (< 1e-4 u OK_FP32, D68), pero con 160 ejemplos de VALIDACIÓN, no de test.
+  - INT8 implícito con entropía y min-max mediante cuantizar_implicito.py sin cambios en su lógica (mismo conjunto de calibración D82 y mismas flags D80).
+  - Evaluación en validación con evaluar_engines.py. En el Paso 6 hay que impedir que estos engines se escriban en calidad.csv como oficiales (P5 usa una semilla por configuración): se resolverá al preparar el Paso 6.
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -430,6 +441,5 @@ Ficheros: P4_mixto.log, P4_mixto_fuentes.csv, P4_mixto_pasos.csv, engines/calib/
 
 ## Pendientes
 
-- Decidir D97: ampliar la parte oficial (FP16 + INT8 implícito) a las 3 semillas de los 6 students, o mantener D85.
-- Decidir QAT: trabajo futuro (propuesta) o QAT corto sobre un modelo.
-- Paso 4c (semillas) y Paso 6 (test; incluye los 3 mixtos, a los que R2 también aplica).
+- Paso 4c (D85, D99): exportar, construir y evaluar en val las 4 semillas extra.
+- Paso 6: test de todos los engines (oficiales, explícitos, mixtos y semillas; estas últimas fuera de calidad.csv).
