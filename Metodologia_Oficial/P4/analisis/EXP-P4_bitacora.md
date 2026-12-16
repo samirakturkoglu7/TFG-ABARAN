@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v7 -->
+<!-- VERSION: EXP-P4-bitacora-v8 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -336,14 +336,44 @@ Ficheros: `P4_paso5.txt`, `P4_paso5_capas_resumen.csv`, `P4_paso5_conv_precision
   - Prueba previa en el PC con un ONNX de juguete (Conv, ReLU, MaxPool, ConvTranspose, Concat, Sub): 3 Conv/ConvT con Q/DQ (6 Q + 6 DQ), el ONNX pasa onnx.checker y ONNX Runtime lo ejecuta. Solo es una comprobación de mecánica.
 - **Qué se espera ver [I, a contrastar]:** en el w4 explícito, convoluciones en INT8, que el implícito no consiguió. Si TensorRT no fusiona algún Q/DQ, la capa quedará en FP16/FP32 y se verá en el inspector (se repite informe_capas.py).
 
+## Paso 4b — Resultados (2026-12-16 11:02-11:31)
+
+Ficheros: `P4_paso4b_humo.txt`, `P4_paso4b_construir.txt`, `P4_paso4b_engines.csv`, `P4_calidad_variantes.csv`, `engines/calib/*_qdq_umbrales.json`, `seleccion_calibrador.json`.
+
+- **Incidencia.** La placa se había reiniciado: nvpmodel seguía en MAXN, pero se habían perdido jetson_clocks, el ventilador fijo y la zona tj. El lanzador con --ya-aplicado paró correctamente. Se reaplicó MAXN con set_profile.sh (lanzador sin --ya-aplicado, 11:02, VÁLIDO) [V]. Tras el reinicio, los contadores soctherm_oc volvieron a 0. oc3 subió a 8 y luego a 20 durante las comprobaciones del teacher, nunca dentro de una construcción [V].
+- **9 engines explícitos construidos [V].** 23 de 23 convoluciones con Q/DQ. Tamaño: 1,61 MB (w16, frente a 2,35 del implícito), 0,64 MB (w4), 16,96 MB (teacher). 119 capas (students) y 115 (teacher). Las estadísticas con ONNX Runtime tardaron 12 s (w16), 3 s (w4) y 92 s (teacher).
+- **Umbrales [V]:** las colas de las activaciones del decodificador son muy largas.
+  - unet16_resp, Concat_3: min-max 754,7 | p99,99 159,9 | entropía 50,9.
+  - Teacher, Concat (primer decodificador): min-max 1178,7 | p99,99 64,5 | entropía 79,4.
+  - Los umbrales de entropía propios están cerca de los de TensorRT (por ejemplo, teacher decoders.3 red.5: 8,34 propio frente a 8,58 de la caché de TensorRT).
+- **Pérdida en VALIDACIÓN, L global en dB [V]:**
+
+  | modelo | explícito min-max | explícito percentil | explícito entropía | implícito entropía (referencia) |
+  |---|---|---|---|---|
+  | unet16_resp_a0.3_s1 | 7,55 | 6,79 | **2,05** | 0,004 (4 de 23 capas en INT8) |
+  | unet4_no_s3 | 17,75 | 11,81 | **2,80** | 0,003 (0 de 23 capas en INT8) |
+  | unet64_no_s2 | 4,91 | 2,60 | **0,74** | 0,26 (23 de 23 capas en INT8) |
+
+- **R1 explícito [V]:** entropía (media 2,43 dB sobre unet16_resp y unet4_no, D92), frente a percentil (9,30) y min-max (12,65).
+- **Señales que no cuadran [V] e hipótesis [I]:**
+  1. En el teacher, con las 23 convoluciones en INT8 en los dos métodos y umbrales de entropía parecidos, el explícito pierde 0,74 dB y el implícito 0,26 dB.
+  2. La diferencia máxima entre el engine explícito y ONNX Runtime con el mismo ONNX Q/DQ es grande: 0,35 (w16, entropía), 0,33 (w4), 0,07 (teacher), y entre 1 y 4 con min-max. [I] Puede deberse a redondeos de un escalón INT8 que difieren entre implementaciones (con umbrales de 50, el escalón vale unos 0,4), o a que TensorRT traduce de otra forma alguna parte (por ejemplo, el eje por canal de las ConvTranspose, o la propagación de Q/DQ a través de Concat y MaxPool).
+  3. Las pérdidas de min-max y percentil del explícito son mucho mayores que las del implícito.
+- **PARADA 2 anticipada.** R2 (Paso 2) dice que también se para si un engine explícito pierde más de 0,5 dB en test. En validación, los tres explícitos con entropía ya superan 0,5 dB. Antes de proponer mitigaciones hay que saber de dónde sale la pérdida: D95.
+- **D95. Diagnóstico de la pérdida explícita en CPU (diagnostico_qdq.py EXP-P4-diag-v1).** Se hace antes de la PARADA 2 y no toca el test.
+  - (A) El mismo esquema Q/DQ simulado de forma ideal con ONNX Runtime sin optimizaciones (Q y DQ en coma flotante), en validación completa. Si L_ORT ≈ L_TensorRT, la pérdida es del esquema; si L_ORT << L_TensorRT, la añade TensorRT.
+  - (B) Sensibilidad con entropía en 1000 ejemplos de val: solo pesos, solo activaciones, y una convolución cada vez (23).
+  - Además se repite informe_capas.py para ver con el inspector en qué precisión calcula cada convolución de los engines explícitos (el fichero recibido como P4_paso4b_capas.txt era la salida de la evaluación, no la del inspector).
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
+- **Placa reiniciada:** tras cualquier reinicio, el lanzador se usa SIN --ya-aplicado la primera vez (reaplica set_profile.sh).
 - **INT8 implícito del w4 = FP16 (Hallazgo 1):** hay que declararlo en P5. El engine w4 "int8" oficial no aporta un punto INT8 real; el coste INT8 real del w4 solo lo dará el engine explícito.
 - **Sobrecorriente (D86):** leer soctherm_oc antes y después de cada construcción oficial y de cada medida de coste.
 
 ## Pendientes
 
-- Paso 4b: Q/DQ explícitos (cuantizar_explicito.py), evaluación en val, R1 explícito, informe por capa de los explícitos.
-- Paso 4c: semillas adicionales (D85).
-- Paso 6: test.
+- D95: diagnóstico de la pérdida explícita (diagnostico_qdq.py) e informe por capa de los explícitos.
+- PARADA 2 (anticipada para los explícitos): mitigaciones según el diagnóstico.
+- Paso 4c: semillas adicionales (D85). Paso 6: test.

@@ -1,0 +1,83 @@
+# EXP-P4 — Paso 4b (diagnóstico, D95): de dónde sale la pérdida explícita + informe por capa de los explícitos
+# Versión de este fichero: EXP-P4-diag-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Solo CPU (ONNX Runtime) y lectura de engines. No hace falta el lanzador.
+# No usa el test.
+# DURACIÓN ESTIMADA [E]: B4 2-4 min; B5 30-60 min (el teacher es la mayor parte). ES UNA EJECUCIÓN LARGA.
+#   B5 se lanza en segundo plano con nohup (puedes dejarla sola) y es reanudable: si se corta, repite B5 y
+#   salta lo ya calculado.
+#
+# Ficheros que me tienen que llegar:
+#   P4/resultados/P4_paso4b_capas.txt (salida del inspector, esta vez sí)
+#   P4/resultados/P4_paso5_conv_precision.csv y P4_paso5_capas_resumen.csv (regenerados, con los explícitos)
+#   P4/resultados/P4_paso4b_val.txt (si existe: la salida de la evaluación del paso anterior)
+#   P4/resultados/P4_diag.log, P4_diag_completo.csv, P4_diag_sensibilidad.csv
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script de diagnóstico
+mv ~/Descargas/diagnostico_qdq.py Metodologia_Oficial/P4/diagnostico_qdq.py
+
+# A3. Sustituir la bitácora por la v8 (resultados del 4b y D95)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso4b_diag.txt Metodologia_Oficial/P4/comandos/P4_paso4b_diag.txt
+
+# A5. Comprobar marcadores (deben salir 2 líneas)
+grep -h -E "^# VERSION: EXP-P4-diag-v1|EXP-P4-bitacora-v8" Metodologia_Oficial/P4/diagnostico_qdq.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A6. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/diagnostico_qdq.py
+
+# A7. Añadir a git
+git add Metodologia_Oficial/P4/diagnostico_qdq.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso4b_diag.txt
+
+# A8. Commit
+git commit -m "EXP-P4 paso 4b: diagnostico_qdq.py (D95); bitacora v8"
+
+# A9. Push
+git push
+
+######################################################################
+# PARTE B — JETSON
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador
+grep -n "^VERSION" P4/diagnostico_qdq.py
+
+# B4. Informe por capa con los engines explícitos (2-4 min). Debe terminar con "[EXP-P4-paso5-v1] OK".
+python3 P4/informe_capas.py 2>&1 | tee P4/resultados/P4_paso4b_capas.txt
+
+# B5. Diagnóstico en segundo plano (30-60 min). Termina cuando el log acaba en "[EXP-P4-diag-v1] OK".
+nohup python3 P4/diagnostico_qdq.py > P4/resultados/P4_diag.log 2>&1 &
+
+# B6. Seguir el avance (Ctrl+C solo deja de mirar, no para el proceso)
+tail -f P4/resultados/P4_diag.log
+
+# B7. Cuando termine: añadir resultados
+git add P4/resultados/
+
+# B8. Commit
+git commit -m "EXP-P4 paso 4b: diagnostico de la perdida explicita e informe por capa"
+
+# B9. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull
