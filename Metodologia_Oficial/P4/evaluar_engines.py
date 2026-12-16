@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VERSION: EXP-P4-eval-v2
+# VERSION: EXP-P4-eval-v3
 """
 EXP-P4 - Evaluación de la calidad de los engines (Paso 4a en VALIDACIÓN; Paso 6 en TEST).
 
@@ -17,7 +17,12 @@ Reglas aplicadas (fijadas en el Paso 2, bitácora EXP-P4):
      sus modelos; empate (< 0,01 dB) -> menor L máxima; nuevo empate (< 0,01 dB) -> entropía.
      Escribe engines/calib/seleccion_calibrador.json (no sobrescribe un método ya elegido salvo --forzar-seleccion).
   D84: con --particion test se niega a evaluar engines int8 si no existe la selección del calibrador.
-  R2 (test): PARADA 2 si algún int8 tiene L global > 0,5 dB; se informa toda L > 0,03 dB; FP16 debe tener L < 0,1 dB.
+  R2 (test): PARADA 2 si algún int8 CANDIDATO tiene L global > 0,5 dB (D100: candidatos = int8 implícito con el
+     calibrador elegido por R1, en cualquier semilla, y los mixtos de D96; los descartados en val -min-max implícito,
+     explícitos con todas las capas- se informan sin parar). Se informa toda L > 0,03 dB y, aparte, todo grupo de SNR
+     con L > 0,5 dB. FP16 debe tener L < 0,1 dB.
+  D100: "oficial" (modelos/calidad.csv) solo para la semilla representativa de P3 (modelos/modelos_onnx.json); las
+     semillas adicionales de D85 van solo a P4_calidad_variantes.csv.
 Escritura:
   - P4/resultados/P4_calidad_variantes.csv: todas las filas (sustituye las de la misma partición, engine y grupo).
   - modelos/calidad.csv (solo en test y solo engines oficiales, D81): runtime=tensorrt, precision fp32|tf32|fp16|int8.
@@ -43,7 +48,7 @@ import calidad  # noqa: E402  (P3, EXP-P3-paso3-v1)
 import modelos  # noqa: E402  (P3, EXP-P3-paso4-v1)
 import construir_engines as ce  # noqa: E402
 
-VERSION = "EXP-P4-eval-v2"
+VERSION = "EXP-P4-eval-v3"
 # D92: en el método explícito, R1 solo usa los 2 modelos registrados en D74 (el teacher se informa aparte)
 RUNS_R1 = {"explicita": {"unet16_resp_a0.3_s1", "unet4_no_s3"}}
 SELECCION = ce.ENGINES / "calib" / "seleccion_calibrador.json"
@@ -167,7 +172,25 @@ def aplicar_r1(filas, metodo):
             "version_script": VERSION}
 
 
+def runs_representativos():
+    j = json.loads((MO / "modelos" / "modelos_onnx.json").read_text(encoding="utf-8"))
+    return {d["run"] for d in j["modelos"].values()}
+
+
+def es_candidato(e, seleccion):
+    """D100: int8 que podría usarse (R2 le aplica con PARADA 2)."""
+    if e["precision"] != "int8":
+        return False
+    if e.get("metodo") == "mixta":
+        return True
+    if e.get("metodo") == "implicita":
+        return seleccion.get("implicita", {}).get("elegido") == e.get("calibrador")
+    return False
+
+
 def es_oficial(clave, e, seleccion):
+    if e["modelo"] not in runs_representativos():
+        return False
     if e["precision"] in ("fp32", "tf32", "fp16"):
         return True
     if e["precision"] == "int8" and e.get("metodo") == "implicita":
@@ -275,8 +298,15 @@ def main(argv=None):
     if args.particion == "test":
         for f in glob:
             if f["precision"] == "int8" and float(f["perdida_db"]) > 0.5:
-                print(f"  PARADA 2: {f['engine']} pierde {f['perdida_db']} dB (> 0,5 dB)")
-                parada = True
+                if es_candidato(man[f["engine"]], seleccion):
+                    print(f"  PARADA 2: {f['engine']} pierde {f['perdida_db']} dB (> 0,5 dB)")
+                    parada = True
+                else:
+                    print(f"  R2 informativo (descartado en val, D100): {f['engine']} pierde {f['perdida_db']} dB")
+        for f in filas:
+            if f["snr_grupo"] != "todos" and f["precision"] == "int8" and float(f["perdida_db"]) > 0.5 \
+                    and es_candidato(man[f["engine"]], seleccion):
+                print(f"  AVISO R2 por grupo (no para): {f['engine']} grupo {f['snr_grupo']}: {f['perdida_db']} dB")
             if f["precision"] == "fp16":
                 ok = float(f["perdida_db"]) < 0.1
                 print(f"  criterio FP16 (< 0,1 dB): {f['engine']} {f['perdida_db']} dB -> {'CUMPLE' if ok else 'NO CUMPLE'}")

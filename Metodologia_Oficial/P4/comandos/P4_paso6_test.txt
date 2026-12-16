@@ -1,0 +1,79 @@
+# EXP-P4 — Paso 6 de 10: calidad en TEST de todos los engines (R2, D100)
+# Versión de este fichero: EXP-P4-paso6-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Escribe P4/resultados/P4_calidad_variantes.csv y añade filas
+#   runtime=tensorrt a modelos/calidad.csv (solo engines oficiales, D81, D100).
+# EL TEST SE USA AQUÍ POR PRIMERA Y ÚNICA VEZ. No repitas B5 salvo que falle antes de terminar.
+# Si sale "PARADA 2 activada", el script termina con código 5 después de guardar todo: me envías los ficheros y
+#   esperamos la decisión.
+#
+# DURACIÓN ESTIMADA [E]: B5 5-15 min (unos 60 engines sobre 5000 ejemplos; el teacher es lo más lento).
+#
+# Ficheros que me tienen que llegar:
+#   P4/resultados/P4_paso6_test.txt, P4/resultados/P4_calidad_variantes.csv, modelos/calidad.csv
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Sustituir evaluar_engines.py por la v3 (D100)
+mv ~/Descargas/evaluar_engines.py Metodologia_Oficial/P4/evaluar_engines.py
+
+# A3. Sustituir la bitácora por la v12 (Paso 4c, D100)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso6_test.txt Metodologia_Oficial/P4/comandos/P4_paso6_test.txt
+
+# A5. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4-eval-v3|EXP-P4-bitacora-v12" Metodologia_Oficial/P4/evaluar_engines.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A6. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/evaluar_engines.py
+
+# A7. Añadir a git
+git add Metodologia_Oficial/P4/evaluar_engines.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso6_test.txt
+
+# A8. Commit (D100 queda registrada ANTES de mirar el test)
+git commit -m "EXP-P4 paso 6: evaluar_engines v3 (D100); bitacora v12 (paso 4c)"
+
+# A9. Push
+git push
+
+######################################################################
+# PARTE B — JETSON
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador
+grep -n "^VERSION" P4/evaluar_engines.py
+
+# B4. Codificación UTF-8 para esta sesión
+export PYTHONUTF8=1
+
+# B5. Evaluación en TEST de todos los engines del manifiesto (5-15 min)
+python3 P4/evaluar_engines.py --particion test 2>&1 | tee P4/resultados/P4_paso6_test.txt
+
+# B6. Añadir resultados y calidad.csv
+git add P4/resultados/ modelos/calidad.csv
+
+# B7. Commit
+git commit -m "EXP-P4 paso 6: calidad en test de todos los engines"
+
+# B8. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull

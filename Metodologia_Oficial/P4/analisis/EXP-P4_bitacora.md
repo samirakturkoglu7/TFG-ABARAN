@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v11 -->
+<!-- VERSION: EXP-P4-bitacora-v12 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -431,6 +431,33 @@ Ficheros: P4_mixto.log, P4_mixto_fuentes.csv, P4_mixto_pasos.csv, engines/calib/
   - INT8 implícito con entropía y min-max mediante cuantizar_implicito.py sin cambios en su lógica (mismo conjunto de calibración D82 y mismas flags D80).
   - Evaluación en validación con evaluar_engines.py. En el Paso 6 hay que impedir que estos engines se escriban en calidad.csv como oficiales (P5 usa una semilla por configuración): se resolverá al preparar el Paso 6.
 
+## Paso 4c — Resultados (2026-12-16 13:54-14:07; semillas_d85.py EXP-P4-paso4c-v1)
+
+Ficheros: P4_paso4c_exportar.txt, P4_paso4c_int8.txt, P4_paso4c_engines.csv, P4_paso4c_val.txt, P4/onnx_semillas/semillas_onnx.json.
+
+- **ONNX [V]:** las 4 semillas OK con el criterio de P3 (dif. máx. ≤ 2,6e-5 frente a PyTorch CPU, 160 ejemplos de val).
+- **Engines [V]:** 8 construidos en MAXN, sin eventos de sobrecorriente durante la construcción (oc3 6240 antes y después).
+- **Pérdida en VALIDACIÓN, L global en dB [V]:**
+
+  | modelo | s1 | s2 | s3 |
+  |---|---|---|---|
+  | unet16_resp entropía | 0,0042 | 0,0102 | 0,0032 |
+  | unet16_resp min-max | 0,96 | 1,46 | 1,10 |
+  | unet4_no entropía | 0,0075 | 0,0028 | 0,0031 |
+  | unet4_no min-max | 0,0075 | 0,0028 | 0,0031 |
+
+  - Lo medido con la semilla representativa se repite en las otras dos: la entropía pierde ≤ 0,01 dB y el min-max pierde mucho en el w16 (0,96-1,46 dB).
+  - En el w4, entropía y min-max dan exactamente el mismo resultado en las tres semillas. [I] Encaja con el Hallazgo 1 (el w4 no tiene ninguna capa en INT8, así que el calibrador no cambia nada); para las semillas nuevas no se ha comprobado con el inspector.
+- **Aviso:** evaluar_engines v2 marca estas filas como oficial = "si" (en val no tiene efecto). Se corrige en v3 (D100) antes del test.
+
+## Paso 6 — Preparación (antes de tocar el test)
+
+- **D100. Alcance de "oficial" y de R2 en test (evaluar_engines.py EXP-P4-eval-v3).**
+  - Oficial (se escribe en modelos/calidad.csv): solo la semilla representativa de P3 (modelos_onnx.json), en fp32, tf32, fp16 y el int8 implícito con el calibrador de R1. Las semillas de D85 van solo a P4_calidad_variantes.csv.
+  - PARADA 2 (L global > 0,5 dB) solo para los int8 candidatos a usarse: implícito con entropía (todas las semillas) y los 3 mixtos de D96. Los descartados en val (min-max implícito y explícitos con todas las capas en INT8) se evalúan y se informan, pero no paran: ya se sabe por val que no se usarán, y parar no cambiaría ninguna decisión.
+  - Se informa además todo grupo de SNR con L > 0,5 dB en un candidato (aviso, sin parar), por lo visto en el teacher a 16-20 dB.
+  - El test se evalúa una sola vez, con todos los engines del manifiesto.
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -441,5 +468,5 @@ Ficheros: P4_mixto.log, P4_mixto_fuentes.csv, P4_mixto_pasos.csv, engines/calib/
 
 ## Pendientes
 
-- Paso 4c (D85, D99): exportar, construir y evaluar en val las 4 semillas extra.
-- Paso 6: test de todos los engines (oficiales, explícitos, mixtos y semillas; estas últimas fuera de calidad.csv).
+- Paso 6: test de todos los engines (D100).
+- Paso 7: portabilidad 7W. Paso 8: medir_inferencia con TensorRT, perfil de batch y sonda de coste. Paso 9: PTQ PyTorch. Paso 10: figuras.
