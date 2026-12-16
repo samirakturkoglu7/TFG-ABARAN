@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v8 -->
+<!-- VERSION: EXP-P4-bitacora-v9 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -365,6 +365,29 @@ Ficheros: `P4_paso4b_humo.txt`, `P4_paso4b_construir.txt`, `P4_paso4b_engines.cs
   - (B) Sensibilidad con entropía en 1000 ejemplos de val: solo pesos, solo activaciones, y una convolución cada vez (23).
   - Además se repite informe_capas.py para ver con el inspector en qué precisión calcula cada convolución de los engines explícitos (el fichero recibido como P4_paso4b_capas.txt era la salida de la evaluación, no la del inspector).
 
+## Paso 4b — Diagnóstico D95 (inicio 2026-12-16 12:03; P4_diag.log, P4_diag_completo.csv, P4_diag_sensibilidad.csv)
+
+- **(A) TensorRT reproduce la cuantización simulada ideal [V].** L_ORT frente a L_TensorRT en validación (5000), 9 casos: diferencia máxima 0,003 dB (w16 entropía 2,0515 / 2,0502; w4 2,8008 / 2,8020; teacher 0,7406 / 0,7408; igual con min-max y percentil). La pérdida es del ESQUEMA (umbrales por tensor), no de la traducción. Se descarta la hipótesis del eje de las ConvTranspose. La dif. máx. 0,35 frente a ORT eran saltos sueltos de un escalón INT8 que no cambian la media.
+- **(B) Sensibilidad (entropía, 1000 val, 200/tramo; resolución de la medida ≈ ±0,03 dB) [V].**
+  - Pesos solos: 0,03 (w16), 0,15 (w4), −0,01 (teacher). Activaciones solas: ≈ pérdida total. La pérdida es de las ACTIVACIONES.
+  - Por capa, las sensibles son las de resolución completa (1024): encoders.0 red.3, decoders.3 red.0, decoders.3 red.3 y cabeza (y encoders.1 red.3 en w16). Ejemplos: w16 decoders.3 red.3 1,38 dB; w4 decoders.3 red.0 1,41 y cabeza 1,11; teacher encoders.0 red.3 0,44 y cabeza 0,34. Las 12 capas centrales: < 0,03 dB.
+  - [I] Las últimas capas escriben directamente la señal de salida; con SNR alta el residuo es pequeño y el ruido de redondeo domina (la pérdida crece con la SNR desde el Paso 4a).
+  - Coherente con el implícito: en w16, TensorRT eligió INT8 solo en decoders.0 y decoders.1, que son de las insensibles.
+- **Informe por capa repetido [V].** Los 9 explícitos tienen 19/19 Conv y 4/4 ConvTranspose en INT8 (P4_paso5_capas_resumen.csv). En el implícito del teacher la cabeza recibe INT8 y saca FP32.
+- **Sigue abierto:** teacher explícito 0,74 dB frente a implícito 0,26 dB con las mismas capas en INT8. Ya no puede ser TensorRT; queda la diferencia de umbrales (propios frente a la caché de TensorRT). Se comprueba en D96 (paso 1).
+
+## PARADA 2 — Decisión (2026-12-16 12:50): opción B, cuantización explícita mixta
+
+Opciones presentadas: A (cerrar el explícito como resultado negativo), B (A + mixta), C (QAT). El usuario elige **B**. Los INT8 oficiales siguen siendo los implícitos con entropía; los mixtos no son oficiales (metodo = mixta).
+
+- **D96. Regla de la cuantización mixta (mixto_qdq.py EXP-P4-mixto-v1), fijada ANTES de ejecutarla.** Se declara que es posterior a ver la sensibilidad por capa (D95), que es justo lo que la motiva.
+  1. Fuente de umbrales: propio (D94) o caché de entropía de TensorRT (Paso 4a); la de menor L_ORT en val completa con todas las convoluciones cuantizadas.
+  2. Orden: sensibilidad por capa de P4_diag_sensibilidad.csv (umbrales propios), de mayor a menor.
+  3. Voraz: se quitan los Q/DQ (FP16 en TensorRT) de las k capas más sensibles, k = 1, 2, …, hasta el primer k con L_ORT val (5000) ≤ 0,25 dB (mitad del umbral de R2, margen para el test).
+  4. Se construye el engine (INT8+FP16, TF32 off, igual que D94) y se evalúa en val con evaluar_engines.py. seleccion_calibrador.json recibe "mixta" fijada por D96 (no por R1) para que el Paso 6 la acepte (D84).
+  Modelos: unet16_resp_a0.3_s1, unet4_no_s3 y teacher. El test no se usa.
+- **QAT:** no forma parte de B. Queda pendiente de decidir tras ver B (ver Pendientes).
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -374,6 +397,6 @@ Ficheros: `P4_paso4b_humo.txt`, `P4_paso4b_construir.txt`, `P4_paso4b_engines.cs
 
 ## Pendientes
 
-- D95: diagnóstico de la pérdida explícita (diagnostico_qdq.py) e informe por capa de los explícitos.
-- PARADA 2 (anticipada para los explícitos): mitigaciones según el diagnóstico.
-- Paso 4c: semillas adicionales (D85). Paso 6: test.
+- D96: simulación mixta (CPU), construcción (MAXN) y evaluación en val de los 3 engines mixtos.
+- Decidir si se hace un QAT corto (1 modelo) tras ver D96.
+- Paso 4c: semillas adicionales (D85). Paso 6: test (incluye los mixtos, R2 también les aplica).

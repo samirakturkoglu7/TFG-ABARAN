@@ -1,0 +1,98 @@
+# EXP-P4 — Paso 4b (PARADA 2, opción B): cuantización INT8 explícita MIXTA (regla D96)
+# Versión de este fichero: EXP-P4-mixto-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Escribe engines/calib/<run>_mixto.json (versionado), engines/qdq/*-mixto.onnx
+#   (no versionado, D93), engines/<run>_qdq-mixto.engine, manifest.json, seleccion_calibrador.json y resultados.
+# El test NO se usa.
+#
+# DURACIÓN ESTIMADA [E]:
+#   B4 simulación en CPU: 15-40 min (el teacher, unos 3 min por cada paso del voraz). ES UNA EJECUCIÓN LARGA.
+#      Va con nohup y es reanudable (salta los modelos que ya tienen <run>_mixto.json).
+#   B7 construcción en MAXN: 3-10 min.   B8 evaluación en val: 2-4 min.   B9 informe por capa: 2-4 min.
+#
+# Ficheros que me tienen que llegar:
+#   P4/resultados/P4_mixto.log, P4_mixto_fuentes.csv, P4_mixto_pasos.csv, P4_mixto_construir.txt,
+#   P4_mixto_engines.csv, P4_mixto_val.txt, P4_mixto_capas.txt, P4_paso5_capas_resumen.csv,
+#   engines/calib/*_mixto.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script de la cuantización mixta
+mv ~/Descargas/mixto_qdq.py Metodologia_Oficial/P4/mixto_qdq.py
+
+# A3. Sustituir la bitácora por la v9 (diagnóstico D95, decisión de la PARADA 2, regla D96)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso4b_mixto.txt Metodologia_Oficial/P4/comandos/P4_paso4b_mixto.txt
+
+# A5. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4-mixto-v1|EXP-P4-bitacora-v9" Metodologia_Oficial/P4/mixto_qdq.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A6. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/mixto_qdq.py
+
+# A7. Añadir a git
+git add Metodologia_Oficial/P4/mixto_qdq.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso4b_mixto.txt
+
+# A8. Commit (la regla D96 queda registrada ANTES de ejecutarla)
+git commit -m "EXP-P4 PARADA 2 opcion B: mixto_qdq.py (D96), bitacora v9"
+
+# A9. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (consola de texto)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador
+grep -n "^VERSION" P4/mixto_qdq.py
+
+# B4. Simulación en CPU en segundo plano (15-40 min). Termina cuando el log acaba en "simular OK".
+nohup python3 P4/mixto_qdq.py simular > P4/resultados/P4_mixto.log 2>&1 &
+
+# B5. Seguir el avance (Ctrl+C solo deja de mirar)
+tail -f P4/resultados/P4_mixto.log
+
+# B6. Temperatura ambiente para el lanzador
+export TFG_TEMP_AMBIENTE=23.5
+
+# B7. Construcción de los 3 engines mixtos en MAXN. Si dice que el estado no es válido para MAXN (placa
+#     reiniciada), repite este mismo comando SIN --ya-aplicado.
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/mixto_qdq.py construir 2>&1 | tee P4/resultados/P4_mixto_construir.txt
+
+# B8. Evaluación en VALIDACIÓN de los 3 engines mixtos
+python3 P4/evaluar_engines.py --particion val --engines unet16_resp_a0.3_s1_qdq-mixto unet4_no_s3_qdq-mixto unet64_no_s2_qdq-mixto 2>&1 | tee P4/resultados/P4_mixto_val.txt
+
+# B9. Informe por capa (comprueba qué capas quedaron en INT8 y cuáles en FP16)
+python3 P4/informe_capas.py 2>&1 | tee P4/resultados/P4_mixto_capas.txt
+
+# B10. Añadir resultados, manifiesto y configuraciones
+git add P4/resultados/ engines/manifest.json engines/calib/
+
+# B11. Comprobar que no se cuela ningún .engine, .onnx de qdq ni la timing cache (no debe salir nada)
+git status --short | grep -E "\.engine|timing_cache|qdq/.*\.onnx"
+
+# B12. Commit
+git commit -m "EXP-P4 PARADA 2 opcion B: int8 mixto (D96), evaluacion en val"
+
+# B13. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull
