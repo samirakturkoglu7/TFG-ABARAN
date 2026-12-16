@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v9 -->
+<!-- VERSION: EXP-P4-bitacora-v10 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -388,15 +388,48 @@ Opciones presentadas: A (cerrar el explícito como resultado negativo), B (A + m
   Modelos: unet16_resp_a0.3_s1, unet4_no_s3 y teacher. El test no se usa.
 - **QAT:** no forma parte de B. Queda pendiente de decidir tras ver B (ver Pendientes).
 
+## PARADA 2, opción B — Resultados D96 (2026-12-16 13:00-13:30)
+
+Ficheros: P4_mixto.log, P4_mixto_fuentes.csv, P4_mixto_pasos.csv, engines/calib/*_mixto.json, P4_mixto_construir.txt, P4_mixto_engines.csv, P4_mixto_val.txt, P4_mixto_capas.txt, P4_paso5_conv_precision.csv.
+
+- **Incidencia de codificación.** La primera construcción (B7) llegó a construir y guardar los 3 engines (manifest 13:18-13:19) y falló al final con UnicodeDecodeError ('ascii', byte 0xc3) al leer seleccion_calibrador.json, que entonces contenía "pérdida" en UTF-8 sin escapar. La consola está en es_ES.UTF-8 [V] (P4_mixto_locale.txt), así que el ASCII viene del entorno que crea el lanzador [I] (probablemente fija LC_ALL=C). Se repitió con `export PYTHONUTF8=1`: salta los 3 engines (SHA-256 coincide) y escribe la entrada "mixta" [V]. El fichero queda reescrito con los acentos escapados (\u00e9); su contenido no cambia.
+- **Fuente de umbrales (D96 paso 1), L_ORT val con todas las convoluciones en INT8 [V]:**
+
+  | modelo | umbrales propios | caché de TensorRT | elegida |
+  |---|---|---|---|
+  | unet16_resp_a0.3_s1 | 2,05 | 3,69 | propio |
+  | unet4_no_s3 | 2,80 | 2,41 | TensorRT |
+  | unet64_no_s2 | 0,74 | **0,23** | TensorRT |
+
+  - **Se cierra lo abierto del teacher:** con los umbrales de TensorRT, el explícito con 23/23 capas en INT8 pierde 0,23 dB, igual que el implícito (0,26). La diferencia 0,74 frente a 0,26 eran los umbrales, no TensorRT. Ejemplo: /Concat_output_0, umbral propio 79,4 frente a 171,5 de TensorRT (el propio recortaba más).
+  - **Hallazgo:** ninguno de los dos calibradores de entropía domina; cuál recorta mejor depende del modelo.
+- **Voraz (D96 pasos 2-3), L_ORT val [V]:**
+  - unet16_resp: 2,05 → 1,06 → 0,74 → 0,48 → 0,30 → **0,21** (k = 5: decoders.3 red.3, decoders.3 red.0, cabeza, encoders.1 red.3, encoders.2 red.3).
+  - unet4_no: 2,41 → 1,45 → 1,37 → 1,36 → 0,26 → **0,15** (k = 5: decoders.3 red.0, cabeza, encoders.0 red.3, decoders.3 red.3, subidas.3). [I] Los efectos no se suman: los pasos 2 y 3 casi no bajan la pérdida y el 4 la baja de golpe; los errores de decoders.3 red.0 y red.3 se encadenan.
+  - teacher: **0,23** con k = 0 (23/23 en INT8).
+- **Engines mixtos [V].** Construidos en MAXN sin eventos de sobrecorriente durante la construcción (oc3 3293 antes y después; el contador había subido durante las inferencias de diagnóstico). Inspector: las capas excluidas quedan en FP16, salvo en el w4 encoders.0 red.3 y subidas.3, en FP32 (TensorRT elige el núcleo FP32, igual que en el engine fp16 del w4); el resto, en INT8. Tamaño: 1,68 MB (w16), 0,65 MB (w4), 16,96 MB (teacher).
+- **Pérdida en VALIDACIÓN con TensorRT [V]** (coincide con la simulación en ≤ 0,004 dB):
+
+  | engine | INT8 / FP16-FP32 | L global | L 16-20 dB |
+  |---|---|---|---|
+  | unet16_resp_a0.3_s1_qdq-mixto | 18 / 5 | 0,208 | 0,305 |
+  | unet4_no_s3_qdq-mixto | 18 / 5 | 0,150 | 0,317 |
+  | unet64_no_s2_qdq-mixto | 23 / 0 | 0,228 | **0,801** |
+
+  - Los tres cumplen el objetivo de D96 (≤ 0,25) y quedan por debajo de R2 (0,5) en el global.
+  - **Aviso:** el tramo de 16-20 dB del teacher pierde 0,80 dB, igual que el implícito oficial del teacher en ese tramo. R2 se definió sobre la L global; en el informe se dará también por tramo.
+- **QAT:** con 5 capas protegidas ya se cumple el objetivo, así que la mitigación sin reentrenar basta. Se propone dejar QAT como trabajo futuro (decisión del usuario pendiente).
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
+- **Codificación con el lanzador:** antes de cualquier comando con p2_lanzar.sh, `export PYTHONUTF8=1`.
 - **Placa reiniciada:** tras cualquier reinicio, el lanzador se usa SIN --ya-aplicado la primera vez (reaplica set_profile.sh).
 - **INT8 implícito del w4 = FP16 (Hallazgo 1):** hay que declararlo en P5. El engine w4 "int8" oficial no aporta un punto INT8 real; el coste INT8 real del w4 solo lo dará el engine explícito.
 - **Sobrecorriente (D86):** leer soctherm_oc antes y después de cada construcción oficial y de cada medida de coste.
 
 ## Pendientes
 
-- D96: simulación mixta (CPU), construcción (MAXN) y evaluación en val de los 3 engines mixtos.
-- Decidir si se hace un QAT corto (1 modelo) tras ver D96.
-- Paso 4c: semillas adicionales (D85). Paso 6: test (incluye los mixtos, R2 también les aplica).
+- Decidir D97: ampliar la parte oficial (FP16 + INT8 implícito) a las 3 semillas de los 6 students, o mantener D85.
+- Decidir QAT: trabajo futuro (propuesta) o QAT corto sobre un modelo.
+- Paso 4c (semillas) y Paso 6 (test; incluye los 3 mixtos, a los que R2 también aplica).
