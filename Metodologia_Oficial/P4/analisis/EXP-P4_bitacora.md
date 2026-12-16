@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v6 -->
+<!-- VERSION: EXP-P4-bitacora-v7 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -292,6 +292,50 @@ Ficheros: `P4_paso4a_humo.txt`, `P4_paso4a_construir.txt`, `P4_paso4a_engines.cs
 - **D92. El teacher se añade al contraste explícito (4b) como caso adicional, FUERA de R1.** Motivo: es el único modelo con L > 0,03 dB usando el calibrador elegido.
   - Se declara que esta ampliación se decide **después** de ver los datos de validación. Para no alterar una regla prefijada, R1 del método explícito se aplica solo sobre los 2 modelos registrados en D74 (unet16_resp_a0.3_s1, unet4_no_s3); el teacher explícito se informa aparte.
 
+## Paso 5 (adelantado, D91) — Informe por capa, pesos y rangos (informe_capas.py EXP-P4-paso5-v1)
+
+Ficheros: `P4_paso5.txt`, `P4_paso5_capas_resumen.csv`, `P4_paso5_conv_precision.csv` (805 filas = 35 engines × 23 convoluciones), `P4_paso5_pesos.csv`, `P4_paso5_rangos.csv`, `P4/resultados/capas/<engine>.{json,txt}`.
+
+- **Las 23 convoluciones del ONNX se localizan como capas propias del engine en los 35 engines [V].** Ninguna queda oculta en un bloque fusionado opaco. TensorRT fusiona cada Conv con su ReLU ("Conv + Relu"). La ConvTranspose queda como CaskDeconvolutionV2; en el teacher fp32, una como CaskGemmDeconvolution.
+- **Reparto de convoluciones por tipo de dato de cálculo (Conv / ConvTranspose) [V]:**
+
+  | engine | INT8 | FP16 | FP32 |
+  |---|---|---|---|
+  | fp32 y tf32 (los 7 modelos) | 0 | 0 | 19 / 4 |
+  | fp16 de w16 y w64 | 0 | 19 / 4 | 0 |
+  | fp16 de los w4 | 0 | 17 / 3 | 2 / 1 (encoders.2 ×2, subidas.3) |
+  | int8 de los w4 (entropía y min-max) | **0** | 17 / 3 | 2 / 1 |
+  | int8 de los w16 (entropía y min-max) | **4 / 0** (decoders.0 y decoders.1, ×2) | 15 / 4 | 0 |
+  | int8 del teacher (entropía y min-max) | **19 / 4** | 0 | 0 (salida de la cabeza en FP32) |
+
+- **Hallazgo 1 confirmado [V]:** el INT8 implícito de los w4 no tiene ninguna capa en INT8, y su asignación de precisiones es idéntica a la del fp16. Además, también el fp16 de los w4 deja 3 convoluciones en FP32: con el flag FP16, TensorRT puede elegir FP32 donde es más rápido.
+- **Hallazgo 5 (nuevo): la pérdida del INT8 implícito no es comparable entre modelos [V].** TensorRT cuantizó 23 de 23 convoluciones en el teacher, 4 de 23 en los w16 y 0 de 23 en los w4. Que "el teacher pierda más" (0,26 frente a 0,004 y 0,003 dB) se debe en buena parte a cuántas capas quedan en INT8, no solo a la sensibilidad de cada modelo. Una comparación justa exige forzar las mismas capas a INT8 en todos: la cuantización explícita (4b). Es un argumento central para la memoria a favor de D74.
+- **Hallazgo 2 cuantificado: rangos de min-max frente a entropía [V].**
+  - Cociente máximo por tensor: teacher 13,7 (salidas de decoders.3: entropía 8,6 frente a min-max 117,9); unet16_no 14,6; unet16_resp 15,5 (subidas.2: 22,1 frente a 341,2); unet4 entre 12,4 y 14,7. **unet16_akd solo 2,1.** Mediana del cociente entre 1,25 (unet16_akd) y 2,79 (teacher).
+  - Coincide con el orden de las pérdidas de min-max en validación: unet16_akd pierde 0,0014 dB (cociente 2,1), y unet16_resp (15,5) y el teacher (13,7) son los peores. [I] Un umbral 14 veces mayor hace el escalón INT8 14 veces más grueso: unas 196 veces más potencia de ruido de cuantización (unos 23 dB) en ese tensor.
+  - Los atípicos se concentran en el **decodificador** (salidas de las ConvTranspose, las concatenaciones con los saltos y las ReLU de decoders.1 a 3).
+  - Entrada: umbral de 2,66 (entropía) frente a 3,07 (min-max).
+- **A3, pesos por canal con BatchNorm plegada [V].**
+  - Máximo |w| global: 1,59 (teacher); 2,23 a 2,38 (w16); 2,29 (unet4_no), 2,92 (unet4_resp), 1,84 (unet4_akd).
+  - Dispersión máxima entre canales (máx/mín del máximo por canal): 18,5 (teacher), 9,3-9,6 (w16), 12,7 (unet4_no), 11,3 (unet4_resp), 5,9 (unet4_akd).
+  - **La hipótesis "BatchNorm plegada con varianzas pequeñas genera pesos extremos" no se sostiene:** los pesos del unet4_no no son mayores que los de los w16, y el teacher tiene más dispersión.
+  - [V] Diferencia observada: en unet4_no y unet4_resp, la última convolución del decodificador (decoders.3/red.3) tiene pesos de hasta 2,3-2,9 y sesgos de hasta 10,1-13,6, frente a 1,8 y 5,6 en unet4_akd. [I] Candidato, no comprobado: activaciones grandes justo antes de la cabeza, seguidas de la resta residual (entrada − ruido estimado), que cancela números grandes y amplifica el error relativo de FP32. La causa de A3 queda abierta y se declara así.
+
+## Paso 4b — Diseño de la cuantización explícita (fijado ANTES de ver resultados explícitos)
+
+- **D93. Almacenamiento de los ONNX Q/DQ.** Se generan en engines/qdq/ y no se versionan (el del teacher pesa unos 65 MB). Se versionan los umbrales por tensor (engines/calib/<run>_qdq_umbrales.json), con los que el ONNX Q/DQ se regenera de forma determinista. Se añade la regla `qdq/*.onnx` a engines/.gitignore.
+- **D94. Diseño del Q/DQ explícito (cuantizar_explicito.py EXP-P4-paso4b-v1).**
+  - Q/DQ en la entrada de las 23 Conv y ConvTranspose (activaciones por tensor, simétricas, zero-point 0, escala T/127) y en sus pesos (por canal de salida: Conv eje 0, ConvTranspose eje 1; escala max|w|/127).
+  - Umbrales calculados sobre las **mismas 1000 muestras** de D82 con ONNX Runtime en CPU (FP32), en dos pasadas (máximo e histograma de |x| con 2048 bins):
+    - min-max: T = máximo;
+    - percentil: T = percentil 99,99;
+    - entropía: T que minimiza KL(P‖Q) con 128 niveles, con el mismo principio que el calibrador de TensorRT pero implementación propia; no es idéntico a la de NVIDIA, y se declara.
+  - Flags INT8 + FP16, TF32 desactivado (como el implícito, D80).
+  - Comprobación tras construir: frente a ONNX Runtime ejecutando el mismo ONNX Q/DQ (cuantización simulada en CPU), en 500 ejemplos de val.
+  - R1 del método explícito solo sobre unet16_resp_a0.3_s1 y unet4_no_s3 (D92). evaluar_engines.py EXP-P4-eval-v2 lo aplica así (RUNS_R1).
+  - Prueba previa en el PC con un ONNX de juguete (Conv, ReLU, MaxPool, ConvTranspose, Concat, Sub): 3 Conv/ConvT con Q/DQ (6 Q + 6 DQ), el ONNX pasa onnx.checker y ONNX Runtime lo ejecuta. Solo es una comprobación de mecánica.
+- **Qué se espera ver [I, a contrastar]:** en el w4 explícito, convoluciones en INT8, que el implícito no consiguió. Si TensorRT no fusiona algún Q/DQ, la capa quedará en FP16/FP32 y se verá en el inspector (se repite informe_capas.py).
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -300,7 +344,6 @@ Ficheros: `P4_paso4a_humo.txt`, `P4_paso4a_construir.txt`, `P4_paso4a_engines.cs
 
 ## Pendientes
 
-- Paso 5 (adelantado, D91): informe por capa, pesos por canal y rangos de las cachés (informe_capas.py).
-- Paso 4b: Q/DQ explícitos (unet16_resp_a0.3_s1 y unet4_no_s3 con R1; teacher como caso adicional, D92).
+- Paso 4b: Q/DQ explícitos (cuantizar_explicito.py), evaluación en val, R1 explícito, informe por capa de los explícitos.
 - Paso 4c: semillas adicionales (D85).
 - Paso 6: test.

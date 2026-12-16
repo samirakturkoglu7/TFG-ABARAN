@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VERSION: EXP-P4-eval-v1
+# VERSION: EXP-P4-eval-v2
 """
 EXP-P4 - Evaluación de la calidad de los engines (Paso 4a en VALIDACIÓN; Paso 6 en TEST).
 
@@ -43,7 +43,9 @@ import calidad  # noqa: E402  (P3, EXP-P3-paso3-v1)
 import modelos  # noqa: E402  (P3, EXP-P3-paso4-v1)
 import construir_engines as ce  # noqa: E402
 
-VERSION = "EXP-P4-eval-v1"
+VERSION = "EXP-P4-eval-v2"
+# D92: en el método explícito, R1 solo usa los 2 modelos registrados en D74 (el teacher se informa aparte)
+RUNS_R1 = {"explicita": {"unet16_resp_a0.3_s1", "unet4_no_s3"}}
 SELECCION = ce.ENGINES / "calib" / "seleccion_calibrador.json"
 VARIANTES = MO / "P4" / "resultados" / "P4_calidad_variantes.csv"
 CALIDAD_CSV = MO / "modelos" / "calidad.csv"
@@ -136,6 +138,8 @@ def aplicar_r1(filas, metodo):
     por_cal = defaultdict(dict)
     for f in filas:
         if f["particion"] == "val" and f["snr_grupo"] == "todos" and f["metodo"] == metodo:
+            if metodo in RUNS_R1 and f["run"] not in RUNS_R1[metodo]:
+                continue
             por_cal[f["calibrador"]][f["run"]] = float(f["perdida_db"])
     if len(por_cal) < 2:
         raise RuntimeError(f"R1 necesita al menos 2 calibradores evaluados en val para el método {metodo}")
@@ -158,7 +162,8 @@ def aplicar_r1(filas, metodo):
             criterio = "empate en media y en máximo (< 0,01 dB): entropía"
     return {"elegido": elegido, "criterio_aplicado": criterio, "estadisticos": stats,
             "regla": "R1 (bitácora EXP-P4, Paso 2): menor L_val global media; empate < 0,01 dB -> menor L máxima; "
-                     "nuevo empate -> entropía", "fecha": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                     "nuevo empate -> entropía",
+            "modelos_r1": sorted(RUNS_R1[metodo]) if metodo in RUNS_R1 else "todos los del método", "fecha": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
             "version_script": VERSION}
 
 
@@ -174,6 +179,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="EXP-P4: calidad de los engines frente a PyTorch FP32.")
     ap.add_argument("--particion", required=True, choices=("val", "test"))
     ap.add_argument("--engines", nargs="*", help="claves de manifest.json (por defecto, todas las de 'engines')")
+    ap.add_argument("--metodo", choices=("implicita", "explicita"), help="solo los int8 de ese método")
     ap.add_argument("--seleccion-r1", action="store_true")
     ap.add_argument("--forzar-seleccion", action="store_true")
     args = ap.parse_args(argv)
@@ -186,6 +192,8 @@ def main(argv=None):
     torch.zeros(1, device="cuda")
     man = ce.cargar_manifiesto()["engines"]
     claves = args.engines or sorted(man)
+    if args.metodo:
+        claves = [c for c in claves if man[c].get("metodo") == args.metodo]
     faltan = [c for c in claves if c not in man]
     if faltan:
         print(f"PARA: claves no encontradas en manifest.json: {faltan}")

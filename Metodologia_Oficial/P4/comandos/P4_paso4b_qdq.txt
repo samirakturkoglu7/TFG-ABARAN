@@ -1,0 +1,104 @@
+# EXP-P4 — Paso 4 de 10 (parte 4b): cuantización INT8 EXPLÍCITA (Q/DQ propios), evaluación en VALIDACIÓN y R1 explícito
+# Versión de este fichero: EXP-P4-paso4b-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada. Escribe engines/qdq/*.onnx (no versionados, D93), engines/*.engine,
+#   engines/calib/*_qdq_umbrales.json (versionados), manifest.json, seleccion_calibrador.json y resultados.
+# El test NO se usa (D84, D89).
+#
+# DURACIÓN ESTIMADA [E]:
+#   B5 prueba de humo (unet4_no_s3, min-max): 2-5 min (incluye estadísticas y KL del w4).
+#   B6 completo (3 modelos x 3 calibradores; el teacher es lo más lento): 15-40 min. ES UNA EJECUCIÓN LARGA.
+#      Reanudable (repetir B6: recalcula umbrales, que es determinista, y salta los engines ya construidos).
+#   B7 evaluación en val de los 9 engines y R1: 3-8 min.   B8 informe por capa de nuevo: 2-4 min.
+#
+# Ficheros que me tienen que llegar:
+#   P4/resultados/P4_paso4b_humo.txt, P4_paso4b_construir.txt, P4_paso4b_engines.csv, P4_paso4b_val.txt,
+#   P4_paso4b_capas.txt, P4_paso5_conv_precision.csv (regenerado), P4_calidad_variantes.csv,
+#   engines/calib/seleccion_calibrador.json y engines/manifest.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script de cuantización explícita
+mv ~/Descargas/cuantizar_explicito.py Metodologia_Oficial/P4/cuantizar_explicito.py
+
+# A3. Sustituir evaluar_engines.py por la v2 (R1 explícito sobre los 2 modelos de D74; filtro --metodo)
+mv ~/Descargas/evaluar_engines.py Metodologia_Oficial/P4/evaluar_engines.py
+
+# A4. Sustituir la bitácora por la v7 (Paso 5, D93, D94)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A5. Mover este fichero de comandos
+mv ~/Descargas/P4_paso4b_qdq.txt Metodologia_Oficial/P4/comandos/P4_paso4b_qdq.txt
+
+# A6. Comprobar marcadores (deben salir 3 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4-paso4b-v1|^# VERSION: EXP-P4-eval-v2|EXP-P4-bitacora-v7" Metodologia_Oficial/P4/cuantizar_explicito.py Metodologia_Oficial/P4/evaluar_engines.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A7. Sintaxis
+python3 -c "import ast,sys; [ast.parse(open(f).read()) for f in sys.argv[1:]]; print('sintaxis OK')" Metodologia_Oficial/P4/cuantizar_explicito.py Metodologia_Oficial/P4/evaluar_engines.py
+
+# A8. D93: no versionar los ONNX Q/DQ
+echo "qdq/*.onnx" >> Metodologia_Oficial/engines/.gitignore
+
+# A9. Comprobar D93 (debe mostrar la regla qdq/*.onnx)
+git check-ignore -v Metodologia_Oficial/engines/qdq/x.onnx
+
+# A10. Añadir a git
+git add Metodologia_Oficial/P4/cuantizar_explicito.py Metodologia_Oficial/P4/evaluar_engines.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso4b_qdq.txt Metodologia_Oficial/engines/.gitignore
+
+# A11. Commit (el diseño D94 queda registrado ANTES de construir ningún engine explícito)
+git commit -m "EXP-P4 paso 4b: cuantizar_explicito.py (D94), evaluar_engines v2, bitacora v7 (paso 5, D93, D94)"
+
+# A12. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (consola de texto, MAXN)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar marcadores (deben salir 2 líneas)
+grep -n "^VERSION" P4/cuantizar_explicito.py P4/evaluar_engines.py
+
+# B4. Temperatura ambiente para el lanzador
+export TFG_TEMP_AMBIENTE=23.5
+
+# B5. PRUEBA DE HUMO: unet4_no_s3 con min-max. Debe terminar con "RESULTADO: OK".
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/cuantizar_explicito.py --modelos unet4_no_s3 --calibradores minmax 2>&1 | tee P4/resultados/P4_paso4b_humo.txt
+
+# B6. COMPLETO (15-40 min): unet16_resp_a0.3_s1, unet4_no_s3 y teacher x min-max, percentil y entropía
+bash P2/scripts/p2_lanzar.sh MAXN --ya-aplicado -- python3 P4/cuantizar_explicito.py 2>&1 | tee P4/resultados/P4_paso4b_construir.txt
+
+# B7. Evaluación en VALIDACIÓN de los 9 engines explícitos y R1 explícito (sin lanzador)
+python3 P4/evaluar_engines.py --particion val --metodo explicita --seleccion-r1 2>&1 | tee P4/resultados/P4_paso4b_val.txt
+
+# B8. Informe por capa de nuevo (ahora incluye los explícitos; reescribe los CSV del Paso 5)
+python3 P4/informe_capas.py 2>&1 | tee P4/resultados/P4_paso4b_capas.txt
+
+# B9. Añadir resultados, manifiesto, umbrales y selección
+git add P4/resultados/ engines/manifest.json engines/calib/
+
+# B10. Comprobar que no se cuela ningún .engine, .onnx de qdq ni la timing cache (no debe salir nada)
+git status --short | grep -E "\.engine|timing_cache|qdq/.*\.onnx"
+
+# B11. Commit
+git commit -m "EXP-P4 paso 4b: int8 explicito, evaluacion en val, R1 explicito e informe por capa"
+
+# B12. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull

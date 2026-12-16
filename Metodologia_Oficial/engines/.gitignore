@@ -3,3 +3,4 @@
 *.plan
 *.trt
 timing_cache*
+qdq/*.onnx
