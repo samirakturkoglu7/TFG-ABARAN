@@ -1,5 +1,5 @@
 # EXP-P4b — Etapa B1: fine-tuning del teacher podado 2:4, 3 semillas (D110, D111)
-# Versión de este fichero: EXP-P4b-etapaB1-v1
+# Versión de este fichero: EXP-P4b-etapaB1-v2
 #
 # QUÉ CAMBIA EN EL SISTEMA Y CÓMO SE DESHACE
 #  - B4: sudo nvpmodel -m 1 pone la placa en 25 W (como los entrenamientos de P3). B5 reinicia para quitar el
@@ -9,9 +9,8 @@
 #        y sus .last.pt (para reanudar; tampoco se versionan). No toca los .pth densos.
 #  - C3: escribe P4b/resultados/entrenamiento/ y, en C7, P4b/resultados/P4b_calidad_ft.csv.
 #
-# DURACIÓN ESTIMADA [E]: 2 a 5 h para las 3 semillas, SIN VIGILANCIA (C3 corre con setsid/nohup; puedes cerrar la
-#   sesión). C4 te deja ver el tiempo de la primera época a los ~10 min: si pasa de 400 s por época, avísame.
-#   C7 (evaluar): ~5 min.
+# DURACIÓN ESTIMADA [E]: 2 a 5 h para las 3 semillas + ~5 min de evaluación, TODO SIN VIGILANCIA en C3 (setsid/nohup):
+#   se puede dejar corriendo de noche. C4 muestra el tiempo de la primera época a los ~10 min: si pasa de 400 s, avísame.
 # Si el proceso se corta (apagón, Ctrl-C...), C3 se puede relanzar tal cual: --reanudar sigue desde la última época.
 #
 # Ficheros que me tienen que llegar:
@@ -85,29 +84,23 @@ cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && nvpmodel -q
 # C2. Codificación UTF-8
 export PYTHONUTF8=1
 
-# C3. Lanzar las 3 semillas seguidas, sin vigilancia (2-5 h). Puedes cerrar la sesión después.
-setsid nohup bash -c 'for s in 1 2 3; do python3 P4b/p4b_finetune.py entrenar --seed $s --reanudar || exit 1; done' > P4b/resultados/P4b_finetune.log 2>&1 < /dev/null &
+# C3. Lanzar TODO sin vigilancia (2-5 h): las 3 semillas, la evaluación y la subida a git de P4b/resultados/.
+#     Puedes cerrar la sesión y dejar la placa encendida hasta mañana. Solo añade P4b/resultados/ (nunca modelos/,
+#     así que los .pth no se suben aunque falte la regla de A8).
+setsid nohup bash -c 'for s in 1 2 3; do python3 P4b/p4b_finetune.py entrenar --seed $s --reanudar || exit 1; done; python3 P4b/p4b_finetune.py evaluar > P4b/resultados/P4b_evaluar_ft.txt 2>&1; git add P4b/resultados/ && git commit -m "EXP-P4b etapa B1: fine-tuning y evaluacion (automatico)" && git push; echo FIN_CADENA' > P4b/resultados/P4b_finetune.log 2>&1 < /dev/null &
 
-# C4. (a los ~10 min) Ver cómo va: debe mostrar "podado sin reajustar" y la época 1 con su tiempo en segundos
+# C4. (a los ~10 min, antes de irte) Ver cómo va: debe mostrar "podado sin reajustar" y la época 1 con su tiempo
 tail -n 5 P4b/resultados/P4b_finetune.log
 
-# C5. (al terminar) Comprobar que acabó: deben salir 3 líneas "RESUMEN"
-grep "RESUMEN" P4b/resultados/P4b_finetune.log
+# C5. (MAÑANA) Comprobar que acabó: deben salir 3 líneas "RESUMEN" y al final "FIN_CADENA"
+grep -E "RESUMEN|FIN_CADENA|PARA" P4b/resultados/P4b_finetune.log
 
-# C6. Si C5 no muestra 3 líneas y no hay ningún proceso en marcha (pgrep -f p4b_finetune no devuelve nada),
-#     mándame el final del log: tail -n 30 P4b/resultados/P4b_finetune.log
+# C6. (MAÑANA) Si el push automático falló (por ejemplo, porque git pidió contraseña), súbelo a mano:
+git status --short P4b/resultados/ | head
+git add P4b/resultados/ && git commit -m "EXP-P4b etapa B1: fine-tuning y evaluacion" ; git push
 
-# C7. Evaluar las 3 semillas (~5 min)
-python3 P4b/p4b_finetune.py evaluar 2>&1 | tee P4b/resultados/P4b_evaluar_ft.txt
-
-# C8. Añadir resultados (los .pth no, están ignorados)
-git add P4b/resultados/
-
-# C9. Commit
-git commit -m "EXP-P4b etapa B1: fine-tuning y evaluacion"
-
-# C10. Push
-git push
+# C7. (MAÑANA) Si C5 no muestra las 3 líneas RESUMEN y no hay proceso en marcha (pgrep -f p4b_finetune no devuelve
+#     nada), relanza C3 tal cual (--reanudar sigue desde la última época) o mándame: tail -n 30 P4b/resultados/P4b_finetune.log
 
 ######################################################################
 # PARTE D — JETSON: volver a MAXN (deja la placa como estaba)
