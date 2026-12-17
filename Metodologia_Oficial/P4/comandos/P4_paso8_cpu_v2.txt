@@ -1,0 +1,75 @@
+# EXP-P4 — Paso 8 de 10: repetición de la parte CPU con paso8_medicion.py v2
+# Versión de este fichero: EXP-P4-paso8-cpu-v2
+#
+# Motivo: la v1 fallaba con UnboundLocalError ('y_opt') nada más terminar el primer modelo en FP32. El fallo
+#   era del script (una comparación colocada en el bucle equivocado), no de los datos ni del entorno.
+# La v2 corrige ese bloque y sustituye las filas repetidas de P4_paso8_cpu_calidad.csv (repetir no duplica).
+# QUÉ CAMBIA EN EL SISTEMA: nada persistente (igual que el Paso 8).
+# DURACIÓN ESTIMADA [E]: 15-35 min. No cierres la sesión. Si pasa de 60 min, Ctrl-C y avísame.
+#
+# Ficheros que me tienen que llegar (además de los de la parte GPU, si no me los has mandado ya):
+#   P4/resultados/P4_paso8_gpu.txt, P4/resultados/P4_paso8_cpu.txt, P4/resultados/P4_paso8_medir.csv,
+#   P4/resultados/P4_paso8_memoria.csv, P4/resultados/P4_paso8_cpu_calidad.csv, P4/resultados/P4_paso8_ort_nodos.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Sustituir el script por la v2
+mv ~/Descargas/paso8_medicion.py Metodologia_Oficial/P4/paso8_medicion.py
+
+# A3. Mover este fichero de comandos
+mv ~/Descargas/P4_paso8_cpu_v2.txt Metodologia_Oficial/P4/comandos/P4_paso8_cpu_v2.txt
+
+# A4. Comprobar el marcador (debe salir 1 línea; si no, PARA)
+grep -n "^# VERSION: EXP-P4-paso8-v2" Metodologia_Oficial/P4/paso8_medicion.py
+
+# A5. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/paso8_medicion.py
+
+# A6. Añadir a git
+git add Metodologia_Oficial/P4/paso8_medicion.py Metodologia_Oficial/P4/comandos/P4_paso8_cpu_v2.txt
+
+# A7. Commit
+git commit -m "EXP-P4 paso 8: paso8_medicion v2 (corrige UnboundLocalError en la parte cpu)"
+
+# A8. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (MAXN, sin escritorio)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador (debe decir EXP-P4-paso8-v2)
+grep -n "^VERSION" P4/paso8_medicion.py
+
+# B4. Codificación UTF-8 para esta sesión
+export PYTHONUTF8=1
+
+# B5. Parte CPU (15-35 min)
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P4/paso8_medicion.py cpu 2>&1 | tee P4/resultados/P4_paso8_cpu.txt
+
+# B6. Añadir los resultados
+git add P4/resultados/
+
+# B7. Commit
+git commit -m "EXP-P4 paso 8: parte cpu"
+
+# B8. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull

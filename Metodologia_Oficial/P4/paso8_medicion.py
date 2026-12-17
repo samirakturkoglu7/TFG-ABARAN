@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VERSION: EXP-P4-paso8-v1
+# VERSION: EXP-P4-paso8-v2
 """
 EXP-P4 - Paso 8 (reducido, D103-D104): preparar la medición de P5. No mide la campaña: comprueba que se puede.
 
@@ -40,7 +40,7 @@ import construir_engines as ce  # noqa: E402
 import evaluar_engines as ev  # noqa: E402
 import medir  # noqa: E402  (P2-4c-v1, sin modificar)
 
-VERSION = "EXP-P4-paso8-v1"
+VERSION = "EXP-P4-paso8-v2"
 RES = MO / "P4" / "resultados"
 RUN_W16 = "unet16_resp_a0.3_s1"
 RUNS_CPU = ("unet16_resp_a0.3_s1", "unet4_no_s3", "unet64_no_s2")
@@ -70,6 +70,21 @@ def anadir(ruta, filas):
         if nuevo:
             w.writeheader()
         w.writerows(filas)
+
+
+def reemplazar(ruta, filas, claves):
+    """Escribe las filas sustituyendo las previas con la misma clave (repetir no duplica)."""
+    nuevas = {tuple(str(f[k]) for k in claves) for f in filas}
+    previas = []
+    if ruta.is_file():
+        with open(ruta, newline="") as f:
+            previas = [r for r in csv.DictReader(f) if tuple(r[k] for k in claves) not in nuevas]
+    tmp = ruta.with_suffix(".csv.tmp")
+    with open(tmp, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(filas[0].keys()))
+        w.writeheader()
+        w.writerows(previas + filas)
+    tmp.replace(ruta)
 
 
 def parse_run(run):
@@ -264,14 +279,16 @@ def cmd_cpu():
                                   "hilos": nh, "snr_grupo": g, "n": int(masc.sum()),
                                   "mejora_ref_db": f"{rc[g][0]:.4f}", "mejora_db": f"{mej:.4f}", "perdida_db": f"{L:+.4f}",
                                   "t_total_s": round(dur, 1), "version": VERSION})
-                anadir(CSV_CPU, filas)
+                reemplazar(CSV_CPU, filas, ("run", "precision", "optimizacion", "snr_grupo"))
                 print(f"  {run:22s} {prec:10s} {modo:24s} {dur:6.0f} s | L (dB) " + " ".join(linea))
                 if resumen_ops:
                     print(f"      nodos del grafo optimizado: {resumen_ops}")
                 if prec == "int8-mixto" and optimizar:
                     y_opt = ye
+            if prec != "int8-mixto":
+                continue
             lt = l_trt_mixto(run)
-            if run != "unet64_no_s2":
+            if sim:
                 d = float(np.max(np.abs(y_opt - y_sim)))
                 print(f"      INT8 optimizado frente a simulación: dif. máx. {d:.3e} | L TensorRT mixto (Paso 6): {lt}")
             else:
