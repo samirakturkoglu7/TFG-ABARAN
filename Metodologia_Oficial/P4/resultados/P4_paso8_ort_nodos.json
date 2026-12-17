@@ -1,0 +1,56 @@
+{
+ "unet16_resp_a0.3_s1_fp32": {
+  "Concat": 4,
+  "Conv": 1,
+  "ConvTranspose": 4,
+  "FusedConv": 18,
+  "MaxPool": 4,
+  "Sub": 1
+ },
+ "unet16_resp_a0.3_s1_int8-mixto": {
+  "Concat": 4,
+  "Conv": 1,
+  "ConvTranspose": 4,
+  "DequantizeLinear": 46,
+  "FusedConv": 18,
+  "MaxPool": 4,
+  "QuantizeLinear": 18,
+  "Sub": 1
+ },
+ "unet4_no_s3_fp32": {
+  "Concat": 4,
+  "Conv": 1,
+  "ConvTranspose": 4,
+  "FusedConv": 18,
+  "MaxPool": 4,
+  "Sub": 1
+ },
+ "unet4_no_s3_int8-mixto": {
+  "Concat": 4,
+  "Conv": 1,
+  "ConvTranspose": 4,
+  "DequantizeLinear": 46,
+  "FusedConv": 18,
+  "MaxPool": 4,
+  "QuantizeLinear": 18,
+  "Sub": 1
+ },
+ "unet64_no_s2_fp32": {
+  "Concat": 4,
+  "Conv": 1,
+  "ConvTranspose": 4,
+  "FusedConv": 18,
+  "MaxPool": 4,
+  "Sub": 1
+ },
+ "unet64_no_s2_int8-mixto": {
+  "Concat": 4,
+  "Conv": 1,
+  "ConvTranspose": 4,
+  "DequantizeLinear": 60,
+  "FusedConv": 18,
+  "MaxPool": 4,
+  "QuantizeLinear": 23,
+  "Sub": 1
+ }
+}

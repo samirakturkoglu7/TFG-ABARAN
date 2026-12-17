@@ -1,0 +1,130 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-17 12:12:53 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): [0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-17T12:13:02+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5711
+  Temperaturas (°C): {'cpu-thermal': 38.56, 'gpu-thermal': 40.06, 'soc0-thermal': 37.94, 'soc1-thermal': 37.53, 'soc2-thermal': 38.28, 'tj-thermal': 40.06}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 39.531 °C
+--- Ejecutando: python3 P4/paso8_medicion.py cpu (TFG_PERFIL=MAXN)
+[0;93m2026-12-17 12:14:05.462759122 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[EXP-P4-paso8-v2] medir.py P2-4c-v1
+[EXP-P4-paso8-v2] cpu | ONNX Runtime 1.23.2 CPU, 6 hilos | (3) calidad en test
+  unet16_resp_a0.3_s1    fp32       ENABLE_ALL                   13 s | L (dB) todos:-0.0004 0:-0.0000 5:-0.0000 10:-0.0000 15:+0.0000 20:-0.0016
+      nodos del grafo optimizado: {'FusedConv': 18, 'ConvTranspose': 4, 'Conv': 1}
+  unet16_resp_a0.3_s1    int8-mixto ENABLE_ALL                   14 s | L (dB) todos:+0.2119 0:+0.2284 5:+0.1619 10:+0.1615 15:+0.2469 20:+0.2610
+      nodos del grafo optimizado: {'DequantizeLinear': 46, 'QuantizeLinear': 18, 'FusedConv': 18, 'ConvTranspose': 4, 'Conv': 1}
+  unet16_resp_a0.3_s1    int8-mixto DISABLE_ALL(simulacion)      15 s | L (dB) todos:+0.2116 0:+0.2290 5:+0.1612 10:+0.1622 15:+0.2472 20:+0.2588
+      INT8 optimizado frente a simulación: dif. máx. 7.951e-02 | L TensorRT mixto (Paso 6): 0.2114
+  unet4_no_s3            fp32       ENABLE_ALL                    2 s | L (dB) todos:+0.0000 0:-0.0000 5:+0.0000 10:-0.0000 15:+0.0000 20:-0.0000
+      nodos del grafo optimizado: {'FusedConv': 18, 'ConvTranspose': 4, 'Conv': 1}
+  unet4_no_s3            int8-mixto ENABLE_ALL                    2 s | L (dB) todos:+0.1603 0:+0.0440 5:+0.0647 10:+0.1086 15:+0.1909 20:+0.3932
+      nodos del grafo optimizado: {'DequantizeLinear': 46, 'QuantizeLinear': 18, 'FusedConv': 18, 'ConvTranspose': 4, 'Conv': 1}
+  unet4_no_s3            int8-mixto DISABLE_ALL(simulacion)       2 s | L (dB) todos:+0.1605 0:+0.0462 5:+0.0641 10:+0.1082 15:+0.1910 20:+0.3929
+      INT8 optimizado frente a simulación: dif. máx. 1.839e-01 | L TensorRT mixto (Paso 6): 0.1628
+  unet64_no_s2           fp32       ENABLE_ALL                  162 s | L (dB) todos:+0.0002 0:+0.0000 5:-0.0000 10:-0.0000 15:-0.0000 20:+0.0011
+      nodos del grafo optimizado: {'FusedConv': 18, 'ConvTranspose': 4, 'Conv': 1}
+  unet64_no_s2           int8-mixto ENABLE_ALL                  167 s | L (dB) todos:+0.4367 0:+0.0245 5:+0.0341 10:+0.0758 15:+0.1989 20:+1.8502
+      nodos del grafo optimizado: {'DequantizeLinear': 60, 'QuantizeLinear': 23, 'FusedConv': 18, 'ConvTranspose': 4, 'Conv': 1}
+      L TensorRT mixto (Paso 6): 0.436
+
+[EXP-P4-paso8-v2] cpu | (4) medir_inferencia con ONNX Runtime en CPU (unet16_resp_a0.3_s1, batch 1)
+
+--- ONNX Runtime CPU fp32 batch 1
+  ESTADO: OK
+  perfil: MAXN (válido=True, sudo=True, p_reposo=7.340592 W)
+  LATENCIA (2957 iteraciones en 10.0 s): media 3.333 ms  std 0.285  p50 3.221  p95 4.057  p99 4.544  máx 6.082
+    control con perf_counter: p50 3.262 ms  p99 4.597 ms  (sobrecoste p50 = +0.041 ms)
+  THROUGHPUT (3273 iteraciones en 10.5 s): 311.3 muestras/s | 1000·batch/lat_media = 300.0
+  ENERGÍA: ventana 10.5 s, cobertura 1.000, E = 131.44 J, P media = 12.501 W (reposo 7.340592 W)
+    por muestra: total 40.1599 mJ | neta 16.5771 mJ
+  MEMORIA: RAM pico 1308 MB (antes de la ventana 1304) | CUDA máx asignada 0.0 MB | RSS pico del proceso 852.47265625
+  TEMPERATURA: inicio 45.875 °C (espera 0.0016876190002221847) | máx 46.343 °C | throttling=0  | huecos del sensor: 0
+  avisos: ninguno
+  USO (ventana de throughput): GPU 0.0 % (p95 0.0) | CPU media de núcleos 100.0 % | núcleo más cargado 100.0 % | 100 muestras
+
+--- ONNX Runtime CPU int8-mixto batch 1
+  ESTADO: OK
+  perfil: MAXN (válido=True, sudo=True, p_reposo=7.340592 W)
+  LATENCIA (2211 iteraciones en 10.0 s): media 4.469 ms  std 0.261  p50 4.365  p95 5.075  p99 5.532  máx 7.565
+    control con perf_counter: p50 4.411 ms  p99 5.586 ms  (sobrecoste p50 = +0.045 ms)
+  THROUGHPUT (2375 iteraciones en 10.3 s): 230.2 muestras/s | 1000·batch/lat_media = 223.8
+  ENERGÍA: ventana 10.3 s, cobertura 1.000, E = 127.29 J, P media = 12.339 W (reposo 7.340592 W)
+    por muestra: total 53.5949 mJ | neta 21.7107 mJ
+  MEMORIA: RAM pico 1308 MB (antes de la ventana 1307) | CUDA máx asignada 0.0 MB | RSS pico del proceso 851.64453125
+  TEMPERATURA: inicio 45.906 °C (espera 0.0017769660003068566) | máx 46.093 °C | throttling=0  | huecos del sensor: 0
+  avisos: ninguno
+  USO (ventana de throughput): GPU 0.0 % (p95 0.0) | CPU media de núcleos 100.0 % | núcleo más cargado 100.0 % | 98 muestras
+[EXP-P4-paso8-v2] OK
+--- Comando terminado con código 0
+RESULTADO: OK

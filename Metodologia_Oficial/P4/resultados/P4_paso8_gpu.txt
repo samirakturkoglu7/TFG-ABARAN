@@ -1,0 +1,147 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-17 11:55:53 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): [0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-17T11:56:02+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5698
+  Temperaturas (°C): {'cpu-thermal': 37.38, 'gpu-thermal': 39.03, 'soc0-thermal': 37.0, 'soc1-thermal': 36.44, 'soc2-thermal': 37.22, 'tj-thermal': 39.03}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 38.937 °C
+--- Ejecutando: python3 P4/paso8_medicion.py gpu (TFG_PERFIL=MAXN)
+[12/17/2026-11:57:08] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:57:11] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[EXP-P4-paso8-v1] medir.py P2-4c-v1
+[EXP-P4-paso8-v1] gpu | (2) memoria de los engines según TensorRT
+    unet16_akd_b0.03_s3_fp16               plan    2.541 MB | activaciones (batch hasta 32)   11.500 MB
+    unet16_akd_b0.03_s3_fp32               plan    4.602 MB | activaciones (batch hasta 32)   23.000 MB
+    unet16_akd_b0.03_s3_int8-entropia      plan    2.352 MB | activaciones (batch hasta 32)    8.000 MB
+    unet16_akd_b0.03_s3_tf32               plan    4.541 MB | activaciones (batch hasta 32)   23.000 MB
+    unet16_no_s1_fp16                      plan    2.541 MB | activaciones (batch hasta 32)   11.500 MB
+    unet16_no_s1_fp32                      plan    4.602 MB | activaciones (batch hasta 32)   23.000 MB
+    unet16_no_s1_int8-entropia             plan    2.353 MB | activaciones (batch hasta 32)    8.000 MB
+    unet16_no_s1_tf32                      plan    4.541 MB | activaciones (batch hasta 32)   23.000 MB
+    unet16_resp_a0.3_s1_fp16               plan    2.541 MB | activaciones (batch hasta 32)   11.500 MB
+    unet16_resp_a0.3_s1_fp32               plan    4.602 MB | activaciones (batch hasta 32)   23.000 MB
+    unet16_resp_a0.3_s1_int8-entropia      plan    2.352 MB | activaciones (batch hasta 32)    8.000 MB
+    unet16_resp_a0.3_s1_qdq-mixto          plan    1.684 MB | activaciones (batch hasta 32)    9.500 MB
+    unet16_resp_a0.3_s1_tf32               plan    4.541 MB | activaciones (batch hasta 32)   23.000 MB
+    unet4_akd_b0.03_s3_fp16                plan    0.547 MB | activaciones (batch hasta 32)    4.750 MB
+    unet4_akd_b0.03_s3_fp32                plan    0.562 MB | activaciones (batch hasta 32)    5.000 MB
+    unet4_akd_b0.03_s3_int8-entropia       plan    0.615 MB | activaciones (batch hasta 32)    3.500 MB
+    unet4_akd_b0.03_s3_tf32                plan    0.699 MB | activaciones (batch hasta 32)    5.750 MB
+    unet4_no_s3_fp16                       plan    0.547 MB | activaciones (batch hasta 32)    4.750 MB
+    unet4_no_s3_fp32                       plan    0.562 MB | activaciones (batch hasta 32)    5.000 MB
+    unet4_no_s3_int8-entropia              plan    0.614 MB | activaciones (batch hasta 32)    3.500 MB
+    unet4_no_s3_qdq-mixto                  plan    0.653 MB | activaciones (batch hasta 32)    2.750 MB
+    unet4_no_s3_tf32                       plan    0.699 MB | activaciones (batch hasta 32)    5.750 MB
+    unet4_resp_a0.3_s3_fp16                plan    0.547 MB | activaciones (batch hasta 32)    4.750 MB
+    unet4_resp_a0.3_s3_fp32                plan    0.562 MB | activaciones (batch hasta 32)    5.000 MB
+    unet4_resp_a0.3_s3_int8-entropia       plan    0.615 MB | activaciones (batch hasta 32)    3.500 MB
+    unet4_resp_a0.3_s3_tf32                plan    0.699 MB | activaciones (batch hasta 32)    5.750 MB
+    unet64_no_s2_fp16                      plan   33.128 MB | activaciones (batch hasta 32)   46.000 MB
+    unet64_no_s2_fp32                      plan   65.734 MB | activaciones (batch hasta 32)   96.000 MB
+    unet64_no_s2_int8-entropia             plan   16.847 MB | activaciones (batch hasta 32)   28.000 MB
+    unet64_no_s2_qdq-mixto                 plan   16.963 MB | activaciones (batch hasta 32)   24.000 MB
+    unet64_no_s2_tf32                      plan   65.791 MB | activaciones (batch hasta 32)   92.000 MB
+
+[EXP-P4-paso8-v1] gpu | (1) medir_inferencia con TensorRT (unet16_resp_a0.3_s1 fp16)
+
+--- TensorRT batch 1
+  ESTADO: OK
+  perfil: MAXN (válido=True, sudo=True, p_reposo=7.340592 W)
+  LATENCIA (15043 iteraciones en 10.0 s): media 0.623 ms  std 0.010  p50 0.621  p95 0.642  p99 0.653  máx 0.959
+    control con perf_counter: p50 0.656 ms  p99 0.690 ms  (sobrecoste p50 = +0.035 ms)
+  THROUGHPUT (18686 iteraciones en 10.0 s): 1866.8 muestras/s | 1000·batch/lat_media = 1605.8
+  ENERGÍA: ventana 10.0 s, cobertura 1.000, E = 101.98 J, P media = 10.188 W (reposo 7.340592 W)
+    por muestra: total 5.4578 mJ | neta 1.5255 mJ
+  MEMORIA: RAM pico 1046 MB (antes de la ventana 1041) | CUDA máx asignada 14.056325000000001 MB | RSS pico del proceso 633.484375
+  TEMPERATURA: inicio 39.343 °C (espera 0.001803141999971558) | máx 41.187 °C | throttling=0  | huecos del sensor: 0
+  avisos: ninguno
+  USO (ventana de throughput): GPU 92.01 % (p95 92.0) | CPU media de núcleos 16.89 % | núcleo más cargado 99.91 % | 96 muestras
+
+--- TensorRT batch 32
+  ESTADO: OK
+  perfil: MAXN (válido=True, sudo=True, p_reposo=7.340592 W)
+  LATENCIA (4087 iteraciones en 10.0 s): media 2.404 ms  std 0.005  p50 2.404  p95 2.411  p99 2.416  máx 2.432
+    control con perf_counter: p50 2.440 ms  p99 2.455 ms  (sobrecoste p50 = +0.036 ms)
+  THROUGHPUT (4359 iteraciones en 10.3 s): 13590.4 muestras/s | 1000·batch/lat_media = 13312.9
+  ENERGÍA: ventana 10.3 s, cobertura 1.000, E = 198.25 J, P media = 19.316 W (reposo 7.340592 W)
+    por muestra: total 1.4213 mJ | neta 0.8812 mJ
+  MEMORIA: RAM pico 1048 MB (antes de la ventana 1048) | CUDA máx asignada 14.540700000000001 MB | RSS pico del proceso 632.09375
+  TEMPERATURA: inicio 40.312 °C (espera 0.0018658959997992497) | máx 47.437 °C | throttling=0  | huecos del sensor: 0
+  avisos: ninguno
+  USO (ventana de throughput): GPU 97.99 % (p95 98.0) | CPU media de núcleos 16.9 % | núcleo más cargado 99.71 % | 98 muestras
+
+  Paso 7 (referencia, eventos CUDA en bucle): batch 1 0,536 ms | batch 32 2,359 ms
+[EXP-P4-paso8-v1] OK
+--- Comando terminado con código 0
+RESULTADO: OK
