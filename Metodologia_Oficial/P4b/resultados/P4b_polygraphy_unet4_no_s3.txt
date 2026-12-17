@@ -1,0 +1,25 @@
+[W] 'colored' module is not installed, will not use colors when logging. To enable colors, please install the 'colored' module: python3 -m pip install colored
+[I] RUNNING | Command: /home/eneko/.local/bin/polygraphy inspect sparsity /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/engines/p4b/unet4_no_s3_p24.onnx
+[I] Loading model: /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/engines/p4b/unet4_no_s3_p24.onnx
+[I] Found: 18 weight tensor(s) eligible for pruning.
+[I] Checking the sparsity pattern of 18 tensors.
+[I] Found sparse tensor: onnx::Conv_191
+[I] Found sparse tensor: onnx::Conv_194
+[I] Found sparse tensor: onnx::Conv_197
+[I] Found sparse tensor: onnx::Conv_200
+[I] Found sparse tensor: onnx::Conv_203
+[I] Found sparse tensor: onnx::Conv_206
+[I] Found sparse tensor: onnx::Conv_209
+[I] Found sparse tensor: onnx::Conv_212
+[I] Found sparse tensor: onnx::Conv_215
+[I] Found sparse tensor: onnx::Conv_218
+[I] Found sparse tensor: onnx::Conv_221
+[I] Found sparse tensor: onnx::Conv_224
+[I] Found sparse tensor: onnx::Conv_227
+[I] Found sparse tensor: onnx::Conv_230
+[I] Found sparse tensor: onnx::Conv_233
+[I] Found sparse tensor: onnx::Conv_236
+[I] Found sparse tensor: onnx::Conv_239
+[I] Found sparse tensor: cabeza.weight
+[I] Finished checking 18 tensors. 
+[I] PASSED | Runtime: 0.455s | Command: /home/eneko/.local/bin/polygraphy inspect sparsity /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/engines/p4b/unet4_no_s3_p24.onnx
