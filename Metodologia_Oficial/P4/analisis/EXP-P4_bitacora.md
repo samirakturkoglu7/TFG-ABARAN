@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v14 -->
+<!-- VERSION: EXP-P4-bitacora-v15 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -493,6 +493,21 @@ Ficheros: P4_paso6_test.txt, P4_calidad_variantes.csv (filas test), modelos/cali
   - No escribe en calidad.csv ni en manifest.json; no modifica la timing cache oficial (se comprueba su SHA-256). Salidas .npy y engines de control en engines/portabilidad/ (no se versionan). El test no ajusta nada.
   - Criterio de lectura, fijado antes: "portable" = deserializa sin error y da salida idéntica bit a bit en el otro perfil. Si B es más rápido que A en 7W en más de un 5 % [E: margen elegido por encima de la variación entre repeticiones esperada], se recomendará a P5 construir engines por perfil; si no, un engine por precisión.
 
+## Paso 7 — Resultados (2026-12-17 11:03-11:24; portabilidad_7w.py EXP-P4-paso7-v1)
+
+Ficheros: P4_paso7_fase1/2/3.txt, P4_paso7_portabilidad.json, P4_paso7_calidad.csv, P4_paso7_latencia.csv. Lanzador VÁLIDO en las tres fases (MAXN 4 TPC, 7W 2 TPC; CUDA ve 8 y 4 SM). soctherm_oc = 0 en todo el paso.
+
+- **Numérica [V].** Los 4 engines (A, A0, B, BC) deserializan y funcionan en los dos perfiles. Sus salidas en el test completo son **idénticas bit a bit** entre perfiles, entre sesiones (A fase 1 frente a fase 3) y entre engines. L = −0,0005 dB global en los 12 casos (por grupo: 20 dB −0,0019; resto |L| ≤ 0,0002).
+- **Aviso de TensorRT [V].** "Using an engine plan file across different models of devices..." aparece al cargar un engine en un perfil distinto del de construcción (A0 y B, BC). También aparece con A en MAXN, aunque A se construyó en MAXN (15-12). [I] TensorRT compara alguna propiedad del dispositivo que cambia entre sesiones o perfiles (probablemente el número de SM visibles); para A no está explicado. Sin efecto en la salida.
+- **Timing cache [V].** La caché de MAXN se acepta en 7W sin error (BC: 2,2 s frente a 96,6 s de B). BC rinde igual que A en los dos perfiles (diferencia ≤ 0,5 %). [I] La caché arrastra las tácticas de MAXN: construir en 7W con ella no produce un engine "de 7W".
+- **Latencia indicativa (eventos de CUDA; dispersión entre repeticiones < 0,1 %; deriva de A entre fase 1 y 3 ≤ 0,35 %) [V]:**
+  - Razón 7W/MAXN del engine A: 2,34 (batch 1), 3,46 (8), 3,95 (32). [I] Con batch 1 domina el coste fijo de lanzamiento, que escala menos que el cómputo; con batch 32 se acerca al 4,86 que midió P2 con una carga limitada por cálculo.
+  - A0 (MAXN sin caché) frente a A en MAXN: −0,4 / −0,6 / +0,35 %.
+  - B (7W nativo) frente a A: en 7W +17,5 / −6,2 / −7,3 %; en MAXN +17,7 / +6,7 / −7,6 % (batch 1 / 8 / 32).
+- **Lectura frente al criterio de D101.** Literalmente, B es más del 5 % más rápido que A en 7W con batch 8 y 32, y más del 17 % más lento con batch 1. Error de diseño propio: el criterio no fijó el batch. Pero el control lo resuelve. Con batch 1 y 32, B se separa de A lo mismo en MAXN que en 7W: es otra elección de tácticas del builder, no un efecto del perfil. Solo con batch 8 cambia de signo (−6,2 % en 7W, +6,7 % en MAXN), y ahí sí hay un efecto del perfil de unos 6 %. Con una sola construcción por perfil no se puede separar del azar del builder.
+- **D102 (propuesta). P5 usa en todos los perfiles los engines oficiales (construidos en MAXN, manifest.json): un engine por modelo y precisión.** Motivos: salida idéntica bit a bit; la construcción nativa en 7W no es mejor en general (pierde un 17,5 % con batch 1); usar el mismo engine en todos los perfiles hace que la comparación entre perfiles no mezcle engines distintos. Limitación que se declarará: con batch 8 una construcción en 7W podría ser hasta un ~6 % más rápida [E: un solo engine], y el aviso de TensorRT sobre el cambio de dispositivo.
+- DLA: aviso de "falling back to GPU" al construir. Irrelevante: no se pide DLA.
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -503,5 +518,5 @@ Ficheros: P4_paso6_test.txt, P4_calidad_variantes.csv (filas test), modelos/cali
 
 ## Pendientes
 
-- Paso 7: portabilidad MAXN frente a 7W (un student, FP16; dos reinicios).
+- Confirmar D102 (usuario).
 - Paso 8: medir_inferencia con TensorRT, perfil de batch (D76) y sonda de coste. Paso 9: PTQ PyTorch (qnnpack, CPU). Paso 10: figuras.
