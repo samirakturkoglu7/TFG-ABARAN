@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v16 -->
+<!-- VERSION: EXP-P4-bitacora-v17 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -522,6 +522,28 @@ Ficheros: P4_paso7_fase1/2/3.txt, P4_paso7_portabilidad.json, P4_paso7_calidad.c
   - gpu: medir_inferencia con unet16_resp_a0.3_s1 fp16, batch 1 y 32 (comparación con el Paso 7), y memoria de los engines oficiales y mixtos (plan y activaciones según TensorRT; el valor de cuda_extra_mb para P5).
   - cpu: calidad en test con ONNX Runtime en CPU optimizado (ORT_ENABLE_ALL) del FP32 y del INT8 mixto para w16, w4 y teacher; nodos del grafo optimizado (¿QLinearConv?); comparación con la simulación de D95 en w16 y w4. Después, medir_inferencia con la carga en CPU (w16, batch 1). medir_inferencia exige CUDA aunque la carga sea de CPU: los eventos de CUDA miden bien solo si la GPU está ociosa [I]; se controla con la latencia por perf_counter que medir.py ya calcula.
 
+## Paso 8 — Resultados (2026-12-17 11:55-12:21, MAXN, lanzador VÁLIDO; paso8_medicion.py v1 parte gpu, v2 parte cpu)
+
+Ficheros: P4_paso8_gpu.txt, P4_paso8_cpu.txt, P4_paso8_medir.csv, P4_paso8_memoria.csv, P4_paso8_cpu_calidad.csv, P4_paso8_ort_nodos.json. La v1 de la parte cpu falló por un error del script (UnboundLocalError, comparación en el bucle equivocado); corregido en v2. Incidencia de git en la Jetson (`git rm --cached -r`), deshecha con `git reset` antes de commitear; sin pérdida de ficheros.
+
+- **medir_inferencia con TensorRT funciona [V]** (estado OK, cobertura de energía 1,000, sin throttling, sin huecos), unet16_resp_a0.3_s1 fp16:
+  - batch 1: latencia p50 0,621 ms; throughput 1866,8 muestras/s; energía neta 1,53 mJ por muestra; P media 10,19 W.
+  - batch 32: latencia p50 2,404 ms; throughput 13590 muestras/s; energía neta 0,88 mJ por muestra; P media 19,32 W.
+  - Frente al Paso 7: la latencia de medir.py es un 15,7 % mayor con batch 1 y un 1,9 % con batch 32. El throughput reproduce el Paso 7 (1/1866,8 = 0,536 ms; 32/13590 = 2,355 ms). [I] Dos causas: medir.py sincroniza tras cada iteración (es la definición de latencia de D11; el Paso 7 encadenaba 300 sin sincronizar), y el engine se lanzó en el stream por defecto, lo que provoca el aviso de TensorRT "Using default stream in enqueueV3()" y sincronizaciones extra. No invalida nada, pero P5 debe usar un stream propio (ver D105).
+- **Uso de CPU y GPU [V]:** GPU (GR3D) 92 % con batch 1 y 98 % con batch 32; CPU media de los 6 núcleos 16,9 %, con un núcleo al ~100 %. [I] Es el hilo de Python que lanza y espera la GPU (1 de 6 núcleos = 16,7 %). GR3D es fracción de tiempo con la GPU ocupada, no de unidades de cálculo usadas: 92 % no significa que el modelo aproveche la GPU.
+- **Memoria [V]:** medir.py ve 14,06 MB de CUDA (14,04 MB de cuda_extra_mb = plan + activaciones, más los tensores de PyTorch); RSS del proceso unos 633 MB (librerías de PyTorch y TensorRT). Memoria de los engines según TensorRT (activaciones para el perfil de batch hasta 32) en P4_paso8_memoria.csv: w16 fp16 2,54 + 11,5 MB; teacher fp32 65,7 + 96 MB, fp16 33,1 + 46, int8 16,8 + 28; w4 de 3,4 a 6,4 MB en total.
+- **CPU con ONNX Runtime 1.23.2, 6 hilos [V]:**
+  - FP32: misma calidad que PyTorch (|L| ≤ 0,0016 dB en los 3 modelos).
+  - INT8 mixto: L en test 0,2119 (w16), 0,1603 (w4) y 0,4367 dB (teacher), igual que TensorRT mixto (0,2114; 0,1628; 0,436). Diferencia con la simulación de D95 en la calidad: ≤ 0,0022 dB.
+  - **Hallazgo: en CPU no hay INT8 real.** El grafo optimizado conserva los QuantizeLinear/DequantizeLinear y las convoluciones quedan como FusedConv en coma flotante; no aparece ningún QLinearConv. Por eso el INT8 en CPU es un 36 % más lento que el FP32 (latencia p50 4,37 frente a 3,22 ms, batch 1). [I] Causa probable: los Q/DQ están colocados al estilo de TensorRT (solo en las entradas de cada convolución) y ONNX Runtime necesita también un Q en la salida para fusionar en QLinearConv.
+  - medir_inferencia vale para una carga de CPU [V]: los eventos de CUDA y perf_counter difieren 0,04 ms (igual que en GPU); GPU 0 %, CPU 100 % en los 6 núcleos.
+  - **CPU frente a GPU (w16, batch 1) [V]:** la CPU FP32 tiene 5,2 veces más latencia (3,22 frente a 0,62 ms), 6,0 veces menos throughput y 10,9 veces más energía neta por muestra (16,6 frente a 1,53 mJ) que TensorRT FP16. El teacher en CPU tarda unos 32 ms por ejemplo (5000 en 162 s, lote 32).
+- **D105. Consecuencias para P5.**
+  - TensorRT se mide dentro de `with torch.cuda.stream(torch.cuda.Stream()):`, para que el "stream actual" que exige medir.py no sea el de por defecto.
+  - cuda_extra_mb = plan_mb + activaciones_mb de P4_paso8_memoria.csv.
+  - El uso de CPU y GPU se calcula con las muestras del sampler en la ventana de throughput (función uso_en_ventana de paso8_medicion.py); mediciones.csv no se toca.
+  - CPU en P5: solo ONNX Runtime FP32 (6 hilos). El INT8 en CPU no se mide: con estos ONNX no es INT8 real. Generar un ONNX con el formato de ONNX Runtime (quantize_static) queda como trabajo futuro, junto con D103.
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -532,4 +554,4 @@ Ficheros: P4_paso7_fase1/2/3.txt, P4_paso7_portabilidad.json, P4_paso7_calidad.c
 
 ## Pendientes
 
-- Paso 8 reducido (D104). Paso 10: figuras. Después, el informe de P4.
+- Paso 10: figuras (desde los CSV). Después, el informe de P4 (cuando el usuario lo pida).
