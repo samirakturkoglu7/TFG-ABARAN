@@ -1,0 +1,92 @@
+{
+  "version": "EXP-P4-paso7-v1",
+  "run": "unet16_resp_a0.3_s1",
+  "precision": "fp16",
+  "engines": {
+    "A0": {
+      "archivo": "unet16_resp_a0.3_s1_fp16_A0.engine",
+      "sha256": "f76abb8b6d1295b53eb3ab7e5774e85ac551a6ba0819dc239d9dcd0222c4645d",
+      "mb": 2.479,
+      "n_capas": 116,
+      "construido_en": "MAXN",
+      "fase": "fase1",
+      "timing_cache": "ninguna",
+      "sha_timing_cache": null,
+      "t_build_s": 61.89,
+      "flags": [
+        "FP16"
+      ],
+      "nivel_optimizacion": 3,
+      "temp_ini_c": 42.156,
+      "temp_fin_c": 42.593,
+      "oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "fecha": "2026-12-17T11:05:47+0100",
+      "version": "EXP-P4-paso7-v1"
+    }
+  },
+  "fases": {
+    "fase1": {
+      "placa": {
+        "TFG_PERFIL": "MAXN",
+        "sm_cuda": 8,
+        "temp_max_c": 42.687,
+        "soctherm_oc": {
+          "oc1_event_cnt": 0,
+          "oc2_event_cnt": 0,
+          "oc3_event_cnt": 0
+        },
+        "nvpmodel_q": [
+          "NV Power Mode: MAXN_SUPER",
+          "2"
+        ],
+        "gpu_cur_freq": {
+          "/sys/class/devfreq/17000000.gpu/cur_freq": "1020000000"
+        }
+      },
+      "A": {
+        "deserializa": true,
+        "avisos_trt": [
+          "WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors."
+        ],
+        "determinista": true,
+        "comparacion": {},
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 0.53621826171875,
+          "8": 0.7886595153808593,
+          "32": 2.3590159098307293
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:05:54+0100"
+      },
+      "A0": {
+        "deserializa": true,
+        "avisos_trt": [],
+        "determinista": true,
+        "comparacion": {
+          "vs_A_mismo_perfil": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0
+          }
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 0.5340536499023437,
+          "8": 0.7842069498697917,
+          "32": 2.3671858723958334
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:06:00+0100"
+      }
+    }
+  }
+}
