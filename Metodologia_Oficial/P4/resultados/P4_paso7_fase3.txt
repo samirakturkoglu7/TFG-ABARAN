@@ -1,0 +1,140 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-17 11:22:33 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): [0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-17T11:22:47+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5288
+  Temperaturas (°C): {'cpu-thermal': 42.53, 'gpu-thermal': 44.31, 'soc0-thermal': 41.81, 'soc1-thermal': 41.31, 'soc2-thermal': 42.72, 'tj-thermal': 44.31}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 41.156 °C
+--- Ejecutando: python3 P4/portabilidad_7w.py fase3 (TFG_PERFIL=MAXN)
+[12/17/2026-11:23:59] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:23:59] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:24:01] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:24:07] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:24:07] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:24:08] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:24:14] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:24:15] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:24:16] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[EXP-P4-paso7-v1] fase3 | TFG_PERFIL=MAXN | SM visibles para CUDA: 8 | T máx 40.875 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 0}
+    nvpmodel -q: ['NV Power Mode: MAXN_SUPER', '2']
+
+--- engine A en MAXN (unet16_resp_a0.3_s1_fp16.engine)
+    deserializa: True | avisos de TensorRT: 1
+      WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+    frente a A en 7W (fase2): idéntica bit a bit True | dif. máx. 0.000e+00 | valores distintos 0.00e+00
+    frente a A en MAXN (fase1): idéntica bit a bit True | dif. máx. 0.000e+00 | valores distintos 0.00e+00
+    determinista en este perfil (500 ejemplos, 2 pasadas): True
+    L (dB) todos:-0.0005 0:-0.0002 5:-0.0000 10:-0.0000 15:+0.0001 20:-0.0019
+    latencia batch  1: mediana 0.5355 ms (0.5355 ms por muestra) | repeticiones 0.5353-0.5356 ms
+    latencia batch  8: mediana 0.7875 ms (0.0984 ms por muestra) | repeticiones 0.7873-0.7877 ms
+    latencia batch 32: mediana 2.3673 ms (0.0740 ms por muestra) | repeticiones 2.3668-2.3678 ms
+
+--- engine B en MAXN (unet16_resp_a0.3_s1_fp16_B.engine)
+    deserializa: True | avisos de TensorRT: 1
+      WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+    frente a B en 7W (fase2): idéntica bit a bit True | dif. máx. 0.000e+00 | valores distintos 0.00e+00
+    frente a A en MAXN: idéntica True | dif. máx. 0.000e+00
+    determinista en este perfil (500 ejemplos, 2 pasadas): True
+    L (dB) todos:-0.0005 0:-0.0002 5:-0.0000 10:-0.0000 15:+0.0001 20:-0.0019
+    latencia batch  1: mediana 0.6302 ms (0.6302 ms por muestra) | repeticiones 0.6301-0.6303 ms
+    latencia batch  8: mediana 0.8405 ms (0.1051 ms por muestra) | repeticiones 0.8404-0.8409 ms
+    latencia batch 32: mediana 2.1879 ms (0.0684 ms por muestra) | repeticiones 2.1875-2.1880 ms
+
+--- engine BC en MAXN (unet16_resp_a0.3_s1_fp16_BC.engine)
+    deserializa: True | avisos de TensorRT: 1
+      WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+    frente a BC en 7W (fase2): idéntica bit a bit True | dif. máx. 0.000e+00 | valores distintos 0.00e+00
+    frente a A en MAXN: idéntica True | dif. máx. 0.000e+00
+    determinista en este perfil (500 ejemplos, 2 pasadas): True
+    L (dB) todos:-0.0005 0:-0.0002 5:-0.0000 10:-0.0000 15:+0.0001 20:-0.0019
+    latencia batch  1: mediana 0.5328 ms (0.5328 ms por muestra) | repeticiones 0.5327-0.5330 ms
+    latencia batch  8: mediana 0.7862 ms (0.0983 ms por muestra) | repeticiones 0.7861-0.7863 ms
+    latencia batch 32: mediana 2.3605 ms (0.0738 ms por muestra) | repeticiones 2.3599-2.3612 ms
+
+===== RESUMEN (latencia indicativa, mediana en ms, batch 1 / 8 / 32) =====
+  A   construido en MAXN (oficial)  ejecutado en MAXN (fase1): 0.5362 / 0.7887 / 2.3590 | L -0.0005 dB | igual al otro perfil: -
+  A   construido en MAXN (oficial)  ejecutado en 7W   (fase2): 1.2555 / 2.7286 / 9.3104 | L -0.0005 dB | igual al otro perfil: True
+  A   construido en MAXN (oficial)  ejecutado en MAXN (fase3): 0.5355 / 0.7875 / 2.3673 | L -0.0005 dB | igual al otro perfil: True
+  A0  construido en MAXN            ejecutado en MAXN (fase1): 0.5341 / 0.7842 / 2.3672 | L -0.0005 dB | igual al otro perfil: -
+  A0  construido en MAXN            ejecutado en 7W   (fase2): 1.2601 / 2.7190 / 9.2992 | L -0.0005 dB | igual al otro perfil: True
+  B   construido en 7W              ejecutado en 7W   (fase2): 1.4754 / 2.5591 / 8.6321 | L -0.0005 dB | igual al otro perfil: -
+  B   construido en 7W              ejecutado en MAXN (fase3): 0.6302 / 0.8405 / 2.1879 | L -0.0005 dB | igual al otro perfil: True
+  BC  construido en 7W              ejecutado en 7W   (fase2): 1.2564 / 2.7308 / 9.3559 | L -0.0005 dB | igual al otro perfil: -
+  BC  construido en 7W              ejecutado en MAXN (fase3): 0.5328 / 0.7862 / 2.3605 | L -0.0005 dB | igual al otro perfil: True
+  A0: 116 capas, 2.479 MB, 61.89 s de construcción en MAXN, caché ninguna
+  B: 116 capas, 2.5691 MB, 96.6 s de construcción en 7W, caché ninguna
+  BC: 115 capas, 2.5407 MB, 2.18 s de construcción en 7W, caché oficial MAXN (solo lectura)
+[EXP-P4-paso7-v1] OK
+--- Comando terminado con código 0
+RESULTADO: OK

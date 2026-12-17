@@ -256,6 +256,113 @@
         "oc_latencia_cambio": false,
         "fecha": "2026-12-17T11:16:11+0100"
       }
+    },
+    "fase3": {
+      "placa": {
+        "TFG_PERFIL": "MAXN",
+        "sm_cuda": 8,
+        "temp_max_c": 40.875,
+        "soctherm_oc": {
+          "oc1_event_cnt": 0,
+          "oc2_event_cnt": 0,
+          "oc3_event_cnt": 0
+        },
+        "nvpmodel_q": [
+          "NV Power Mode: MAXN_SUPER",
+          "2"
+        ],
+        "gpu_cur_freq": {
+          "/sys/class/devfreq/17000000.gpu/cur_freq": "1020000000"
+        }
+      },
+      "A": {
+        "deserializa": true,
+        "avisos_trt": [
+          "WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors."
+        ],
+        "determinista": true,
+        "comparacion": {
+          "otro_perfil_fase2": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0,
+            "frac_valores_distintos": 0.0
+          },
+          "identica_bit_a_bit": true,
+          "dif_max": 0.0,
+          "frac_valores_distintos": 0.0,
+          "mismo_perfil_otra_sesion_fase1": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0,
+            "frac_valores_distintos": 0.0
+          }
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 0.5355387878417969,
+          "8": 0.7874627176920573,
+          "32": 2.3672650146484373
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:24:07+0100"
+      },
+      "B": {
+        "deserializa": true,
+        "avisos_trt": [
+          "WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors."
+        ],
+        "determinista": true,
+        "comparacion": {
+          "otro_perfil_fase2": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0,
+            "frac_valores_distintos": 0.0
+          },
+          "identica_bit_a_bit": true,
+          "dif_max": 0.0,
+          "frac_valores_distintos": 0.0,
+          "vs_A_mismo_perfil": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0
+          }
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 0.6301959228515625,
+          "8": 0.8405120849609375,
+          "32": 2.1879290771484374
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:24:14+0100"
+      },
+      "BC": {
+        "deserializa": true,
+        "avisos_trt": [
+          "WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors."
+        ],
+        "determinista": true,
+        "comparacion": {
+          "otro_perfil_fase2": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0,
+            "frac_valores_distintos": 0.0
+          },
+          "identica_bit_a_bit": true,
+          "dif_max": 0.0,
+          "frac_valores_distintos": 0.0,
+          "vs_A_mismo_perfil": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0
+          }
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 0.5327781168619792,
+          "8": 0.7861941528320312,
+          "32": 2.3604500325520834
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:24:22+0100"
+      }
     }
   }
 }
