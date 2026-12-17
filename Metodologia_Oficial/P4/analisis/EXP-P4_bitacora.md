@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v15 -->
+<!-- VERSION: EXP-P4-bitacora-v16 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -505,8 +505,22 @@ Ficheros: P4_paso7_fase1/2/3.txt, P4_paso7_portabilidad.json, P4_paso7_calidad.c
   - A0 (MAXN sin caché) frente a A en MAXN: −0,4 / −0,6 / +0,35 %.
   - B (7W nativo) frente a A: en 7W +17,5 / −6,2 / −7,3 %; en MAXN +17,7 / +6,7 / −7,6 % (batch 1 / 8 / 32).
 - **Lectura frente al criterio de D101.** Literalmente, B es más del 5 % más rápido que A en 7W con batch 8 y 32, y más del 17 % más lento con batch 1. Error de diseño propio: el criterio no fijó el batch. Pero el control lo resuelve. Con batch 1 y 32, B se separa de A lo mismo en MAXN que en 7W: es otra elección de tácticas del builder, no un efecto del perfil. Solo con batch 8 cambia de signo (−6,2 % en 7W, +6,7 % en MAXN), y ahí sí hay un efecto del perfil de unos 6 %. Con una sola construcción por perfil no se puede separar del azar del builder.
-- **D102 (propuesta). P5 usa en todos los perfiles los engines oficiales (construidos en MAXN, manifest.json): un engine por modelo y precisión.** Motivos: salida idéntica bit a bit; la construcción nativa en 7W no es mejor en general (pierde un 17,5 % con batch 1); usar el mismo engine en todos los perfiles hace que la comparación entre perfiles no mezcle engines distintos. Limitación que se declarará: con batch 8 una construcción en 7W podría ser hasta un ~6 % más rápida [E: un solo engine], y el aviso de TensorRT sobre el cambio de dispositivo.
+- **D102 (confirmada por el usuario, 2026-12-17). P5 usa en todos los perfiles los engines oficiales (construidos en MAXN, manifest.json): un engine por modelo y precisión.** Motivos: salida idéntica bit a bit; la construcción nativa en 7W no es mejor en general (pierde un 17,5 % con batch 1); usar el mismo engine en todos los perfiles hace que la comparación entre perfiles no mezcle engines distintos. Limitación que se declarará: con batch 8 una construcción en 7W podría ser hasta un ~6 % más rápida [E: un solo engine], y el aviso de TensorRT sobre el cambio de dispositivo.
 - DLA: aviso de "falling back to GPU" al construir. Irrelevante: no se pide DLA.
+
+## Alcance y Paso 8 — Decisiones (2026-12-17)
+
+- **Criterio de alcance (usuario, 2026-12-17):** en cada decisión se elige la opción más viable para un TFG; solo se consulta cuando la elección cambia lo que se puede defender en la memoria.
+- **D103. Se suprime el Paso 9 (PTQ con PyTorch qnnpack en CPU); la CPU entra por ONNX Runtime.**
+  - Motivos: (a) torch.ao cuantiza solo para CPU, y el objetivo del TFG es la GPU de la Jetson; (b) la pérdida de INT8 sin reentrenar ya está medida, y D95 mostró que depende del esquema de cuantización, no de la herramienta (ONNX Runtime reprodujo a TensorRT con una diferencia de 0,003 dB), y PyTorch usa el mismo esquema [I]; (c) la comparación con Unai sería cualitativa de todos modos (otros datos y otro modelo); (d) no está comprobado que el PyTorch de NVIDIA traiga cuantización en CPU, y no se toca el entorno.
+  - Lo que se pierde: un dato directo PyTorch-CPU frente a TensorRT sobre el mismo modelo. Trabajo futuro, junto con QAT (D98).
+  - Sustituto: el resumen del TFG pide caracterizar CPU y GPU. La ejecución en CPU se hace con ONNX Runtime (ya instalado) sobre el ONNX FP32 y el ONNX Q/DQ mixto que ya existen.
+- **D104. Paso 8 reducido (paso8_medicion.py EXP-P4-paso8-v1).**
+  - El instrumento está en medicion/medir.py (P2-4c-v1), no en P2/ (corregido).
+  - **Hallazgo al leer medir.py [V]:** el parser de tegrastats lee el uso de cada núcleo de CPU y el de la GPU (GR3D_FREQ %), pero ResultadoMedicion y mediciones.csv no los guardan. Memoria: ram_pico_mb (tegrastats), cuda_max_alloc_mb (solo lo que ve PyTorch, más cuda_extra_mb) y engine_mb.
+  - Solución viable: no se cambia medir.py ni el esquema de mediciones.csv (ya tiene filas de P3). El uso de CPU y GPU se calcula con las muestras del sampler dentro de la ventana de throughput, con un sampler propio que se pasa a medir_inferencia. P5 hará lo mismo.
+  - gpu: medir_inferencia con unet16_resp_a0.3_s1 fp16, batch 1 y 32 (comparación con el Paso 7), y memoria de los engines oficiales y mixtos (plan y activaciones según TensorRT; el valor de cuda_extra_mb para P5).
+  - cpu: calidad en test con ONNX Runtime en CPU optimizado (ORT_ENABLE_ALL) del FP32 y del INT8 mixto para w16, w4 y teacher; nodos del grafo optimizado (¿QLinearConv?); comparación con la simulación de D95 en w16 y w4. Después, medir_inferencia con la carga en CPU (w16, batch 1). medir_inferencia exige CUDA aunque la carga sea de CPU: los eventos de CUDA miden bien solo si la GPU está ociosa [I]; se controla con la latencia por perf_counter que medir.py ya calcula.
 
 ## Avisos metodológicos abiertos
 
@@ -518,5 +532,4 @@ Ficheros: P4_paso7_fase1/2/3.txt, P4_paso7_portabilidad.json, P4_paso7_calidad.c
 
 ## Pendientes
 
-- Confirmar D102 (usuario).
-- Paso 8: medir_inferencia con TensorRT, perfil de batch (D76) y sonda de coste. Paso 9: PTQ PyTorch (qnnpack, CPU). Paso 10: figuras.
+- Paso 8 reducido (D104). Paso 10: figuras. Después, el informe de P4.

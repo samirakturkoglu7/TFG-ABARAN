@@ -1,0 +1,92 @@
+# EXP-P4 — Paso 8 de 10 (reducido, D104): preparar la medición de P5 (GPU y CPU)
+# Versión de este fichero: EXP-P4-paso8-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: nada persistente. El lanzador aplica MAXN (jetson_clocks, ventilador fijo, zona tj
+#   desactivada); se pierde al reiniciar. Los grafos optimizados de ONNX Runtime se guardan en engines/portabilidad/
+#   (no se versiona). No escribe en resultados/mediciones.csv ni en modelos/calidad.csv.
+# La placa debe estar en MAXN (lo está tras el Paso 7). Si se ha reiniciado desde entonces, el lanzador va igual
+#   (sin --ya-aplicado), como abajo.
+#
+# DURACIÓN ESTIMADA [E]:
+#   B5 (gpu): 3-5 min.
+#   B8 (cpu): 15-35 min. Es la primera vez que se ejecuta el teacher en CPU sobre los 5000 de test: no tengo su
+#             tiempo. No cierres la sesión mientras corre. Si pasa de 60 min, para con Ctrl-C y avísame.
+#
+# Ficheros que me tienen que llegar:
+#   P4/resultados/P4_paso8_gpu.txt, P4/resultados/P4_paso8_cpu.txt, P4/resultados/P4_paso8_medir.csv,
+#   P4/resultados/P4_paso8_memoria.csv, P4/resultados/P4_paso8_cpu_calidad.csv, P4/resultados/P4_paso8_ort_nodos.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script
+mv ~/Descargas/paso8_medicion.py Metodologia_Oficial/P4/paso8_medicion.py
+
+# A3. Sustituir la bitácora por la v16 (D102 confirmada, D103, D104)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso8_medicion.txt Metodologia_Oficial/P4/comandos/P4_paso8_medicion.txt
+
+# A5. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4-paso8-v1|EXP-P4-bitacora-v16" Metodologia_Oficial/P4/paso8_medicion.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A6. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/paso8_medicion.py
+
+# A7. Añadir a git
+git add Metodologia_Oficial/P4/paso8_medicion.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso8_medicion.txt
+
+# A8. Commit
+git commit -m "EXP-P4 paso 8 reducido (D104); bitacora v16 (D102 confirmada, D103)"
+
+# A9. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (MAXN, sin escritorio)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador
+grep -n "^VERSION" P4/paso8_medicion.py
+
+# B4. Codificación UTF-8 para esta sesión
+export PYTHONUTF8=1
+
+# B5. Parte GPU (3-5 min)
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P4/paso8_medicion.py gpu 2>&1 | tee P4/resultados/P4_paso8_gpu.txt
+
+# B6. Añadir los resultados de la parte GPU
+git add P4/resultados/
+
+# B7. Commit y push de la parte GPU (por si la parte CPU falla)
+git commit -m "EXP-P4 paso 8: parte gpu" && git push
+
+# B8. Parte CPU (15-35 min). El lanzador reaplica MAXN (cuesta 60 s más, pero no hay que pensar en --ya-aplicado)
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P4/paso8_medicion.py cpu 2>&1 | tee P4/resultados/P4_paso8_cpu.txt
+
+# B9. Añadir los resultados de la parte CPU
+git add P4/resultados/
+
+# B10. Commit
+git commit -m "EXP-P4 paso 8: parte cpu"
+
+# B11. Push
+git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull
