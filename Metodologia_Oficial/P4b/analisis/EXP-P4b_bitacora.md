@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4b-bitacora-v1 -->
+<!-- VERSION: EXP-P4b-bitacora-v3 -->
 # EXP-P4b — Bitácora
 
 **Experimento 4b: Poda semiestructurada 2:4 y aceleración por dispersión en la GPU Ampere de la Jetson Orin Nano**
@@ -72,6 +72,48 @@ Cubrir la poda de la propuesta del TFG de la forma que tiene sentido en este har
   - modelos/calidad.csv solo recibe filas de las variantes dispersas que se recomienden para P5 (Etapa B). La calidad "en bruto" de la Etapa A va a P4b/resultados/P4b_calidad_bruto.csv.
   - El criterio de pérdida se da en mejora de SNR (como P4) y en PSNR (como pide la PARADA 3).
 
+## Etapa A — Resultados (2026-12-17 12:50-13:55, MAXN, lanzador VÁLIDO; p4b_viabilidad.py EXP-P4b-etapaA-v1)
+
+Ficheros: P4b_podar.txt, P4b_engines.txt, P4b_sondas.txt, P4b_poda.json, P4b_calidad_bruto.csv, P4b_engines.csv, capas_dispersas_*.txt, sonda_coste.csv, P4b_decision.json.
+
+- **Patrón 2:4 al 100 % [V].** En los 3 modelos, 18 capas podadas al 50 % de ceros. Grupos que incumplen el patrón: 0 en PyTorch y 0 en el ONNX (el plegado de la BatchNorm conserva los ceros). ONNX Runtime frente a PyTorch en CPU: dif. máx. 1,4e-6 (w64), 5,4e-7 (w16), 8,0e-5 (w4).
+- **Calidad en bruto (sin reajustar), pérdida de mejora de SNR en test [V]:** teacher +3,89 dB (20 dB: +8,53), w16 +6,38 dB (20 dB: +11,08), w4 +19,13 dB (la salida es peor que la entrada en todos los grupos). La pérdida de PSNR coincide (mismo error, otra referencia). Validación: +3,24 / +6,03 / +19,03 dB. [I] Cuanto más estrecho es el modelo, más daño hace quitar la mitad de los pesos: el w4 no tiene redundancia. Sin fine-tuning, ninguna variante podada es utilizable.
+- **Qué capas usan el kernel disperso (inspector) [V]:** teacher 14 (fp16) y 15 (int8) de 23 convoluciones; w16 10 y 10; w4 4 y 5. Son las capas de los niveles profundos (más canales); nunca las de resolución completa (encoders.0, decoders.3, cabeza), como se esperaba en el Paso 2 [I confirmada].
+  - Aviso de TensorRT 10.3: la línea del log dice "Chose 0 layer(s) using sparse tactics:" y a continuación lista las capas elegidas (14 en el teacher fp16, las mismas que cuenta el inspector). El contador del mensaje no es fiable; el script buscaba la redacción de la documentación ("picked sparse") y por eso su columna "log" da 0. Se usa el recuento del inspector.
+  - TensorRT da por "elegibles" más capas (23 a 34 entradas) que las 18 podadas porque cuenta cada capa fusionada y algunas de las no podadas; solo puede usar la táctica dispersa donde los pesos cumplen el patrón.
+- **Tamaño del engine [V]:** teacher fp16 33,1 → 27,4 MB; w16 fp16 2,52 → 2,13 MB. INT8: teacher 16,8 → 18,7 MB (más grande con dispersión) [I: formato propio de los pesos dispersos INT8].
+- **Azar del builder sin timing cache [V]:** entre las 2 construcciones densas, ≤ 3,1 % (teacher int8 batch 1) y ≤ 1,4 % en el resto.
+- **Sonda de coste y regla D109 (medir_inferencia, stream propio):**
+
+  | modelo | precisión | latencia p50, batch 1 | throughput, batch 32 | energía neta por señal, b1 / b32 | D109 |
+  |---|---|---|---|---|---|
+  | teacher | fp16 | −20,9 % (1,48 → 1,17 ms) | +17,9 % | −34,7 % / −14,1 % | **GO** |
+  | teacher | int8 | −5,2 % | +22,1 % | −19,1 % / −15,9 % | **GO** (batch 32) |
+  | w16 KD resp. | fp16 | −9,1 % | +3,1 % | −21,6 % / −5,9 % | no (b1 por debajo del 10 %) |
+  | w16 KD resp. | int8 | −3,0 % | +6,0 % | −12,8 % / −7,9 % | no |
+  | w4 | fp16 / int8 | −0,9 % a +0,9 % | −0,9 % a +0,5 % | ≈ 0 | no |
+
+  (ganancia del disperso frente a la media de las 2 construcciones densas; signo negativo en latencia y energía = mejor).
+  - Sobrecorriente: soctherm_oc sube en las 6 medidas del teacher con batch 32, densas y dispersas por igual (D86 ya conocido). Afecta a la potencia de esas 6 medidas, no a la comparación entre ellas [I].
+  - [I] La aceleración (18-22 %) queda lejos del 2× teórico: solo se acelera la parte del tiempo que está en las convoluciones profundas; el resto (capas de resolución completa, ConvTranspose, concatenaciones, lanzamientos) no cambia.
+  - La energía neta del w16 fp16 con batch 1 baja un 21,6 % (las 2 densas difieren un 2,5 %). No entra en D109, que se fijó sobre latencia y throughput; se informa como observación.
+- **Decisión D109 [V]: GO a la Etapa B solo para el teacher (fp16 e int8).** Los students no aceleran lo suficiente: con 4-16 canales en la mitad de sus capas, el kernel disperso no compensa (mismo mecanismo que el INT8 del w4 en P4).
+
+## Etapa B — Decisiones (2026-12-17, PARADA 2)
+
+- **D110 (usuario: "lo mínimo científico, no excesivo").** Etapa B solo para el teacher (la regla D109), con 3 semillas: los tres teachers de P3 (unet64_no_s1, s2 y s3; los 3 .pth existen en la Jetson [V, usuario]), cada uno podado con su propia máscara y reajustado con su semilla. Así la variación entre semillas es comparable con la de P3.
+  - Descartado: añadir el w16 por su ahorro de energía del 21,6 % con batch 1 (sería cambiar la regla después de ver los datos; queda como observación) y hacer una sola semilla (no mediría la variación, que exige el criterio de aceptación).
+- **D111. Fine-tuning = el entrenamiento de P3 con la máscara fija.**
+  - Se reutiliza P3/entrenar.py (EXP-P3-paso6-v2) sin modificar: la clase Entrenador (época, validación, optimizador y planificador) y la misma lógica de parada temprana. Hiperparámetros idénticos a P3: Adam lr 1e-3, MSE, batch 64, ReduceLROnPlateau (factor 0,5, paciencia 2), parada con paciencia 5 sobre el MSE de validación, tope 40 épocas, FP32.
+  - Motivo: es la receta de NVIDIA para la dispersión 2:4 (podar el modelo entrenado y repetir el entrenamiento original con la máscara) y deja una sola diferencia con P3, la máscara, así que la comparación denso frente a podado es limpia. Bajar la tasa de aprendizaje sería un hiperparámetro nuevo sin validar.
+  - Única modificación: después de cada paso del optimizador, los pesos podados vuelven a cero (envoltura de opt.step). El patrón se comprueba al final de cada época y antes de evaluar.
+  - Partida: los pesos densos de cada semilla con la máscara aplicada; el optimizador empieza de cero.
+  - Perfil: **25 W sin jetson_clocks** (nvpmodel -m 1, P1), como los entrenamientos de P3 tras el incidente de sobrecorriente. No afecta a la calidad; sí al tiempo por época, que no se presenta como medida de coste.
+  - Salidas: modelos/unet64_no_sS_p24.pth (no se versiona, como los del teacher, D70) y P4b/resultados/entrenamiento/unet64_no_sS_p24.{csv,json}.
+  - Evaluación en val y test (PyTorch, ajustes de P3) del denso, el podado en bruto y el reajustado de las 3 semillas: P4b/resultados/P4b_calidad_ft.csv. PARADA 3 si la pérdida de PSNR en test supera 0,5 dB frente al denso.
+  - Duración estimada [E]: 200-300 s por época a 25 W (el teacher de P3 tardó unos 209 s por época) × 10-25 épocas → 35 min a 2 h por semilla; 2 a 5 h las 3, sin vigilancia (nohup).
+- **Siguiente (Etapa B2, después):** engines fp16_sp24 e int8_sp24 del reajustado de la semilla representativa (s2) y su calidad en test frente a los engines densos oficiales; sonda de confirmación; figuras.
+
 ## Pendientes
 
-- Etapa A en la Jetson (podar, engines, sonda) y decisión D109.
+- Etapa B1 en la Jetson (fine-tuning de 3 semillas y evaluación). Después, Etapa B2.

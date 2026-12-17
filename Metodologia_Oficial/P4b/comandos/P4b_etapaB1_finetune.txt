@@ -1,0 +1,124 @@
+# EXP-P4b — Etapa B1: fine-tuning del teacher podado 2:4, 3 semillas (D110, D111)
+# Versión de este fichero: EXP-P4b-etapaB1-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA Y CÓMO SE DESHACE
+#  - B4: sudo nvpmodel -m 1 pone la placa en 25 W (como los entrenamientos de P3). B5 reinicia para quitar el
+#        jetson_clocks que dejó el lanzador (no es persistente: se va con el reinicio). Se deshace en D1
+#        (sudo nvpmodel -m 2 = MAXN; el lanzador de la Etapa B2 vuelve a aplicar MAXN completo).
+#  - C3: escribe modelos/unet64_no_s{1,2,3}_p24.pth (~68 MB cada uno, NO se versionan, como los del teacher; D70)
+#        y sus .last.pt (para reanudar; tampoco se versionan). No toca los .pth densos.
+#  - C3: escribe P4b/resultados/entrenamiento/ y, en C7, P4b/resultados/P4b_calidad_ft.csv.
+#
+# DURACIÓN ESTIMADA [E]: 2 a 5 h para las 3 semillas, SIN VIGILANCIA (C3 corre con setsid/nohup; puedes cerrar la
+#   sesión). C4 te deja ver el tiempo de la primera época a los ~10 min: si pasa de 400 s por época, avísame.
+#   C7 (evaluar): ~5 min.
+# Si el proceso se corta (apagón, Ctrl-C...), C3 se puede relanzar tal cual: --reanudar sigue desde la última época.
+#
+# Ficheros que me tienen que llegar:
+#   P4b/resultados/P4b_finetune.log, P4b/resultados/P4b_evaluar_ft.txt, P4b/resultados/P4b_calidad_ft.csv,
+#   P4b/resultados/entrenamiento/unet64_no_s{1,2,3}_p24.csv y .json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Traer lo último (resultados de la Etapa A)
+git pull
+
+# A3. Mover el script
+mv ~/Descargas/p4b_finetune.py Metodologia_Oficial/P4b/p4b_finetune.py
+
+# A4. Sustituir la bitácora por la v3 (D110, D111)
+mv ~/Descargas/EXP-P4b_bitacora.md Metodologia_Oficial/P4b/analisis/EXP-P4b_bitacora.md
+
+# A5. Mover este fichero de comandos
+mv ~/Descargas/P4b_etapaB1_finetune.txt Metodologia_Oficial/P4b/comandos/P4b_etapaB1_finetune.txt
+
+# A6. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4b-etapaB-ft-v1|EXP-P4b-bitacora-v3" Metodologia_Oficial/P4b/p4b_finetune.py Metodologia_Oficial/P4b/analisis/EXP-P4b_bitacora.md
+
+# A7. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4b/p4b_finetune.py
+
+# A8. Comprobar que los .pth podados NO se versionarán (deben salir 2 líneas con la regla que los ignora).
+#     Si sale alguna línea vacía o nada, PARA y mándame la salida (añadiremos la regla antes de entrenar).
+git check-ignore -v Metodologia_Oficial/modelos/unet64_no_s1_p24.pth Metodologia_Oficial/modelos/unet64_no_s1_p24.last.pt
+
+# A9. Añadir a git
+git add Metodologia_Oficial/P4b/p4b_finetune.py Metodologia_Oficial/P4b/analisis/EXP-P4b_bitacora.md Metodologia_Oficial/P4b/comandos/P4b_etapaB1_finetune.txt
+
+# A10. Commit (D110-D111 registradas antes de entrenar)
+git commit -m "EXP-P4b etapa B1: p4b_finetune v1, bitacora v3 (D110, D111)"
+
+# A11. Push
+git push
+
+######################################################################
+# PARTE B — JETSON: pasar a 25 W
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador
+grep -n "^VERSION" P4b/p4b_finetune.py
+
+# B4. Modo 25 W (si pregunta por reiniciar, responde YES)
+sudo nvpmodel -m 1
+
+# B5. Reiniciar para quitar el jetson_clocks del lanzador (si B4 ya reinició, sáltate este paso)
+sudo reboot
+
+######################################################################
+# PARTE C — JETSON en 25 W, tras el reinicio: fine-tuning
+######################################################################
+
+# C1. Ir a Metodologia_Oficial y comprobar el modo (debe decir 25W)
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial && nvpmodel -q
+
+# C2. Codificación UTF-8
+export PYTHONUTF8=1
+
+# C3. Lanzar las 3 semillas seguidas, sin vigilancia (2-5 h). Puedes cerrar la sesión después.
+setsid nohup bash -c 'for s in 1 2 3; do python3 P4b/p4b_finetune.py entrenar --seed $s --reanudar || exit 1; done' > P4b/resultados/P4b_finetune.log 2>&1 < /dev/null &
+
+# C4. (a los ~10 min) Ver cómo va: debe mostrar "podado sin reajustar" y la época 1 con su tiempo en segundos
+tail -n 5 P4b/resultados/P4b_finetune.log
+
+# C5. (al terminar) Comprobar que acabó: deben salir 3 líneas "RESUMEN"
+grep "RESUMEN" P4b/resultados/P4b_finetune.log
+
+# C6. Si C5 no muestra 3 líneas y no hay ningún proceso en marcha (pgrep -f p4b_finetune no devuelve nada),
+#     mándame el final del log: tail -n 30 P4b/resultados/P4b_finetune.log
+
+# C7. Evaluar las 3 semillas (~5 min)
+python3 P4b/p4b_finetune.py evaluar 2>&1 | tee P4b/resultados/P4b_evaluar_ft.txt
+
+# C8. Añadir resultados (los .pth no, están ignorados)
+git add P4b/resultados/
+
+# C9. Commit
+git commit -m "EXP-P4b etapa B1: fine-tuning y evaluacion"
+
+# C10. Push
+git push
+
+######################################################################
+# PARTE D — JETSON: volver a MAXN (deja la placa como estaba)
+######################################################################
+
+# D1. Volver a MAXN (si pregunta por reiniciar, responde YES)
+sudo nvpmodel -m 2
+
+######################################################################
+# PARTE E — PC
+######################################################################
+
+# E1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull
