@@ -1,0 +1,30 @@
+# unet4_no_s3_p24_fp16_r1 (EXP-P4b-etapaA-v1, 2026-12-17T13:24:03+0100)
+# flags: ['FP16']
+
+## Log de dispersión de TensorRT
+(ninguna línea de dispersión)
+
+## Convoluciones del engine (23); táctica dispersa: 0
+denso  | CaskConvolution | fp16->fp16 | /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x16_stage1_warpsize4x1x1_g1_tensor16x8x16_aligna4_alignc4
+denso  | CaskConvolution | fp16->fp16 | /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x32_stage1_warpsize4x1x1_g1_tensor16x8x16_aligna8_alignc4
+denso  | CaskConvolution | fp16->fp16 | /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x32_stage1_warpsize4x1x1_g1_tensor16x8x16_aligna8_alignc8
+denso  | CaskConvolution | fp16->fp16 | /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc8
+denso  | CaskConvolution | fp16->fp16 | /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x32_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+denso  | CaskConvolution | fp16->fp16 | /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+denso  | CaskConvolution | fp16->fp16 | /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc8
+denso  | CaskConvolution | fp16->fp16 | /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x32_stage4_warpsize4x1x1_g1_tensor16x8x16
+denso  | CaskConvolution | fp16->fp16 | /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x32_stage4_warpsize4x1x1_g1_tensor16x8x16
+denso  | CaskConvolution | fp16->fp16 | /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize64x64x64_stage4_warpsize2x1x2_g1_tensor16x8x16_aACCESS
+denso  | CaskDeconvolutionV2 | fp16->fp16 | /subidas.0/ConvTranspose | sm80_xmma_deconv_implicit_gemm_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x32_stage4_warpsize4x1x1_g1_tensor16x8x16
+denso  | CaskConvolution | fp16->fp16 | /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x32_stage4_warpsize4x1x1_g1_tensor16x8x16
+denso  | CaskConvolution | fp16->fp16 | /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x32_stage4_warpsize4x1x1_g1_tensor16x8x16
+denso  | CaskDeconvolutionV2 | fp16->fp16 | /subidas.1/ConvTranspose | sm80_xmma_deconv_implicit_gemm_indexed_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x32_stage4_warpsize4x1x1_g1_tensor16x8x16_strided
+denso  | CaskConvolution | fp16->fp16 | /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+denso  | CaskConvolution | fp16->fp16 | /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+denso  | CaskDeconvolutionV2 | fp16->fp16 | /subidas.2/ConvTranspose | sm80_xmma_deconv_implicit_gemm_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x32x32_stage4_warpsize4x1x1_g1_tensor16x8x16
+denso  | CaskConvolution | fp16->fp16 | /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x32_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+denso  | CaskConvolution | fp16->fp16 | /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc8
+denso  | CaskDeconvolutionV2 | fp32->fp32 | /subidas.3/ConvTranspose | sm50_xmma_deconv_2d_stride_eq_filter_FP32FP32FP32NCHW_tilesize32x128x16_threadsize8x16_threadPixels4x4
+denso  | CaskConvolution | fp16->fp16 | /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+denso  | CaskConvolution | fp16->fp16 | /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x64_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4
+denso  | CaskConvolution | fp16->fp16 | /cabeza/Conv | sm80_xmma_fprop_implicit_gemm_indexed_wo_smem_f16f16_f16f16_f16_nhwckrsc_nhwc_tilesize128x16x32_stage1_warpsize4x1x1_g1_tensor16x8x16_alignc4

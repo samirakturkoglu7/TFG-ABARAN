@@ -3678,7 +3678,7 @@
     }
   },
   "version_script": "EXP-P4-paso3-v2",
-  "actualizado": "2026-12-16T13:58:31+0100",
+  "actualizado": "2026-12-17T13:32:26+0100",
   "tensorrt": "10.3.0",
   "torch": "2.5.0a0+872d972e41.nv24.08",
   "gpu": "Orin",
@@ -3692,5 +3692,1138 @@
     "archivo": "timing_cache_trt10.3.0.bin",
     "versionado": false,
     "sha256": "54cbb615ee848910e3485a71ca0fcc4ec3af9c6b9a0e9064ecdba8ff73caeb51"
+  },
+  "p4b": {
+    "unet64_no_s2_p24_fp16_r1": {
+      "modelo": "unet64_no_s2_p24",
+      "run": "unet64_no_s2",
+      "precision": "fp16",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet64_no_s2_p24.onnx",
+        "sha256": "f690a67aca709e1578e8a3d21ee7f6acf5887c6ff1ec8b0c00049f26415a9179"
+      },
+      "engine": {
+        "archivo": "p4b/unet64_no_s2_p24_fp16_r1.engine",
+        "sha256": "2c105af5c3a46da942606c4ba11e075403aad57024a5cbcb899d8cb995584e4b",
+        "mb": 33.1089
+      },
+      "flags": [
+        "FP16"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 117,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 111.97,
+      "fecha": "2026-12-17T12:58:03+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 39.906,
+      "temp_fin_c": 45.031,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7856
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7856
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 117,
+        "dif_max_ort_b32": 0.010352134704589844,
+        "dif_max_ort_b1": 0.005863010883331299,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.94600248336792,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet64_no_s2_p24_fp16_r2": {
+      "modelo": "unet64_no_s2_p24",
+      "run": "unet64_no_s2",
+      "precision": "fp16",
+      "repeticion": 2,
+      "onnx": {
+        "archivo": "p4b/unet64_no_s2_p24.onnx",
+        "sha256": "f690a67aca709e1578e8a3d21ee7f6acf5887c6ff1ec8b0c00049f26415a9179"
+      },
+      "engine": {
+        "archivo": "p4b/unet64_no_s2_p24_fp16_r2.engine",
+        "sha256": "97e4fb9cf19dec8cd81cb846cef8ad5d203dd7045d1b9ddd103dd3a4317cc455",
+        "mb": 33.0793
+      },
+      "flags": [
+        "FP16"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 117,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 96.75,
+      "fecha": "2026-12-17T12:59:43+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 44.781,
+      "temp_fin_c": 45.187,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7906
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7906
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 117,
+        "dif_max_ort_b32": 0.012384414672851562,
+        "dif_max_ort_b1": 0.005924046039581299,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.94600248336792,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet64_no_s2_p24_fp16_sp24_r1": {
+      "modelo": "unet64_no_s2_p24",
+      "run": "unet64_no_s2",
+      "precision": "fp16_sp24",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet64_no_s2_p24.onnx",
+        "sha256": "f690a67aca709e1578e8a3d21ee7f6acf5887c6ff1ec8b0c00049f26415a9179"
+      },
+      "engine": {
+        "archivo": "p4b/unet64_no_s2_p24_fp16_sp24_r1.engine",
+        "sha256": "bcbb3cdbdee8bc3aa1d246d82eba6815921137ef0e501ddd79309383d9a17728",
+        "mb": 27.4381
+      },
+      "flags": [
+        "FP16",
+        "SPARSE_WEIGHTS"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 125,
+      "n_conv": 23,
+      "n_conv_dispersas": 14,
+      "n_dispersas_inspector": 14,
+      "n_dispersas_log": 0,
+      "log_dispersion": [
+        "(Sparsity) Found 33 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv",
+        "(Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu"
+      ],
+      "t_build_s": 105.04,
+      "fecha": "2026-12-17T13:01:30+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 45.031,
+      "temp_fin_c": 44.968,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7954
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7954
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 125,
+        "dif_max_ort_b32": 0.008478164672851562,
+        "dif_max_ort_b1": 0.0028935670852661133,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.94600248336792,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet64_no_s2_p24_int8_r1": {
+      "modelo": "unet64_no_s2_p24",
+      "run": "unet64_no_s2",
+      "precision": "int8",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet64_no_s2_p24.onnx",
+        "sha256": "f690a67aca709e1578e8a3d21ee7f6acf5887c6ff1ec8b0c00049f26415a9179"
+      },
+      "engine": {
+        "archivo": "p4b/unet64_no_s2_p24_int8_r1.engine",
+        "sha256": "1ebf3e63056ddc21efd4e7d6196c488a5a61485c2e0dd2504630370d34079805",
+        "mb": 16.8443
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet64_no_s2_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 110,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 271.5,
+      "fecha": "2026-12-17T13:06:04+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 44.875,
+      "temp_fin_c": 44.468,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7984
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7984
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 110,
+        "dif_max_ort_b32": 1.6827726364135742,
+        "dif_max_ort_b1": 0.31719839572906494,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.94600248336792,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet64_no_s2_p24_int8_r2": {
+      "modelo": "unet64_no_s2_p24",
+      "run": "unet64_no_s2",
+      "precision": "int8",
+      "repeticion": 2,
+      "onnx": {
+        "archivo": "p4b/unet64_no_s2_p24.onnx",
+        "sha256": "f690a67aca709e1578e8a3d21ee7f6acf5887c6ff1ec8b0c00049f26415a9179"
+      },
+      "engine": {
+        "archivo": "p4b/unet64_no_s2_p24_int8_r2.engine",
+        "sha256": "a1742ff80dc335e013b94c82c2f94766cd39d486cf519b580b81411f62acb3ae",
+        "mb": 16.8457
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet64_no_s2_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 110,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 215.46,
+      "fecha": "2026-12-17T13:09:41+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 44.468,
+      "temp_fin_c": 44.562,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7986
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7986
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 110,
+        "dif_max_ort_b32": 1.6827726364135742,
+        "dif_max_ort_b1": 0.31719839572906494,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.94600248336792,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet64_no_s2_p24_int8_sp24_r1": {
+      "modelo": "unet64_no_s2_p24",
+      "run": "unet64_no_s2",
+      "precision": "int8_sp24",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet64_no_s2_p24.onnx",
+        "sha256": "f690a67aca709e1578e8a3d21ee7f6acf5887c6ff1ec8b0c00049f26415a9179"
+      },
+      "engine": {
+        "archivo": "p4b/unet64_no_s2_p24_int8_sp24_r1.engine",
+        "sha256": "db56cb8a6cd11afed3f8b66abe859cb35e063ee16422687dcc6b47f19e5125d0",
+        "mb": 18.7361
+      },
+      "flags": [
+        "FP16",
+        "INT8",
+        "SPARSE_WEIGHTS"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet64_no_s2_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 110,
+      "n_conv": 23,
+      "n_conv_dispersas": 15,
+      "n_dispersas_inspector": 15,
+      "n_dispersas_log": 0,
+      "log_dispersion": [
+        "(Sparsity) Found 34 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv",
+        "(Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu"
+      ],
+      "t_build_s": 230.55,
+      "fecha": "2026-12-17T13:13:34+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 44.75,
+      "temp_fin_c": 44.375,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7988
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7988
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 110,
+        "dif_max_ort_b32": 1.6827726364135742,
+        "dif_max_ort_b1": 0.31719839572906494,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.94600248336792,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet16_resp_a0.3_s1_p24_fp16_r1": {
+      "modelo": "unet16_resp_a0.3_s1_p24",
+      "run": "unet16_resp_a0.3_s1",
+      "precision": "fp16",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24.onnx",
+        "sha256": "d91ac28fa4d6fe0f9b96822907124ba759ea8525db908a0b74084326416604cb"
+      },
+      "engine": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24_fp16_r1.engine",
+        "sha256": "9a58d912483035d2bf1397886a9399c41bb172b599864be10a1989afd94b7a39",
+        "mb": 2.5195
+      },
+      "flags": [
+        "FP16"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 116,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 47.64,
+      "fecha": "2026-12-17T13:14:25+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 44.375,
+      "temp_fin_c": 44.437,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 116,
+        "dif_max_ort_b32": 0.002577662467956543,
+        "dif_max_ort_b1": 0.0017691850662231445,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6816513538360596,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet16_resp_a0.3_s1_p24_fp16_r2": {
+      "modelo": "unet16_resp_a0.3_s1_p24",
+      "run": "unet16_resp_a0.3_s1",
+      "precision": "fp16",
+      "repeticion": 2,
+      "onnx": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24.onnx",
+        "sha256": "d91ac28fa4d6fe0f9b96822907124ba759ea8525db908a0b74084326416604cb"
+      },
+      "engine": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24_fp16_r2.engine",
+        "sha256": "fc11ae4d023fdcb35c703b4b46872826849ab743b7a8e897d4c4361cd09d2a64",
+        "mb": 2.5177
+      },
+      "flags": [
+        "FP16"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 115,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 47.28,
+      "fecha": "2026-12-17T13:15:15+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 44.343,
+      "temp_fin_c": 44.156,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 115,
+        "dif_max_ort_b32": 0.002577662467956543,
+        "dif_max_ort_b1": 0.0017691850662231445,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6816513538360596,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet16_resp_a0.3_s1_p24_fp16_sp24_r1": {
+      "modelo": "unet16_resp_a0.3_s1_p24",
+      "run": "unet16_resp_a0.3_s1",
+      "precision": "fp16_sp24",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24.onnx",
+        "sha256": "d91ac28fa4d6fe0f9b96822907124ba759ea8525db908a0b74084326416604cb"
+      },
+      "engine": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24_fp16_sp24_r1.engine",
+        "sha256": "c4569fa27eae2142853d21574812d0a883c3cede31808497d47026cc66bc8f39",
+        "mb": 2.1279
+      },
+      "flags": [
+        "FP16",
+        "SPARSE_WEIGHTS"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 128,
+      "n_conv": 23,
+      "n_conv_dispersas": 10,
+      "n_dispersas_inspector": 10,
+      "n_dispersas_log": 0,
+      "log_dispersion": [
+        "(Sparsity) Found 29 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv",
+        "(Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu"
+      ],
+      "t_build_s": 53.16,
+      "fecha": "2026-12-17T13:16:10+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 44.0,
+      "temp_fin_c": 44.093,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 128,
+        "dif_max_ort_b32": 0.0021762847900390625,
+        "dif_max_ort_b1": 0.0019488930702209473,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6816513538360596,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet16_resp_a0.3_s1_p24_int8_r1": {
+      "modelo": "unet16_resp_a0.3_s1_p24",
+      "run": "unet16_resp_a0.3_s1",
+      "precision": "int8",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24.onnx",
+        "sha256": "d91ac28fa4d6fe0f9b96822907124ba759ea8525db908a0b74084326416604cb"
+      },
+      "engine": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24_int8_r1.engine",
+        "sha256": "623251a93b3ecb7f65a503fb28efe859948cb1c4d08620baf33c0a34af43faba",
+        "mb": 2.331
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet16_resp_a0.3_s1_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 114,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 151.22,
+      "fecha": "2026-12-17T13:18:43+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 43.937,
+      "temp_fin_c": 43.531,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 114,
+        "dif_max_ort_b32": 0.009027600288391113,
+        "dif_max_ort_b1": 0.003184497356414795,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6816513538360596,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet16_resp_a0.3_s1_p24_int8_r2": {
+      "modelo": "unet16_resp_a0.3_s1_p24",
+      "run": "unet16_resp_a0.3_s1",
+      "precision": "int8",
+      "repeticion": 2,
+      "onnx": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24.onnx",
+        "sha256": "d91ac28fa4d6fe0f9b96822907124ba759ea8525db908a0b74084326416604cb"
+      },
+      "engine": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24_int8_r2.engine",
+        "sha256": "420c972ecb7539f69a538f5e134b1dc8593f2d117787762bf2b734116ae293d3",
+        "mb": 2.3371
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet16_resp_a0.3_s1_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 113,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 131.54,
+      "fecha": "2026-12-17T13:20:57+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 43.468,
+      "temp_fin_c": 43.468,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 113,
+        "dif_max_ort_b32": 0.009027600288391113,
+        "dif_max_ort_b1": 0.003184497356414795,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6816513538360596,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet16_resp_a0.3_s1_p24_int8_sp24_r1": {
+      "modelo": "unet16_resp_a0.3_s1_p24",
+      "run": "unet16_resp_a0.3_s1",
+      "precision": "int8_sp24",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24.onnx",
+        "sha256": "d91ac28fa4d6fe0f9b96822907124ba759ea8525db908a0b74084326416604cb"
+      },
+      "engine": {
+        "archivo": "p4b/unet16_resp_a0.3_s1_p24_int8_sp24_r1.engine",
+        "sha256": "f1c434db9478a397570edac83355935b353e210d7c2646d602d9753462dce48d",
+        "mb": 2.1232
+      },
+      "flags": [
+        "FP16",
+        "INT8",
+        "SPARSE_WEIGHTS"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet16_resp_a0.3_s1_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 121,
+      "n_conv": 23,
+      "n_conv_dispersas": 10,
+      "n_dispersas_inspector": 10,
+      "n_dispersas_log": 0,
+      "log_dispersion": [
+        "(Sparsity) Found 29 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv",
+        "(Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu"
+      ],
+      "t_build_s": 139.79,
+      "fecha": "2026-12-17T13:23:19+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 43.5,
+      "temp_fin_c": 43.468,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 121,
+        "dif_max_ort_b32": 0.02317523956298828,
+        "dif_max_ort_b1": 0.00705564022064209,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 2.6816513538360596,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet4_no_s3_p24_fp16_r1": {
+      "modelo": "unet4_no_s3_p24",
+      "run": "unet4_no_s3",
+      "precision": "fp16",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet4_no_s3_p24.onnx",
+        "sha256": "ba280c3537a30128a086d50caf0c98c83d016ca636555a2d525fa77a947f6340"
+      },
+      "engine": {
+        "archivo": "p4b/unet4_no_s3_p24_fp16_r1.engine",
+        "sha256": "0f412e6e212815815bd351c45f265e93db5408d2217a7df8c7880d1bbb9a14c6",
+        "mb": 0.5216
+      },
+      "flags": [
+        "FP16"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 117,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 41.73,
+      "fecha": "2026-12-17T13:24:03+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 43.343,
+      "temp_fin_c": 43.093,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 117,
+        "dif_max_ort_b32": 0.5514546036720276,
+        "dif_max_ort_b1": 0.20328491926193237,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 4.891158580780029,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet4_no_s3_p24_fp16_r2": {
+      "modelo": "unet4_no_s3_p24",
+      "run": "unet4_no_s3",
+      "precision": "fp16",
+      "repeticion": 2,
+      "onnx": {
+        "archivo": "p4b/unet4_no_s3_p24.onnx",
+        "sha256": "ba280c3537a30128a086d50caf0c98c83d016ca636555a2d525fa77a947f6340"
+      },
+      "engine": {
+        "archivo": "p4b/unet4_no_s3_p24_fp16_r2.engine",
+        "sha256": "a2ca51e0174b8b43ca2c0cf4b4fecb2bcbf388a080580ffb372764571a1c1525",
+        "mb": 0.5186
+      },
+      "flags": [
+        "FP16"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 116,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 41.95,
+      "fecha": "2026-12-17T13:24:47+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 43.062,
+      "temp_fin_c": 43.156,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 116,
+        "dif_max_ort_b32": 0.5683852434158325,
+        "dif_max_ort_b1": 0.25112098455429077,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 4.891158580780029,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet4_no_s3_p24_fp16_sp24_r1": {
+      "modelo": "unet4_no_s3_p24",
+      "run": "unet4_no_s3",
+      "precision": "fp16_sp24",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet4_no_s3_p24.onnx",
+        "sha256": "ba280c3537a30128a086d50caf0c98c83d016ca636555a2d525fa77a947f6340"
+      },
+      "engine": {
+        "archivo": "p4b/unet4_no_s3_p24_fp16_sp24_r1.engine",
+        "sha256": "7ae9c71bf42811d3101cc9397a46f6b4da78c9a28e6d8edd0ef383edba5f7764",
+        "mb": 0.5491
+      },
+      "flags": [
+        "FP16",
+        "SPARSE_WEIGHTS"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "",
+      "calib_cache": "",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 127,
+      "n_conv": 23,
+      "n_conv_dispersas": 4,
+      "n_dispersas_inspector": 4,
+      "n_dispersas_log": 0,
+      "log_dispersion": [
+        "(Sparsity) Found 23 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv",
+        "(Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu"
+      ],
+      "t_build_s": 48.79,
+      "fecha": "2026-12-17T13:25:38+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 42.812,
+      "temp_fin_c": 43.0,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 127,
+        "dif_max_ort_b32": 0.5556899309158325,
+        "dif_max_ort_b1": 0.19840210676193237,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 4.891158580780029,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet4_no_s3_p24_int8_r1": {
+      "modelo": "unet4_no_s3_p24",
+      "run": "unet4_no_s3",
+      "precision": "int8",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet4_no_s3_p24.onnx",
+        "sha256": "ba280c3537a30128a086d50caf0c98c83d016ca636555a2d525fa77a947f6340"
+      },
+      "engine": {
+        "archivo": "p4b/unet4_no_s3_p24_int8_r1.engine",
+        "sha256": "db1d624a02b146cf0c26d9b697ff7c8f2b058eb5094f803be0138fa81f202afa",
+        "mb": 0.5981
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet4_no_s3_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 112,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 142.18,
+      "fecha": "2026-12-17T13:28:02+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 42.812,
+      "temp_fin_c": 42.5,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 112,
+        "dif_max_ort_b32": 0.5475483536720276,
+        "dif_max_ort_b1": 0.20523804426193237,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 4.891158580780029,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet4_no_s3_p24_int8_r2": {
+      "modelo": "unet4_no_s3_p24",
+      "run": "unet4_no_s3",
+      "precision": "int8",
+      "repeticion": 2,
+      "onnx": {
+        "archivo": "p4b/unet4_no_s3_p24.onnx",
+        "sha256": "ba280c3537a30128a086d50caf0c98c83d016ca636555a2d525fa77a947f6340"
+      },
+      "engine": {
+        "archivo": "p4b/unet4_no_s3_p24_int8_r2.engine",
+        "sha256": "cd37dd5353e7b7bbed4f753b9a6813ecc250dd6d1f10d3074284fcf315d07744",
+        "mb": 0.6045
+      },
+      "flags": [
+        "FP16",
+        "INT8"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet4_no_s3_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 112,
+      "n_conv": 23,
+      "n_conv_dispersas": 0,
+      "n_dispersas_inspector": 0,
+      "n_dispersas_log": 0,
+      "log_dispersion": [],
+      "t_build_s": 126.54,
+      "fecha": "2026-12-17T13:30:10+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 42.375,
+      "temp_fin_c": 42.406,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 112,
+        "dif_max_ort_b32": 0.5426655411720276,
+        "dif_max_ort_b1": 0.20914429426193237,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 4.891158580780029,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    },
+    "unet4_no_s3_p24_int8_sp24_r1": {
+      "modelo": "unet4_no_s3_p24",
+      "run": "unet4_no_s3",
+      "precision": "int8_sp24",
+      "repeticion": 1,
+      "onnx": {
+        "archivo": "p4b/unet4_no_s3_p24.onnx",
+        "sha256": "ba280c3537a30128a086d50caf0c98c83d016ca636555a2d525fa77a947f6340"
+      },
+      "engine": {
+        "archivo": "p4b/unet4_no_s3_p24_int8_sp24_r1.engine",
+        "sha256": "3a5289ff6822cee54849f0fdb868093453ea227efce74b87709b5b07ab53abcd",
+        "mb": 0.6007
+      },
+      "flags": [
+        "FP16",
+        "INT8",
+        "SPARSE_WEIGHTS"
+      ],
+      "timing_cache": {
+        "usada": false
+      },
+      "perfil_batch": {
+        "min": 1,
+        "opt": 8,
+        "max": 32
+      },
+      "workspace_bytes": 1073741824,
+      "profiling_verbosity": "DETAILED",
+      "calibrador": "entropia",
+      "calib_cache": "unet4_no_s3_p24_entropia.cache",
+      "calib_indices_sha256": "7841699f95972dd2f751257ed85c164cf7257910d6f717f0a8504bce767ca869",
+      "n_capas": 122,
+      "n_conv": 23,
+      "n_conv_dispersas": 5,
+      "n_dispersas_inspector": 5,
+      "n_dispersas_log": 0,
+      "log_dispersion": [
+        "(Sparsity) Found 24 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv",
+        "(Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu"
+      ],
+      "t_build_s": 133.83,
+      "fecha": "2026-12-17T13:32:26+0100",
+      "perfil": "MAXN",
+      "temp_ini_c": 42.218,
+      "temp_fin_c": 42.593,
+      "soctherm_oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "soctherm_oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 7992
+      },
+      "comprobacion_val": {
+        "n_capas_engine": 122,
+        "dif_max_ort_b32": 0.5878438353538513,
+        "dif_max_ort_b1": 0.35610145330429077,
+        "dif_max_b1_vs_b32": 0.0,
+        "escala_salida": 4.891158580780029,
+        "n_ejemplos": 500
+      },
+      "version_script": "EXP-P4b-etapaA-v1"
+    }
   }
 }

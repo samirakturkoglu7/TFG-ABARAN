@@ -1,0 +1,183 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil MAXN  · 2026-12-17 12:54:31 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): [0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 2
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: MAXN  (2026-12-17T12:54:45+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=2  efectivo=2
+  [OK ] cpus_online                                   esperado=0-5  efectivo=0-5
+  [OK ] cpu0.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_max_freq                         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000  efectivo=1728000
+  [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000  efectivo=1728000
+  [OK ] gpu.max_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000  efectivo=1020000000
+  [OK ] gpu.cur_freq                                  esperado=1020000000  efectivo=1020000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000  efectivo=3199000000
+  [OK ] tpc_pg_mask                                   esperado=240  efectivo=240
+  [OK ] tpc_activos                                   esperado=4  efectivo=4
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5744
+  Temperaturas (°C): {'cpu-thermal': 38.69, 'gpu-thermal': 40.22, 'soc0-thermal': 38.12, 'soc1-thermal': 37.59, 'soc2-thermal': 38.59, 'tj-thermal': 40.22}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_MAXN.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: MAXN | cadena: MAXN | válido: True | sudo: True | p_reposo: 7.340592 W | cpu_cores: 6
+    [OK ] nvpmodel_id                                   esperado=2 efectivo=2
+    [OK ] cpus_online                                   esperado=0-5 efectivo=0-5
+    [OK ] cpu0.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu4.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_max_freq                         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_min_freq (jetson_clocks)         esperado=1728000 efectivo=1728000
+    [OK ] cpu5.scaling_cur_freq (±2.0 %)                esperado=1728000 efectivo=1728000
+    [OK ] gpu.max_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=1020000000 efectivo=1020000000
+    [OK ] gpu.cur_freq                                  esperado=1020000000 efectivo=1020000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=3199000000 efectivo=3199000000
+    [OK ] tpc_pg_mask                                   esperado=240 efectivo=240
+    [OK ] tpc_activos                                   esperado=4 efectivo=4
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 40.062 °C
+--- Ejecutando: python3 P4b/p4b_viabilidad.py engines (TFG_PERFIL=MAXN)
+[0;93m2026-12-17 12:57:47.289401847 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[12/17/2026-12:58:03] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-12:59:42] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:01:30] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4b/p4b_viabilidad.py:280: DeprecationWarning: Use Deprecated in TensorRT 10.1. Superseded by explicit quantization. instead.
+  cfg.set_calibration_profile(pcal)
+/home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P4b/p4b_viabilidad.py:282: DeprecationWarning: Use Deprecated in TensorRT 10.1. Superseded by explicit quantization. instead.
+  cfg.int8_calibrator = calib
+[12/17/2026-13:06:04] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:09:41] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:13:34] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:14:25] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:15:15] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:16:10] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:18:43] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:20:57] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:23:19] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[EXP-P4b-etapaA-v1] TensorRT 10.3.0 | medir.py P2-4c-v1
+    conjunto de calibración: reutilizado calib_indices.json (1000 índices)
+    1000 muestras de train; SNR 0.03-19.99 dB; RMS por valor real 0.7071-0.7071 (normalizado si es 0,7071)
+      tramo    0-4    dB: 200 muestras
+      tramo    4-8    dB: 200 muestras
+      tramo    8-12   dB: 200 muestras
+      tramo   12-16   dB: 200 muestras
+      tramo   16-20   dB: 200 muestras
+[EXP-P4b-etapaA-v1] engines | sin timing cache | variantes [('fp16', False, 1), ('fp16', False, 2), ('fp16', True, 1), ('int8', False, 1), ('int8', False, 2), ('int8', True, 1)]
+
+--- unet64_no_s2_p24_fp16_r1
+    referencia ONNX Runtime CPU: 500 ejemplos en 16.2 s
+    112.0 s | 33.11 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 1.035e-02
+
+--- unet64_no_s2_p24_fp16_r2
+    96.7 s | 33.08 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 1.238e-02
+
+--- unet64_no_s2_p24_fp16_sp24_r1
+    105.0 s | 27.44 MB | conv 23, dispersas: inspector 14, log 0 | dif. máx. frente a ORT (500 val) 8.478e-03
+    [TRT] (Sparsity) Found 33 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv
+    [TRT] (Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu
+
+--- unet64_no_s2_p24_int8_r1
+    271.5 s | 16.84 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 1.683e+00
+
+--- unet64_no_s2_p24_int8_r2
+    215.5 s | 16.85 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 1.683e+00
+
+--- unet64_no_s2_p24_int8_sp24_r1
+    230.6 s | 18.74 MB | conv 23, dispersas: inspector 15, log 0 | dif. máx. frente a ORT (500 val) 1.683e+00
+    [TRT] (Sparsity) Found 34 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv
+    [TRT] (Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu
+
+--- unet16_resp_a0.3_s1_p24_fp16_r1
+    referencia ONNX Runtime CPU: 500 ejemplos en 1.3 s
+    47.6 s | 2.52 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 2.578e-03
+
+--- unet16_resp_a0.3_s1_p24_fp16_r2
+    47.3 s | 2.52 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 2.578e-03
+
+--- unet16_resp_a0.3_s1_p24_fp16_sp24_r1
+    53.2 s | 2.13 MB | conv 23, dispersas: inspector 10, log 0 | dif. máx. frente a ORT (500 val) 2.176e-03
+    [TRT] (Sparsity) Found 29 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv
+    [TRT] (Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu
+
+--- unet16_resp_a0.3_s1_p24_int8_r1
+    151.2 s | 2.33 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 9.028e-03
+
+--- unet16_resp_a0.3_s1_p24_int8_r2
+    131.5 s | 2.34 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 9.028e-03
+
+--- unet16_resp_a0.3_s1_p24_int8_sp24_r1
+    139.8 s | 2.12 MB | conv 23, dispersas: inspector 10, log 0 | dif. máx. frente a ORT (500 val) 2.318e-02[12/17/2026-13:24:03] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:24:47] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:25:37] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:28:02] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:30:10] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+[12/17/2026-13:32:26] [TRT] [W] Using default stream in enqueueV3() may lead to performance issues due to additional calls to cudaStreamSynchronize() by TensorRT to ensure correct synchronization. Please use non-default stream instead.
+
+    [TRT] (Sparsity) Found 29 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv
+    [TRT] (Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu
+
+--- unet4_no_s3_p24_fp16_r1
+    referencia ONNX Runtime CPU: 500 ejemplos en 0.2 s
+    41.7 s | 0.52 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 5.515e-01
+
+--- unet4_no_s3_p24_fp16_r2
+    42.0 s | 0.52 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 5.684e-01
+
+--- unet4_no_s3_p24_fp16_sp24_r1
+    48.8 s | 0.55 MB | conv 23, dispersas: inspector 4, log 0 | dif. máx. frente a ORT (500 val) 5.557e-01
+    [TRT] (Sparsity) Found 23 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv
+    [TRT] (Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu
+
+--- unet4_no_s3_p24_int8_r1
+    142.2 s | 0.60 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 5.475e-01
+
+--- unet4_no_s3_p24_int8_r2
+    126.5 s | 0.60 MB | conv 23, dispersas: inspector 0, log 0 | dif. máx. frente a ORT (500 val) 5.427e-01
+
+--- unet4_no_s3_p24_int8_sp24_r1
+    133.8 s | 0.60 MB | conv 23, dispersas: inspector 5, log 0 | dif. máx. frente a ORT (500 val) 5.878e-01
+    [TRT] (Sparsity) Found 24 layer(s) eligible to use sparse tactics: /encoders.0/red/red.0/Conv + /encoders.0/red/red.2/Relu, /encoders.0/red/red.3/Conv + /encoders.0/red/red.5/Relu, /encoders.1/red/red.0/Conv + /encoders.1/red/red.2/Relu, /encoders.1/red/red.3/Conv + /encoders.1/red/red.5/Relu, /encoders.2/red/red.0/Conv + /encoders.2/red/red.2/Relu, /encoders.2/red/red.3/Conv + /encoders.2/red/red.5/Relu, /encoders.3/red/red.0/Conv + /encoders.3/red/red.2/Relu, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu, /decoders.1/red/red.0/Conv + /decoders.1/red/red.2/Relu, /decoders.1/red/red.3/Conv + /decoders.1/red/red.5/Relu, /decoders.2/red/red.0/Conv + /decoders.2/red/red.2/Relu, /decoders.2/red/red.3/Conv + /decoders.2/red/red.5/Relu, /decoders.3/red/red.0/Conv + /decoders.3/red/red.2/Relu, /decoders.3/red/red.3/Conv + /decoders.3/red/red.5/Relu, /cabeza/Conv
+    [TRT] (Sparsity) Chose 0 layer(s) using sparse tactics:, /encoders.3/red/red.3/Conv + /encoders.3/red/red.5/Relu, /bottleneck/red/red.0/Conv + /bottleneck/red/red.2/Relu, /bottleneck/red/red.3/Conv + /bottleneck/red/red.5/Relu, /decoders.0/red/red.0/Conv + /decoders.0/red/red.2/Relu, /decoders.0/red/red.3/Conv + /decoders.0/red/red.5/Relu
+[EXP-P4b-etapaA-v1] OK
+--- Comando terminado con código 0
+RESULTADO: OK
