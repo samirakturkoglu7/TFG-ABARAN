@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v13 -->
+<!-- VERSION: EXP-P4-bitacora-v14 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -481,6 +481,17 @@ Ficheros: P4_paso6_test.txt, P4_calidad_variantes.csv (filas test), modelos/cali
 - **Hallazgo (pérdidas negativas a 20 dB):** en los int8 implícitos de los w16, el grupo de 20 dB mejora frente a la referencia (unet16_resp −0,108 dB; s2 −0,086; s3 −0,092; unet16_no −0,029). En unet16_resp s1, la desviación típica de la mejora a 20 dB baja de 0,85 dB (PyTorch) a 0,39 dB (int8) [V]. [I] La referencia tiene a 20 dB unos pocos ejemplos que fallan (la desviación de P3 en ese grupo ya era alta), y el recorte de rango de INT8 los corrige por casualidad. No es una mejora del modelo; se informará como efecto sobre una cola de ejemplos.
 - **Explícitos con todas las capas en INT8 y min-max (descartados en val) [V]:** se confirman en test (w16_resp entropía 2,29; w4_no 3,09; teacher 0,84; min-max implícito w16_resp 1,05 y teacher 4,87 dB).
 - **Aviso de trazabilidad:** las filas runtime=tensorrt de calidad.csv llevan version = EXP-P3-paso3-v1, que es la versión del código de métricas (calidad.py), no del script de P4. La trazabilidad del engine está en P4_calidad_variantes.csv (sha_engine_16, EXP-P4-eval-v3).
+
+## Paso 7 — Diseño (2026-12-17)
+
+- **D101. Portabilidad MAXN / 7W (portabilidad_7w.py EXP-P4-paso7-v1), fijada ANTES de ejecutar.**
+  - Pregunta para P5: ¿un engine construido en MAXN sirve tal cual en 7W (y al revés), o hay que construir uno por perfil?
+  - Modelo: unet16_resp_a0.3_s1, fp16 (el student de contraste de D74).
+  - Engines: A = oficial (MAXN, con timing cache); A0 = MAXN sin timing cache (control: separa "construir sin caché" de "cambiar de perfil", ya que D79 mostró que sin caché cambian las capas); B = 7W nativo sin timing cache; BC = 7W con la timing cache de MAXN en solo lectura (control: ¿la caché arrastra las tácticas de MAXN?).
+  - Fases: fase1 MAXN (A, A0) → reinicio a 7W → fase2 (A, A0 en 7W; construir B y BC; B y BC en 7W) → reinicio a MAXN → fase3 (A, B, BC en MAXN; A repetido como control de deriva entre sesiones).
+  - Medidas por "engine en perfil": deserialización y avisos de TensorRT; salida sobre el test completo comparada bit a bit con el mismo engine en el otro perfil; L en test frente a calidad.csv (global y por grupo); latencia **indicativa** con eventos de CUDA (batch 1, 8, 32; 5 repeticiones de 300 tras 100 de calentamiento), que solo compara engines entre sí. La latencia y la energía oficiales son de P5 con medir_inferencia.
+  - No escribe en calidad.csv ni en manifest.json; no modifica la timing cache oficial (se comprueba su SHA-256). Salidas .npy y engines de control en engines/portabilidad/ (no se versionan). El test no ajusta nada.
+  - Criterio de lectura, fijado antes: "portable" = deserializa sin error y da salida idéntica bit a bit en el otro perfil. Si B es más rápido que A en 7W en más de un 5 % [E: margen elegido por encima de la variación entre repeticiones esperada], se recomendará a P5 construir engines por perfil; si no, un engine por precisión.
 
 ## Avisos metodológicos abiertos
 

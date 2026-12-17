@@ -5,3 +5,4 @@
 timing_cache*
 qdq/*.onnx
 qdq/*.onnx
+portabilidad/

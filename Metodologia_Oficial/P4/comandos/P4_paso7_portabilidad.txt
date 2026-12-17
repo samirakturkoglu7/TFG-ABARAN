@@ -1,0 +1,154 @@
+# EXP-P4 — Paso 7 de 10: portabilidad de un engine entre MAXN y 7W (D101)
+# Versión de este fichero: EXP-P4-paso7-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA Y CÓMO SE DESHACE
+#  - A5: añade la regla "portabilidad/" a engines/.gitignore (los .npy y engines de control no se versionan).
+#        Se deshace borrando esa línea.
+#  - C1: sudo nvpmodel -m 3 cambia el modo de energía a 7W (2 TPC) y REINICIA la placa (cambio de grupo de TPC,
+#        EXP-P1 I3). El modo se conserva tras reiniciar. Se deshace en E1 (sudo nvpmodel -m 2 + reinicio).
+#  - D4 y E4: el lanzador aplica set_profile.sh (jetson_clocks, ventilador fijo, zona tj desactivada). No es
+#        persistente: se pierde al reiniciar. Por eso, tras cada reinicio, el lanzador va SIN --ya-aplicado.
+#  - El script no toca manifest.json, calidad.csv ni la timing cache oficial (comprueba su SHA-256).
+#  - Al terminar, la placa queda en MAXN, como en los Pasos 3-6.
+#
+# DURACIÓN ESTIMADA [E]: 25-35 min en total.
+#   B6 ~3-5 min | C1 reinicio ~2 min | D4 ~8-12 min (en 7W construir es más lento) | E1 reinicio ~2 min | E4 ~3-5 min
+#   Cada ejecución del lanzador incluye ~60 s de estabilización.
+#
+# Si algo sale con "PARA", no sigas a la fase siguiente: súbelo (git add/commit/push de esa fase) y me lo mandas.
+#
+# Ficheros que me tienen que llegar:
+#   P4/resultados/P4_paso7_fase1.txt, P4/resultados/P4_paso7_fase2.txt, P4/resultados/P4_paso7_fase3.txt
+#   P4/resultados/P4_paso7_portabilidad.json, P4/resultados/P4_paso7_calidad.csv, P4/resultados/P4_paso7_latencia.csv
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Mover el script
+mv ~/Descargas/portabilidad_7w.py Metodologia_Oficial/P4/portabilidad_7w.py
+
+# A3. Sustituir la bitácora por la v14 (D101)
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A4. Mover este fichero de comandos
+mv ~/Descargas/P4_paso7_portabilidad.txt Metodologia_Oficial/P4/comandos/P4_paso7_portabilidad.txt
+
+# A5. Los ficheros de engines/portabilidad/ no se versionan
+echo "portabilidad/" >> Metodologia_Oficial/engines/.gitignore
+
+# A6. Comprobar A5: debe mostrar la regla portabilidad/ de engines/.gitignore
+git check-ignore -v Metodologia_Oficial/engines/portabilidad/A_fase1.npy
+
+# A7. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4-paso7-v1|EXP-P4-bitacora-v14" Metodologia_Oficial/P4/portabilidad_7w.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A8. Sintaxis
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4/portabilidad_7w.py
+
+# A9. Añadir a git
+git add Metodologia_Oficial/P4/portabilidad_7w.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso7_portabilidad.txt Metodologia_Oficial/engines/.gitignore
+
+# A10. Commit (D101 queda registrada ANTES de ejecutar)
+git commit -m "EXP-P4 paso 7: portabilidad MAXN/7W (D101); bitacora v14"
+
+# A11. Push
+git push
+
+######################################################################
+# PARTE B — JETSON EN MAXN (fase 1)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador
+grep -n "^VERSION" P4/portabilidad_7w.py
+
+# B4. Comprobar que el lanzador conoce el perfil 7W (debe salir al menos una línea; si no sale nada, PARA)
+grep -n "7W" P2/scripts/p2_lanzar.sh | head -5
+
+# B5. Codificación UTF-8 para esta sesión
+export PYTHONUTF8=1
+
+# B6. Fase 1 en MAXN (~3-5 min). Sin --ya-aplicado: reaplica el perfil por si la placa se reinició
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P4/portabilidad_7w.py fase1 2>&1 | tee P4/resultados/P4_paso7_fase1.txt
+
+# B7. Añadir resultados de la fase 1
+git add P4/resultados/
+
+# B8. Commit
+git commit -m "EXP-P4 paso 7: fase 1 (MAXN)"
+
+# B9. Push
+git push
+
+######################################################################
+# PARTE C — CAMBIO A 7W (reinicio)
+######################################################################
+
+# C1. Cambiar a 7W. Pregunta si reiniciar: responde YES. La placa se reinicia.
+sudo nvpmodel -m 3
+
+######################################################################
+# PARTE D — JETSON EN 7W (fase 2), tras el reinicio
+######################################################################
+
+# D1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# D2. Comprobar el modo (debe decir 7W)
+nvpmodel -q
+
+# D3. Codificación UTF-8 para esta sesión
+export PYTHONUTF8=1
+
+# D4. Fase 2 en 7W (~8-12 min). SIN --ya-aplicado (la placa se acaba de reiniciar)
+bash P2/scripts/p2_lanzar.sh 7W -- python3 P4/portabilidad_7w.py fase2 2>&1 | tee P4/resultados/P4_paso7_fase2.txt
+
+# D5. Añadir resultados de la fase 2
+git add P4/resultados/
+
+# D6. Commit
+git commit -m "EXP-P4 paso 7: fase 2 (7W)"
+
+# D7. Push
+git push
+
+######################################################################
+# PARTE E — VUELTA A MAXN (reinicio) y fase 3
+######################################################################
+
+# E1. Volver a MAXN. Pregunta si reiniciar: responde YES. La placa se reinicia.
+sudo nvpmodel -m 2
+
+# E2. (tras el reinicio) Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# E3. Comprobar el modo (debe decir MAXN_SUPER) y fijar la codificación
+nvpmodel -q && export PYTHONUTF8=1
+
+# E4. Fase 3 en MAXN (~3-5 min). SIN --ya-aplicado
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P4/portabilidad_7w.py fase3 2>&1 | tee P4/resultados/P4_paso7_fase3.txt
+
+# E5. Añadir resultados de la fase 3
+git add P4/resultados/
+
+# E6. Commit
+git commit -m "EXP-P4 paso 7: fase 3 (MAXN)"
+
+# E7. Push
+git push
+
+######################################################################
+# PARTE F — PC
+######################################################################
+
+# F1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull
