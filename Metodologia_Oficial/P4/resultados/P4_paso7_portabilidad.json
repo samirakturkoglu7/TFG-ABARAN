@@ -31,6 +31,64 @@
       },
       "fecha": "2026-12-17T11:05:47+0100",
       "version": "EXP-P4-paso7-v1"
+    },
+    "B": {
+      "archivo": "unet16_resp_a0.3_s1_fp16_B.engine",
+      "sha256": "5ae9ed686aff4379b6194a5fdc111fe4bd7ce74c6d6e849a780be51d93126c3f",
+      "mb": 2.5691,
+      "n_capas": 116,
+      "construido_en": "7W",
+      "fase": "fase2",
+      "timing_cache": "ninguna",
+      "sha_timing_cache": null,
+      "t_build_s": 96.6,
+      "flags": [
+        "FP16"
+      ],
+      "nivel_optimizacion": 3,
+      "temp_ini_c": 39.687,
+      "temp_fin_c": 38.437,
+      "oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "fecha": "2026-12-17T11:15:19+0100",
+      "version": "EXP-P4-paso7-v1"
+    },
+    "BC": {
+      "archivo": "unet16_resp_a0.3_s1_fp16_BC.engine",
+      "sha256": "a482d6ba1dbd439ac66ee63e0d9a146eac8a437b63e61d0db2c53aa9dc3b5ede",
+      "mb": 2.5407,
+      "n_capas": 115,
+      "construido_en": "7W",
+      "fase": "fase2",
+      "timing_cache": "oficial MAXN (solo lectura)",
+      "sha_timing_cache": "54cbb615ee848910e3485a71ca0fcc4ec3af9c6b9a0e9064ecdba8ff73caeb51",
+      "t_build_s": 2.18,
+      "flags": [
+        "FP16"
+      ],
+      "nivel_optimizacion": 3,
+      "temp_ini_c": 38.312,
+      "temp_fin_c": 38.25,
+      "oc_antes": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "oc_despues": {
+        "oc1_event_cnt": 0,
+        "oc2_event_cnt": 0,
+        "oc3_event_cnt": 0
+      },
+      "fecha": "2026-12-17T11:15:24+0100",
+      "version": "EXP-P4-paso7-v1"
     }
   },
   "fases": {
@@ -86,6 +144,117 @@
         },
         "oc_latencia_cambio": false,
         "fecha": "2026-12-17T11:06:00+0100"
+      }
+    },
+    "fase2": {
+      "placa": {
+        "TFG_PERFIL": "7W",
+        "sm_cuda": 4,
+        "temp_max_c": 39.25,
+        "soctherm_oc": {
+          "oc1_event_cnt": 0,
+          "oc2_event_cnt": 0,
+          "oc3_event_cnt": 0
+        },
+        "nvpmodel_q": [
+          "NV Power Mode: 7W",
+          "3"
+        ],
+        "gpu_cur_freq": {
+          "/sys/class/devfreq/17000000.gpu/cur_freq": "408000000"
+        }
+      },
+      "A": {
+        "deserializa": true,
+        "avisos_trt": [
+          "WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors."
+        ],
+        "determinista": true,
+        "comparacion": {
+          "otro_perfil_fase1": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0,
+            "frac_valores_distintos": 0.0
+          },
+          "identica_bit_a_bit": true,
+          "dif_max": 0.0,
+          "frac_valores_distintos": 0.0
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 1.255507303873698,
+          "8": 2.7285626220703123,
+          "32": 9.31036376953125
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:13:13+0100"
+      },
+      "A0": {
+        "deserializa": true,
+        "avisos_trt": [
+          "WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors."
+        ],
+        "determinista": true,
+        "comparacion": {
+          "otro_perfil_fase1": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0,
+            "frac_valores_distintos": 0.0
+          },
+          "identica_bit_a_bit": true,
+          "dif_max": 0.0,
+          "frac_valores_distintos": 0.0,
+          "vs_A_mismo_perfil": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0
+          }
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 1.260093994140625,
+          "8": 2.7190348307291665,
+          "32": 9.299242350260416
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:13:38+0100"
+      },
+      "B": {
+        "deserializa": true,
+        "avisos_trt": [],
+        "determinista": true,
+        "comparacion": {
+          "vs_A_mismo_perfil": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0
+          }
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 1.4754437255859374,
+          "8": 2.5590885416666667,
+          "32": 8.632115071614583
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:15:47+0100"
+      },
+      "BC": {
+        "deserializa": true,
+        "avisos_trt": [],
+        "determinista": true,
+        "comparacion": {
+          "vs_A_mismo_perfil": {
+            "identica_bit_a_bit": true,
+            "dif_max": 0.0
+          }
+        },
+        "L_global_db": -0.0005,
+        "latencia_mediana_ms": {
+          "1": 1.256400146484375,
+          "8": 2.730810546875,
+          "32": 9.355889485677084
+        },
+        "oc_latencia_cambio": false,
+        "fecha": "2026-12-17T11:16:11+0100"
       }
     }
   }

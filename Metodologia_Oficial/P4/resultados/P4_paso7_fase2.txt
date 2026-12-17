@@ -1,0 +1,121 @@
+=== p2_lanzar.sh P2-4a-v1 · perfil 7W  · 2026-12-17 11:11:21 ===
+Temperatura ambiente de la sala en °C (ENTER si no la sabes): [0/5] Desbloqueando relojes (jetson_clocks --restore del estado original)
+[1/5] nvpmodel -m 3
+[2/5] Ventilador: nvfancontrol parado, zona tj-thermal=disabled, pwm1=255
+[3/5] Sin límites sysfs adicionales
+[4/5] jetson_clocks
+[5/5] Esperando 5 s y verificando valores efectivos...
+
+=== Verificación: 7W  (2026-12-17T11:11:35+01:00) ===
+  [OK ] nvpmodel_id                                   esperado=3  efectivo=3
+  [OK ] cpus_online                                   esperado=0-3  efectivo=0-3
+  [OK ] cpu0.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_max_freq                         esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=960000  efectivo=960000
+  [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=960000  efectivo=960000
+  [OK ] gpu.max_freq                                  esperado=408000000  efectivo=408000000
+  [OK ] gpu.min_freq (jetson_clocks)                  esperado=408000000  efectivo=408000000
+  [OK ] gpu.cur_freq                                  esperado=408000000  efectivo=408000000
+  [OK ] emc.rate_hz (real, debugfs)                   esperado=2133000000  efectivo=2133000000
+  [OK ] tpc_pg_mask                                   esperado=252  efectivo=252
+  [OK ] tpc_activos                                   esperado=2  efectivo=2
+  [OK ] ventilador.nvfancontrol                       esperado=inactive  efectivo=inactive
+  [OK ] ventilador.zona_tj_mode                       esperado=disabled  efectivo=disabled
+  [OK ] ventilador.pwm1                               esperado=255  efectivo=255
+  Ventilador: pwm1=255  rpm=5289
+  Temperaturas (°C): {'cpu-thermal': 42.59, 'gpu-thermal': 44.47, 'soc0-thermal': 42.38, 'soc1-thermal': 42.25, 'soc2-thermal': 43.25, 'tj-thermal': 44.56}
+  Extra: {'pwm_antes_jetson_clocks': '255', 'pwm_despues_jetson_clocks': '255', 'jetson_clocks_cambio_ventilador': '0', 'version_set_profile': '2'}
+
+RESULTADO: VÁLIDO
+Guardado en /home/eneko/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial/P1/perfiles/estado_7W.json
+Estabilizando 60 s...
+medir.py P2-4c-v1 · estado
+  perfil base: 7W | cadena: 7W | válido: True | sudo: True | p_reposo: 5.568421 W | cpu_cores: 4
+    [OK ] nvpmodel_id                                   esperado=3 efectivo=3
+    [OK ] cpus_online                                   esperado=0-3 efectivo=0-3
+    [OK ] cpu0.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu0.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu1.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu2.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_max_freq                         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_min_freq (jetson_clocks)         esperado=960000 efectivo=960000
+    [OK ] cpu3.scaling_cur_freq (±2.0 %)                esperado=960000 efectivo=960000
+    [OK ] gpu.max_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.min_freq (jetson_clocks)                  esperado=408000000 efectivo=408000000
+    [OK ] gpu.cur_freq                                  esperado=408000000 efectivo=408000000
+    [OK ] emc.rate_hz (real, debugfs)                   esperado=2133000000 efectivo=2133000000
+    [OK ] tpc_pg_mask                                   esperado=252 efectivo=252
+    [OK ] tpc_activos                                   esperado=2 efectivo=2
+    [OK ] ventilador.nvfancontrol                       esperado=inactive efectivo=inactive
+    [OK ] ventilador.zona_tj_mode                       esperado=disabled efectivo=disabled
+    [OK ] ventilador.pwm1                               esperado=255 efectivo=255
+  condiciones: inválidas=ninguna avisos=ninguno
+  temperatura máx. de las zonas: 39.531 °C
+--- Ejecutando: python3 P4/portabilidad_7w.py fase2 (TFG_PERFIL=7W)
+[12/17/2026-11:12:49] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:12:50] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:12:52] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:13:13] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:13:15] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:13:16] [TRT] [W] Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+[12/17/2026-11:13:41] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[12/17/2026-11:15:21] [TRT] [W] DLA requests all profiles have same min, max, and opt value. All dla layers are falling back to GPU
+[EXP-P4-paso7-v1] fase2 | TFG_PERFIL=7W | SM visibles para CUDA: 4 | T máx 39.25 °C | soctherm_oc {'oc1_event_cnt': 0, 'oc2_event_cnt': 0, 'oc3_event_cnt': 0}
+    nvpmodel -q: ['NV Power Mode: 7W', '3']
+
+--- engine A en 7W (unet16_resp_a0.3_s1_fp16.engine)
+    deserializa: True | avisos de TensorRT: 1
+      WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+    frente a A en MAXN (fase1): idéntica bit a bit True | dif. máx. 0.000e+00 | valores distintos 0.00e+00
+    determinista en este perfil (500 ejemplos, 2 pasadas): True
+    L (dB) todos:-0.0005 0:-0.0002 5:-0.0000 10:-0.0000 15:+0.0001 20:-0.0019
+    latencia batch  1: mediana 1.2555 ms (1.2555 ms por muestra) | repeticiones 1.2554-1.2556 ms
+    latencia batch  8: mediana 2.7286 ms (0.3411 ms por muestra) | repeticiones 2.7284-2.7288 ms
+    latencia batch 32: mediana 9.3104 ms (0.2909 ms por muestra) | repeticiones 9.3102-9.3106 ms
+
+--- engine A0 en 7W (unet16_resp_a0.3_s1_fp16_A0.engine)
+    deserializa: True | avisos de TensorRT: 1
+      WARNING: Using an engine plan file across different models of devices is not recommended and is likely to affect performance or even cause errors.
+    frente a A0 en MAXN (fase1): idéntica bit a bit True | dif. máx. 0.000e+00 | valores distintos 0.00e+00
+    frente a A en 7W: idéntica True | dif. máx. 0.000e+00
+    determinista en este perfil (500 ejemplos, 2 pasadas): True
+    L (dB) todos:-0.0005 0:-0.0002 5:-0.0000 10:-0.0000 15:+0.0001 20:-0.0019
+    latencia batch  1: mediana 1.2601 ms (1.2601 ms por muestra) | repeticiones 1.2600-1.2602 ms
+    latencia batch  8: mediana 2.7190 ms (0.3399 ms por muestra) | repeticiones 2.7189-2.7194 ms
+    latencia batch 32: mediana 9.2992 ms (0.2906 ms por muestra) | repeticiones 9.2990-9.3001 ms
+    B: construido en 96.6 s | 2.57 MB | 116 capas | caché: ninguna
+    BC: construido en 2.2 s | 2.54 MB | 115 capas | caché: oficial MAXN (solo lectura)
+
+--- engine B en 7W (unet16_resp_a0.3_s1_fp16_B.engine)
+    deserializa: True | avisos de TensorRT: 0
+    frente a A en 7W: idéntica True | dif. máx. 0.000e+00
+    determinista en este perfil (500 ejemplos, 2 pasadas): True
+    L (dB) todos:-0.0005 0:-0.0002 5:-0.0000 10:-0.0000 15:+0.0001 20:-0.0019
+    latencia batch  1: mediana 1.4754 ms (1.4754 ms por muestra) | repeticiones 1.4754-1.4758 ms
+    latencia batch  8: mediana 2.5591 ms (0.3199 ms por muestra) | repeticiones 2.5590-2.5593 ms
+    latencia batch 32: mediana 8.6321 ms (0.2698 ms por muestra) | repeticiones 8.6318-8.6326 ms
+
+--- engine BC en 7W (unet16_resp_a0.3_s1_fp16_BC.engine)
+    deserializa: True | avisos de TensorRT: 0
+    frente a A en 7W: idéntica True | dif. máx. 0.000e+00
+    determinista en este perfil (500 ejemplos, 2 pasadas): True
+    L (dB) todos:-0.0005 0:-0.0002 5:-0.0000 10:-0.0000 15:+0.0001 20:-0.0019
+    latencia batch  1: mediana 1.2564 ms (1.2564 ms por muestra) | repeticiones 1.2563-1.2565 ms
+    latencia batch  8: mediana 2.7308 ms (0.3414 ms por muestra) | repeticiones 2.7307-2.7311 ms
+    latencia batch 32: mediana 9.3559 ms (0.2924 ms por muestra) | repeticiones 9.3553-9.3561 ms
+[EXP-P4-paso7-v1] OK
+--- Comando terminado con código 0
+RESULTADO: OK
