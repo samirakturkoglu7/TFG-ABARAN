@@ -1,4 +1,4 @@
-<!-- VERSION: EXP-P4-bitacora-v17 -->
+<!-- VERSION: EXP-P4-bitacora-v18 -->
 # EXP-P4 — Bitácora
 
 **Experimento 4: Cuantización de los modelos de denoising con TensorRT y efecto de la precisión numérica sobre la calidad**
@@ -544,6 +544,17 @@ Ficheros: P4_paso8_gpu.txt, P4_paso8_cpu.txt, P4_paso8_medir.csv, P4_paso8_memor
   - El uso de CPU y GPU se calcula con las muestras del sampler en la ventana de throughput (función uso_en_ventana de paso8_medicion.py); mediciones.csv no se toca.
   - CPU en P5: solo ONNX Runtime FP32 (6 hilos). El INT8 en CPU no se mide: con estos ONNX no es INT8 real. Generar un ONNX con el formato de ONNX Runtime (quantize_static) queda como trabajo futuro, junto con D103.
 
+## Paso 10 — Figuras (2026-12-17; figuras_p4.py EXP-P4-paso10-v1)
+
+- Se generan en el PC desde los CSV versionados, sin números a mano, en P4/figuras/ (PNG a 150 ppp y PDF vectorial para la memoria). Paleta categórica de referencia en orden fijo, validada (CVD adyacente ΔE ≥ 11,8; aviso de contraste en 4 tonos, compensado con etiquetas de valor directas). Coma decimal.
+  - F1: L global en test por modelo y precisión (FP32, TF32, FP16, INT8 implícito, INT8 mixto), con los límites de 0,1 y 0,5 dB.
+  - F2: L por grupo de SNR en test de los INT8 con pérdida apreciable (teacher implícito y mixto, w16 y w4 mixtos) y del w16 implícito (pérdida negativa a 20 dB).
+  - F3: D95 en validación: solo pesos, solo activaciones, todo (w64, w16 KD resp., w4 sin KD).
+  - F4: sensibilidad por capa (solo esa capa en INT8, validación), con las capas excluidas en D96 marcadas.
+  - F5: memoria de los engines (plan + activaciones) por precisión, un panel por modelo con escala propia.
+  - F6: (a) mismo engine en MAXN y 7W (Paso 7, indicativa); (b, c) w16 batch 1, latencia y energía neta, GPU TensorRT FP16 frente a CPU ONNX Runtime FP32 (Paso 8).
+- Probado con las copias de los CSV recibidas; en el PC, F4 marca también las exclusiones del w4 y el teacher si están sus <run>_mixto.json.
+
 ## Avisos metodológicos abiertos
 
 - **medir_inferencia con TensorRT no está validado (P2):** se resuelve en el Paso 8, con stream propio (D87).
@@ -554,4 +565,4 @@ Ficheros: P4_paso8_gpu.txt, P4_paso8_cpu.txt, P4_paso8_medir.csv, P4_paso8_memor
 
 ## Pendientes
 
-- Paso 10: figuras (desde los CSV). Después, el informe de P4 (cuando el usuario lo pida).
+- Informe de resultados de EXP-P4 (cuando el usuario lo pida).

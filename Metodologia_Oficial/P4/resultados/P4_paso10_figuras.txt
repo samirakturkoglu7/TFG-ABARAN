@@ -1,0 +1,8 @@
+[EXP-P4-paso10-v1] figuras en /home/abaran/TFG/Metodologia_Oficial/P4/figuras
+  F1_perdida_por_precision.png / .pdf
+  F2_perdida_por_snr.png / .pdf
+  F3_pesos_frente_a_activaciones.png / .pdf
+  F4_sensibilidad_por_capa.png / .pdf
+  F5_memoria_engines.png / .pdf
+  F6_latencia_energia.png / .pdf
+[EXP-P4-paso10-v1] OK

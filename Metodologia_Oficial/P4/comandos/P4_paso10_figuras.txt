@@ -1,0 +1,47 @@
+# EXP-P4 — Paso 10 de 10: figuras de P4 (en el PC, sin Jetson)
+# Versión de este fichero: EXP-P4-paso10-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA: crea Metodologia_Oficial/P4/figuras/ con 6 PNG y 6 PDF. Si en A6 falta matplotlib,
+#   A7 lo instala solo para tu usuario en el PC (se deshace con: python3 -m pip uninstall matplotlib).
+#   La Jetson no se toca.
+# DURACIÓN ESTIMADA [E]: menos de 1 min.
+#
+# Ficheros que me tienen que llegar:
+#   la salida de A8 (o P4/resultados/P4_paso10_figuras.txt) y las 6 figuras PNG de P4/figuras/
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Traer los resultados de la Jetson (Pasos 7 y 8)
+git pull
+
+# A3. Mover el script
+mv ~/Descargas/figuras_p4.py Metodologia_Oficial/P4/figuras_p4.py
+
+# A4. Sustituir la bitácora por la v18
+mv ~/Descargas/EXP-P4_bitacora.md Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md
+
+# A5. Mover este fichero de comandos
+mv ~/Descargas/P4_paso10_figuras.txt Metodologia_Oficial/P4/comandos/P4_paso10_figuras.txt
+
+# A6. Comprobar marcadores (deben salir 2 líneas; si no, PARA) y que hay matplotlib
+grep -h -E "^# VERSION: EXP-P4-paso10-v1|EXP-P4-bitacora-v18" Metodologia_Oficial/P4/figuras_p4.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md && python3 -c "import matplotlib; print('matplotlib', matplotlib.__version__)"
+
+# A7. SOLO si A6 dice "No module named matplotlib": instalarlo para tu usuario
+python3 -m pip install --user matplotlib
+
+# A8. Generar las figuras
+python3 Metodologia_Oficial/P4/figuras_p4.py 2>&1 | tee Metodologia_Oficial/P4/resultados/P4_paso10_figuras.txt
+
+# A9. Añadir a git
+git add Metodologia_Oficial/P4/figuras_p4.py Metodologia_Oficial/P4/analisis/EXP-P4_bitacora.md Metodologia_Oficial/P4/comandos/P4_paso10_figuras.txt Metodologia_Oficial/P4/figuras/ Metodologia_Oficial/P4/resultados/P4_paso10_figuras.txt
+
+# A10. Commit
+git commit -m "EXP-P4 paso 10: figuras F1-F6; bitacora v18"
+
+# A11. Push
+git push
