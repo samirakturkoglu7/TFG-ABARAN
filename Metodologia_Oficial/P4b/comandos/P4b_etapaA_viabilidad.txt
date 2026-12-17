@@ -1,0 +1,111 @@
+# EXP-P4b — Etapa A (viabilidad de la dispersión 2:4, D106-D109)
+# Versión de este fichero: EXP-P4b-etapaA-v1
+#
+# QUÉ CAMBIA EN EL SISTEMA Y CÓMO SE DESHACE
+#  - A4: crea la carpeta Metodologia_Oficial/P4b/ (resultados, analisis, comandos).
+#  - A5: añade la regla "p4b/" a engines/.gitignore (ONNX podados y engines de P4b no se versionan; el del teacher
+#        pesa ~65 MB y todos se regeneran de forma determinista desde los .pth). Se deshace borrando esa línea.
+#  - B5: escribe ONNX en engines/p4b/ (no se versiona).
+#  - B7: escribe engines en engines/p4b/, una caché de calibración nueva por modelo (engines/calib/<run>_p24_entropia.cache,
+#        versionada como las de P4) y la sección "p4b" de engines/manifest.json. No toca la sección "engines",
+#        ni la timing cache oficial (no se usa), ni modelos/calidad.csv.
+#  - B10: no escribe en resultados/mediciones.csv: la sonda va a P4b/resultados/sonda_coste.csv.
+#  - El lanzador aplica MAXN (jetson_clocks, ventilador fijo, zona tj desactivada); se pierde al reiniciar.
+#
+# DURACIÓN ESTIMADA [E]: 1 h a 1 h 30 min en total. No cierres la sesión mientras corre.
+#   B5 podar: 5-10 min (exportar el teacher y calidad en val y test).
+#   B7 engines: 25-40 min (18 construcciones sin timing cache; el teacher int8 es lo más lento).
+#   B10 sonda: 20-35 min (36 medidas de ~25 s más los enfriamientos a 50 °C).
+# Si algo sale con "PARA", sube lo que haya (B6/B9/B12) y me lo mandas antes de seguir.
+#
+# Ficheros que me tienen que llegar (todos en Metodologia_Oficial/P4b/resultados/):
+#   P4b_podar.txt, P4b_engines.txt, P4b_sonda.txt, P4b_poda.json, P4b_calidad_bruto.csv, P4b_polygraphy_*.txt,
+#   P4b_engines.csv, capas_dispersas_*.txt, sonda_coste.csv, P4b_decision.json
+#   y además engines/manifest.json
+
+######################################################################
+# PARTE A — PC
+######################################################################
+
+# A1. Ir a la raíz del repositorio
+cd /home/abaran/TFG
+
+# A2. Traer lo último
+git pull
+
+# A3. Crear la estructura de P4b
+mkdir -p Metodologia_Oficial/P4b/resultados Metodologia_Oficial/P4b/analisis Metodologia_Oficial/P4b/comandos
+
+# A4. Mover el script
+mv ~/Descargas/p4b_viabilidad.py Metodologia_Oficial/P4b/p4b_viabilidad.py
+
+# A5. Los ONNX y engines de P4b no se versionan
+echo "p4b/" >> Metodologia_Oficial/engines/.gitignore
+
+# A6. Mover la bitácora de P4b
+mv ~/Descargas/EXP-P4b_bitacora.md Metodologia_Oficial/P4b/analisis/EXP-P4b_bitacora.md
+
+# A7. Mover este fichero de comandos
+mv ~/Descargas/P4b_etapaA_viabilidad.txt Metodologia_Oficial/P4b/comandos/P4b_etapaA_viabilidad.txt
+
+# A8. Comprobar marcadores (deben salir 2 líneas; si no, PARA)
+grep -h -E "^# VERSION: EXP-P4b-etapaA-v1|EXP-P4b-bitacora-v1" Metodologia_Oficial/P4b/p4b_viabilidad.py Metodologia_Oficial/P4b/analisis/EXP-P4b_bitacora.md
+
+# A9. Sintaxis y regla de .gitignore (debe mostrar la regla p4b/)
+python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read()); print('sintaxis OK')" Metodologia_Oficial/P4b/p4b_viabilidad.py && git check-ignore -v Metodologia_Oficial/engines/p4b/x.onnx
+
+# A10. Añadir a git
+git add Metodologia_Oficial/P4b/ Metodologia_Oficial/engines/.gitignore
+
+# A11. Commit (D106-D109 quedan registradas ANTES de ejecutar)
+git commit -m "EXP-P4b etapa A: p4b_viabilidad v1, bitacora v1 (D106-D109)"
+
+# A12. Push
+git push
+
+######################################################################
+# PARTE B — JETSON (MAXN, sin escritorio)
+######################################################################
+
+# B1. Ir a Metodologia_Oficial
+cd ~/ABARAN/TFG-GIT/TFG-ABARAN/Metodologia_Oficial
+
+# B2. Traer los cambios
+git pull
+
+# B3. Comprobar el marcador y que están los .pth (debe listar 3 ficheros)
+grep -n "^VERSION" P4b/p4b_viabilidad.py && ls -la modelos/unet64_no_s2.pth modelos/unet16_resp_a0.3_s1.pth modelos/unet4_no_s3.pth
+
+# B4. Codificación UTF-8 para esta sesión
+export PYTHONUTF8=1
+
+# B5. Podar, exportar, verificar el patrón y calidad en bruto (5-10 min; no necesita el lanzador)
+python3 P4b/p4b_viabilidad.py podar 2>&1 | tee P4b/resultados/P4b_podar.txt
+
+# B6. Subir los resultados de la poda
+git add P4b/resultados/ && git commit -m "EXP-P4b etapa A: poda" && git push
+
+# B7. Engines (25-40 min). Sin --ya-aplicado
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P4b/p4b_viabilidad.py engines 2>&1 | tee P4b/resultados/P4b_engines.txt
+
+# B8. Añadir resultados, cachés de calibración y manifiesto
+git add P4b/resultados/ engines/calib/ engines/manifest.json
+
+# B9. Commit y push
+git commit -m "EXP-P4b etapa A: engines" && git push
+
+# B10. Sonda de coste y regla D109 (20-35 min). Sin --ya-aplicado
+bash P2/scripts/p2_lanzar.sh MAXN -- python3 P4b/p4b_viabilidad.py sonda 2>&1 | tee P4b/resultados/P4b_sonda.txt
+
+# B11. Añadir resultados
+git add P4b/resultados/
+
+# B12. Commit y push
+git commit -m "EXP-P4b etapa A: sonda y decision D109" && git push
+
+######################################################################
+# PARTE C — PC
+######################################################################
+
+# C1. Traer los resultados y adjuntarme los ficheros de la cabecera
+cd /home/abaran/TFG && git pull
